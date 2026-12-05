@@ -340,7 +340,10 @@
       "more-glass": "Keep adding glass",
       "products": "Add products",
       "go-quote": "Go to the quote"
-    }
+    },
+    "projects-group": "Projects",
+    "add-project": "Quote a project",
+    "projects-note": "Projects are saved as a proforma or a contract; they are not sold over the counter."
   },
   "forms": {
     "error": {
@@ -723,7 +726,8 @@
       "sell-now": "Sell and charge S/ {{total}}",
       "paid-full": "Paid",
       "print-proforma": "Reference proforma valid for {{days}} days. Prices may change after that date.",
-      "to": "→ {{number}}"
+      "to": "→ {{number}}",
+      "no-sale-projects": "With projects, save it as a proforma or a contract, not as a sale."
     }
   },
   "agenda": {
@@ -1112,20 +1116,28 @@
       "material": "Material",
       "quantity": "Quantity",
       "why": "What for",
-      "price": "Price",
-      "total": "Total",
-      "cut-meters": "{{ meters }} m + {{ waste }} %",
       "to-seal": "to seal {{ meters }} m",
-      "glass-why": "{{ panes }} pane(s) of {{ width }} × {{ height }} mm; each side rounded up to 5 cm",
+      "glass-why": "{{ panes }} pane(s) of {{ width }} × {{ height }} mm",
       "silicone-why": "Gaps between the window and the wall, ticked by the seller",
-      "note": "Aluminium: metres cut + {{ waste }} % waste, at bar price ÷ 5.95 m. Pile and gaskets by the metre of the roll; silicone by whole tubes."
+      "each": {
+        "WINDOW": "Per window",
+        "MAMPARA": "Per mampara",
+        "DOOR": "Per door"
+      },
+      "all": {
+        "WINDOW": "Total · {{ count }} windows",
+        "MAMPARA": "Total · {{ count }} mamparas",
+        "DOOR": "Total · {{ count }} doors"
+      },
+      "cut-meters": "{{ meters }} m to cut"
     },
     "quantity": {
       "M": "{{ quantity }} m",
       "FT2": "{{ quantity }} ft²",
       "UNIT": "{{ quantity }} pcs",
       "TUBE": "{{ quantity }} tube(s)",
-      "TUBE-unknown": "{{ meters }} m (metres per tube missing)"
+      "TUBE-unknown": "{{ meters }} m (metres per tube missing)",
+      "BARS": "{{ count }} bar(s) of 5.95 m"
     },
     "cuts": {
       "title": "Cut list",
@@ -1173,6 +1185,39 @@
       "less": "One leaf less",
       "more": "One leaf more",
       "range": "From {{ min }} to {{ max }}"
+    },
+    "tabs": {
+      "quote": "Quote",
+      "sheets": "Sheets"
+    },
+    "added": "Added to the quote: {{ description }}",
+    "add-to-quote": "Add to the quote",
+    "add-hint": "Save it as a proforma or a contract; once it is a contract its sheet shows in Sheets.",
+    "sheets": {
+      "title": "Project sheets",
+      "subtitle": "Contracts with projects: measures, cut list and materials for the workshop.",
+      "search": "Search by contract, customer or project",
+      "contract": "Contract",
+      "customer": "Customer",
+      "projects": "Projects",
+      "open": "Open sheet",
+      "empty": "There are no contracts with projects yet. Add a project to the quote and save it as a contract.",
+      "no-match": "No contract matches the search.",
+      "error": "The contracts could not be loaded."
+    },
+    "sheet": {
+      "title": "Project sheet",
+      "back": "Back to Sheets",
+      "print": "Print sheet",
+      "contract": "Contract data",
+      "document": "Document",
+      "phone": "Phone",
+      "address": "Site address",
+      "seller": "Seller",
+      "notes": "Notes",
+      "kind": "Type",
+      "quantity": "Quantity",
+      "not-found": "Sheet not found: the contract does not exist or has no projects."
     }
   }
 }

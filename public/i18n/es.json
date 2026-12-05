@@ -340,7 +340,10 @@
       "more-glass": "Seguir con vidrios",
       "products": "Agregar productos",
       "go-quote": "Ir a la cotización"
-    }
+    },
+    "projects-group": "Proyectos",
+    "add-project": "Cotizar proyecto",
+    "projects-note": "Los proyectos se guardan como proforma o contrato; no se venden en mostrador."
   },
   "forms": {
     "error": {
@@ -723,7 +726,8 @@
       "sell-now": "Vender y cobrar S/ {{total}}",
       "paid-full": "Pagado",
       "print-proforma": "Proforma referencial válida por {{days}} días. Los precios pueden cambiar después de esa fecha.",
-      "to": "→ {{number}}"
+      "to": "→ {{number}}",
+      "no-sale-projects": "Con proyectos se guarda como proforma o contrato, no como venta."
     }
   },
   "agenda": {
@@ -1112,20 +1116,28 @@
       "material": "Material",
       "quantity": "Cantidad",
       "why": "Para qué",
-      "price": "Precio",
-      "total": "Total",
-      "cut-meters": "{{ meters }} m + {{ waste }} %",
       "to-seal": "para sellar {{ meters }} m",
-      "glass-why": "{{ panes }} paño(s) de {{ width }} × {{ height }} mm; cada lado se redondea a 5 cm",
+      "glass-why": "{{ panes }} paño(s) de {{ width }} × {{ height }} mm",
       "silicone-why": "Huecos entre la ventana y la pared, marcado por la vendedora",
-      "note": "Aluminio: metros cortados + {{ waste }} % de desperdicio, a precio de varilla ÷ 5.95 m. Felpa y burlete por metro del rollo; silicona por tubos enteros."
+      "each": {
+        "WINDOW": "Por ventana",
+        "MAMPARA": "Por mampara",
+        "DOOR": "Por puerta"
+      },
+      "all": {
+        "WINDOW": "Total · {{ count }} ventanas",
+        "MAMPARA": "Total · {{ count }} mamparas",
+        "DOOR": "Total · {{ count }} puertas"
+      },
+      "cut-meters": "{{ meters }} m de corte"
     },
     "quantity": {
       "M": "{{ quantity }} m",
       "FT2": "{{ quantity }} pie²",
       "UNIT": "{{ quantity }} unid.",
       "TUBE": "{{ quantity }} tubo(s)",
-      "TUBE-unknown": "{{ meters }} m (falta cuánto sella un tubo)"
+      "TUBE-unknown": "{{ meters }} m (falta cuánto sella un tubo)",
+      "BARS": "{{ count }} varilla(s) de 5.95 m"
     },
     "cuts": {
       "title": "Lista de corte",
@@ -1173,6 +1185,39 @@
       "less": "Una hoja menos",
       "more": "Una hoja más",
       "range": "De {{ min }} a {{ max }}"
+    },
+    "tabs": {
+      "quote": "Cotizar",
+      "sheets": "Fichas"
+    },
+    "added": "Se agregó a la cotización: {{ description }}",
+    "add-to-quote": "Agregar a la cotización",
+    "add-hint": "Guárdala como proforma o contrato; al hacer el contrato aparece su ficha en Fichas.",
+    "sheets": {
+      "title": "Fichas de proyecto",
+      "subtitle": "Los contratos con proyectos: medidas, lista de corte y materiales para el taller.",
+      "search": "Buscar por contrato, cliente o proyecto",
+      "contract": "Contrato",
+      "customer": "Cliente",
+      "projects": "Proyectos",
+      "open": "Ver ficha",
+      "empty": "Todavía no hay contratos con proyectos. Agrega un proyecto a la cotización y guárdala como contrato.",
+      "no-match": "Ningún contrato coincide con la búsqueda.",
+      "error": "No se pudieron cargar los contratos."
+    },
+    "sheet": {
+      "title": "Ficha del proyecto",
+      "back": "Volver a Fichas",
+      "print": "Imprimir ficha",
+      "contract": "Datos del contrato",
+      "document": "Documento",
+      "phone": "Teléfono",
+      "address": "Dirección de la obra",
+      "seller": "Vendedora",
+      "notes": "Notas",
+      "kind": "Tipo",
+      "quantity": "Cantidad",
+      "not-found": "No se encontró la ficha: el contrato no existe o no tiene proyectos."
     }
   }
 }
