@@ -12,6 +12,8 @@ export interface SectionTab {
   icon: string;
   /** Hidden for users without it; the route itself is still guarded. */
   permission?: Permission;
+  /** Whether only the link itself marks the tab active; by default only the first tab is exact. */
+  exact?: boolean;
 }
 
 /**
@@ -30,10 +32,10 @@ export const SECTION_BADGES = new InjectionToken<Readonly<Record<string, Signal<
   imports: [RouterLink, RouterLinkActive, RouterOutlet, MatIconModule, TranslatePipe],
   template: `
     @if (tabs().length > 1) {
-      <nav class="sl-tabs" [attr.aria-label]="labelKey | translate">
+      <nav class="sl-tabs no-print" [attr.aria-label]="labelKey | translate">
         @for (tab of tabs(); track tab.link; let first = $first) {
           <a class="sl-tab" [routerLink]="tab.link" routerLinkActive="sl-tab--active" #rla="routerLinkActive"
-             [routerLinkActiveOptions]="{exact: first}" [attr.aria-current]="rla.isActive ? 'page' : null">
+             [routerLinkActiveOptions]="{exact: tab.exact ?? first}" [attr.aria-current]="rla.isActive ? 'page' : null">
             <mat-icon>{{ tab.icon }}</mat-icon>{{ tab.labelKey | translate }}
             @if (badges?.[tab.link]?.(); as count) { <span class="sl-badge">{{ count }}</span> }
           </a>
