@@ -1,7 +1,6 @@
-import {Component, computed, inject, signal} from '@angular/core';
+import {Component, computed, inject, input, linkedSignal, output} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import {RouterLink} from '@angular/router';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {MatIconModule} from '@angular/material/icon';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {AgendaStore} from '../../../application/agenda.store';
@@ -12,13 +11,11 @@ import {mapsLink, whatsappLink} from '../../../domain/services/contact-links';
 import {COMPANY_PROFILE} from '../../../../shared/domain/model/company-profile';
 import {agendaLocale, longDay} from '../../visit-format';
 
-/** Closing result: the updated visit, or a request to open the edit form. */
-export type VisitDetailResult = {updated: Visit} | {edit: Visit};
-
 /**
- * Details of a visit with quick contact links (WhatsApp to the technician
- * with everything they need, WhatsApp to the customer, Google Maps), its
- * change history and, for its author or the CEO, edit / done / cancel.
+ * Details of a visit, under the calendar as in the Figma "Detalles de la
+ * visita": quick contact links (WhatsApp to the technician with everything
+ * they need, WhatsApp to the customer, Google Maps), its change history and,
+ * for its author or the CEO, edit / done / cancel.
  */
 @Component({
   selector: 'app-visit-detail',
@@ -30,8 +27,13 @@ export class VisitDetail {
   readonly agenda = inject(AgendaStore);
   private readonly technicians = inject(TechniciansStore);
   private readonly translate = inject(TranslateService);
-  private readonly ref = inject(MatDialogRef<VisitDetail, VisitDetailResult>);
-  readonly visit = signal(inject<Visit>(MAT_DIALOG_DATA));
+  /** The visit to show; it follows the store when its status changes. */
+  readonly selected = input.required<Visit>();
+  /** The author or the CEO wants to change it in the form. */
+  readonly edit = output<Visit>();
+  readonly closed = output<void>();
+  /** Starts as the selected visit and takes the saved one after a status change. */
+  readonly visit = linkedSignal(() => this.selected());
   readonly icon = VISIT_TYPE_ICON;
 
   readonly technician = computed(() => this.technicians.find(this.visit().technicianId));
@@ -72,12 +74,12 @@ export class VisitDetail {
     return fields.map(f => this.translate.instant('agenda.fields.' + f)).join(', ');
   }
 
-  edit(): void { this.ref.close({edit: this.visit()}); }
+  editVisit(): void { this.edit.emit(this.visit()); }
 
   setStatus(status: VisitStatus): void {
     if (status === 'CANCELLED' && !globalThis.confirm?.(this.translate.instant('agenda.confirm-cancel'))) return;
     this.agenda.setStatus(this.visit(), status, saved => this.visit.set(saved));
   }
 
-  close(): void { this.ref.close({updated: this.visit()}); }
+  close(): void { this.closed.emit(); }
 }

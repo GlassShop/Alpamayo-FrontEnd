@@ -1,0 +1,37 @@
+<section class="ui" [attr.aria-labelledby]="'ui-title'">
+  <header class="ui-head">
+    <h2 class="ui-title" id="ui-title"><mat-icon aria-hidden="true">local_shipping</mat-icon>{{ 'agenda.installations.title' | translate }}</h2>
+    @if (total()) { <span class="ui-count">{{ total() }}</span> }
+  </header>
+
+  @for (group of groups(); track group.date) {
+    <h3 class="ui-day" [attr.data-relative]="group.relative">
+      @if (group.relative) { {{ 'agenda.installations.' + group.relative | translate }} <span class="ui-day-date">· {{ group.label }}</span> }
+      @else { {{ group.label }} }
+    </h3>
+    <ul class="ui-list" role="list">
+      @for (visit of group.visits; track visit.id) {
+        <li>
+          <button type="button" class="ui-card" [class.ui-card--on]="selectedId() === visit.id" [attr.data-relative]="group.relative"
+                  [style.--tech]="technicians().get(visit.technicianId)?.color ?? '#4b5a70'" (click)="openVisit.emit(visit)">
+            <span class="ui-card-top">
+              <span class="ui-time">{{ visit.time }}</span>
+              @if (group.relative === 'today') { <span class="ui-badge">{{ 'agenda.installations.today' | translate }}</span> }
+            </span>
+            <span class="ui-name">{{ visit.customer.name }}</span>
+            <span class="ui-meta">{{ visit.title }}</span>
+            <span class="ui-meta ui-address"><mat-icon aria-hidden="true">place</mat-icon>{{ visit.address }}</span>
+            <span class="ui-tech">
+              <span class="ui-dot" aria-hidden="true"></span>{{ technicians().get(visit.technicianId)?.name ?? '—' }}
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  } @empty {
+    <div class="ui-empty">
+      <mat-icon aria-hidden="true">event_available</mat-icon>
+      <span>{{ 'agenda.installations.empty' | translate: {days} }}</span>
+    </div>
+  }
+</section>

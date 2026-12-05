@@ -1,4 +1,4 @@
-<article class="vt" aria-labelledby="vt-title">
+<article class="vt al-card" aria-labelledby="vt-title">
   <header class="vt-header" [style.--tech]="technician()?.color ?? '#4b5a70'">
     <div class="vt-heading">
       <span class="vt-type"><mat-icon aria-hidden="true">{{ icon[visit().type] }}</mat-icon>{{ 'agenda.types.' + visit().type | translate }}</span>
@@ -23,7 +23,7 @@
       @if (visit().specs) { <dt>{{ 'agenda.specs' | translate }}</dt><dd class="vt-specs">{{ visit().specs }}</dd> }
       @if (visit().quoteId) {
         <dt>{{ 'agenda.quote' | translate }}</dt>
-        <dd><a [routerLink]="['/cotizaciones', visit().quoteId]" (click)="close()">{{ 'agenda.see-quote' | translate }}</a></dd>
+        <dd><a [routerLink]="['/cotizaciones', visit().quoteId]">{{ 'agenda.see-quote' | translate }}</a></dd>
       }
       <dt>{{ 'agenda.scheduled-by' | translate }}</dt><dd>{{ visit().createdBy.fullName }}</dd>
     </dl>
@@ -63,7 +63,7 @@
           <mat-icon>event_busy</mat-icon>{{ 'agenda.cancel-visit' | translate }}</button>
         <button type="button" class="al-btn al-btn--secondary" (click)="setStatus('DONE')" [disabled]="agenda.saving()">
           <mat-icon>task_alt</mat-icon>{{ 'agenda.mark-done' | translate }}</button>
-        <button type="button" class="al-btn al-btn--primary" (click)="edit()"><mat-icon>edit</mat-icon>{{ 'agenda.edit' | translate }}</button>
+        <button type="button" class="al-btn al-btn--primary" (click)="editVisit()"><mat-icon>edit</mat-icon>{{ 'agenda.edit' | translate }}</button>
       } @else {
         <button type="button" class="al-btn al-btn--secondary" (click)="setStatus('SCHEDULED')" [disabled]="agenda.saving()">
           <mat-icon>undo</mat-icon>{{ 'agenda.reopen' | translate }}</button>

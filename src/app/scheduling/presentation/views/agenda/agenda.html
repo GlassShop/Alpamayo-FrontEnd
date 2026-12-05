@@ -26,6 +26,8 @@
   </div>
 }
 
+<div class="ag-layout">
+<div class="ag-main">
 <section class="al-card">
   <div class="ag-toolbar">
     <div class="ag-nav">
@@ -66,3 +68,15 @@
     </footer>
   }
 </section>
+
+@if (selected(); as visit) {
+  <div id="ag-detail" class="ag-detail">
+    <h2 class="ag-detail-title">{{ 'agenda.detail-title' | translate }}</h2>
+    <app-visit-detail [selected]="visit" (edit)="editVisit($event)" (closed)="selected.set(null)"/>
+  </div>
+}
+</div>
+
+<!-- RIGHT: installations still to do, as in the Figma -->
+<app-upcoming-installations [technicians]="techById()" [selectedId]="selected()?.id ?? null" (openVisit)="openVisit($event)"/>
+</div>

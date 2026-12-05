@@ -58,9 +58,31 @@ describe('AgendaStore', () => {
   });
 
   it('loads the visible week (Monday to Sunday) and the whole month grid', () => {
-    expect(api.ranges.at(-1)).toEqual(['2026-11-16', '2026-11-22']);
+    // The last range loaded is the upcoming installations; the one before it, the calendar.
+    expect(api.ranges.at(-2)).toEqual(['2026-11-16', '2026-11-22']);
     store.setView('month');
-    expect(api.ranges.at(-1)).toEqual(['2026-10-26', '2026-12-06']);
+    expect(api.ranges.at(-2)).toEqual(['2026-10-26', '2026-12-06']);
+  });
+
+  it('lists the scheduled installations from today on, whatever the calendar shows', () => {
+    vi.useFakeTimers({now: new Date('2026-11-19T08:00:00')});
+    try {
+      api.stored = [
+        visit(10, {type: 'INSTALLATION', date: '2026-11-20', time: '15:00'}),
+        visit(11, {type: 'INSTALLATION', date: '2026-11-19', time: '09:00'}),
+        visit(12, {type: 'INSTALLATION', date: '2026-11-19', status: 'DONE'}),
+        visit(13, {type: 'MEASUREMENT', date: '2026-11-19'}),
+        visit(14, {type: 'INSTALLATION', date: '2026-11-18'}),
+        visit(15, {type: 'INSTALLATION', date: '2026-11-21', technicianId: 2}),
+      ];
+      store.loadUpcoming();
+      expect(api.ranges.at(-1)).toEqual(['2026-11-19', '2026-12-03']);
+      expect(store.upcomingInstallations().map(v => v.id)).toEqual([11, 10, 15]);
+      store.technicianFilter.set(2);
+      expect(store.upcomingInstallations().map(v => v.id)).toEqual([15]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('navigates by week or by month and opens the week of a day', () => {

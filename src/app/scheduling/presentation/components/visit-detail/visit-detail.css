@@ -1,8 +1,8 @@
 :host { display: block; }
-.vt { display: flex; flex-direction: column; max-height: 90dvh; font-family: var(--al-font); color: var(--al-text); }
+.vt { display: flex; flex-direction: column; overflow: hidden; font-family: var(--al-font); color: var(--al-text); }
 .vt-header {
   display: flex; justify-content: space-between; gap: 12px; padding: 16px 20px;
-  background: color-mix(in srgb, var(--tech) 10%, white); border-bottom: 1px solid var(--al-border); border-left: 6px solid var(--tech);
+  background: color-mix(in srgb, var(--tech) 10%, var(--al-surface)); border-bottom: 1px solid var(--al-border); border-left: 6px solid var(--tech);
 }
 .vt-heading { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .vt-type { display: inline-flex; align-items: center; gap: 6px; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--al-text-muted); }
@@ -13,7 +13,7 @@
 .vt-when mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--al-text-muted); }
 .vt-header-side { display: flex; align-items: flex-start; gap: 8px; }
 
-.vt-body { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+.vt-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; }
 .vt-data { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: .88rem; }
 .vt-data dt { font-weight: 700; color: var(--al-text-muted); }
 .vt-data dd { margin: 0; }

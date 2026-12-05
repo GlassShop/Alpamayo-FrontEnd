@@ -1,4 +1,4 @@
-import {Component, computed, inject, OnInit} from '@angular/core';
+import {afterNextRender, Component, computed, ElementRef, inject, Injector, OnInit, signal} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
 import {MatIconModule} from '@angular/material/icon';
@@ -12,20 +12,23 @@ import {DateKey, keyToDate, todayKey, weekDays} from '../../../domain/services/c
 import {MonthView} from '../../components/month-view/month-view';
 import {WeekView} from '../../components/week-view/week-view';
 import {VisitDialog, VisitDialogData} from '../../components/visit-dialog/visit-dialog';
-import {VisitDetail, VisitDetailResult} from '../../components/visit-detail/visit-detail';
+import {VisitDetail} from '../../components/visit-detail/visit-detail';
+import {UpcomingInstallations} from '../../components/upcoming-installations/upcoming-installations';
 import {TechniciansDialog} from '../../components/technicians-dialog/technicians-dialog';
 import {agendaLocale} from '../../visit-format';
 
 const DIALOG = {width: '680px', maxWidth: 'calc(100vw - 32px)', panelClass: 'al-dialog'};
 
 /**
- * Agenda of technical visits in a month or week calendar. Everyone sees every
- * visit; each visit can be changed by whoever scheduled it or by the CEO.
+ * Agenda of technical visits in a month or week calendar, laid out as in the
+ * Figma: the details of the chosen visit under the calendar, and the upcoming
+ * installations on the right. Everyone sees every visit; each visit can be
+ * changed by whoever scheduled it or by the CEO.
  * `?cotizacion=<id>` opens a new visit pre-filled from a saved quote.
  */
 @Component({
   selector: 'app-agenda',
-  imports: [TranslatePipe, MatIconModule, MonthView, WeekView],
+  imports: [TranslatePipe, MatIconModule, MonthView, WeekView, VisitDetail, UpcomingInstallations],
   templateUrl: './agenda.html',
   styleUrl: './agenda.css'
 })
@@ -38,6 +41,11 @@ export class Agenda implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
+  /** Visit whose details are shown under the calendar. */
+  readonly selected = signal<Visit | null>(null);
 
   readonly techById = computed(() => new Map(this.technicians.all().map(t => [t.id, t])));
 
@@ -92,12 +100,14 @@ export class Agenda implements OnInit {
 
   createAt(slot: {date: DateKey; time: string}): void { this.newVisit(slot); }
 
+  /** Shows the visit under the calendar and brings it into view. */
   openVisit(visit: Visit): void {
-    this.dialog.open<VisitDetail, Visit, VisitDetailResult>(VisitDetail, {...DIALOG, data: visit, width: '560px'})
-      .afterClosed().subscribe(result => {
-        if (result && 'edit' in result) this.openForm({visit: result.edit});
-      });
+    this.selected.set(visit);
+    afterNextRender(() => this.host.nativeElement.querySelector('#ag-detail')
+      ?.scrollIntoView({behavior: 'smooth', block: 'nearest'}), {injector: this.injector});
   }
+
+  editVisit(visit: Visit): void { this.openForm({visit}); }
 
   openTechnicians(): void {
     this.dialog.open(TechniciansDialog, {...DIALOG, width: '640px'});
@@ -107,6 +117,7 @@ export class Agenda implements OnInit {
     this.dialog.open<VisitDialog, VisitDialogData, Visit>(VisitDialog, {...DIALOG, data, autoFocus: '#vd-title-input'})
       .afterClosed().subscribe(saved => {
         if (!saved) return;
+        if (this.selected()?.id === saved.id) this.selected.set(saved);
         // Show the period where the visit ended up.
         if (!this.agenda.days().includes(saved.date)) { this.agenda.anchor.set(saved.date); this.agenda.load(); }
       });
@@ -118,7 +129,7 @@ export class Agenda implements OnInit {
       this.router.navigate([], {queryParams: {}, replaceUrl: true}).then();
       this.newVisit({
         title: `${this.translate.instant('agenda.from-quote')} ${quote.number}`,
-        customer: {name: quote.customer.name, phone: quote.customer.phone ?? ''},
+        customer: {name: quote.customer.name ?? '', phone: quote.customer.phone ?? ''},
         address: quote.customer.address ?? '',
         quoteId: quote.id,
       });

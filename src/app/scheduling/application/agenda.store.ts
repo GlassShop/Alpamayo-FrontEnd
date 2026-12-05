@@ -11,6 +11,9 @@ import {IamStore} from '../../iam/application/iam.store';
 export type AgendaView = 'month' | 'week';
 export type AgendaError = 'load' | 'save' | 'forbidden' | 'invalid';
 
+/** Days ahead covered by the upcoming installations panel. */
+export const UPCOMING_DAYS = 14;
+
 /**
  * Agenda of technical visits: what the calendar shows (view, anchor date,
  * technician filter) and the visits of the visible range.
@@ -25,6 +28,7 @@ export class AgendaStore {
   private readonly iam = inject(IamStore);
 
   private readonly visitsSignal = signal<Visit[]>([]);
+  private readonly upcomingSignal = signal<Visit[]>([]);
   private readonly loadingSignal = signal(false);
   private readonly savingSignal = signal(false);
   private readonly errorSignal = signal<AgendaError | null>(null);
@@ -53,6 +57,19 @@ export class AgendaStore {
   readonly visits = computed(() => {
     const filter = this.technicianFilter();
     return [...this.visitsSignal()]
+      .filter(v => filter === null || v.technicianId === filter)
+      .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+  });
+
+  /**
+   * Installations still to do from today on (next {@link UPCOMING_DAYS} days),
+   * whatever period the calendar shows, by date and time; the technician filter applies.
+   */
+  readonly upcomingInstallations = computed(() => {
+    const filter = this.technicianFilter();
+    const today = todayKey();
+    return this.upcomingSignal()
+      .filter(v => v.type === 'INSTALLATION' && v.status === 'SCHEDULED' && v.date >= today)
       .filter(v => filter === null || v.technicianId === filter)
       .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
   });
@@ -91,6 +108,16 @@ export class AgendaStore {
     this.api.getRange(from, to).subscribe({
       next: visits => { this.visitsSignal.set(visits); this.loadingSignal.set(false); },
       error: () => { this.errorSignal.set('load'); this.loadingSignal.set(false); }
+    });
+    this.loadUpcoming();
+  }
+
+  /** Visits from today to {@link UPCOMING_DAYS} days ahead, for the installations panel. */
+  loadUpcoming(): void {
+    const today = todayKey();
+    this.api.getRange(today, addDays(today, UPCOMING_DAYS)).subscribe({
+      next: visits => this.upcomingSignal.set(visits),
+      error: () => this.upcomingSignal.set([]),
     });
   }
 
@@ -134,6 +161,7 @@ export class AgendaStore {
 
   private upsert(saved: Visit): void {
     this.visitsSignal.update(list => [...list.filter(v => v.id !== saved.id), saved]);
+    this.upcomingSignal.update(list => [...list.filter(v => v.id !== saved.id), saved]);
   }
 
   private save(request$: Observable<Visit>, onSaved: (visit: Visit) => void): void {
