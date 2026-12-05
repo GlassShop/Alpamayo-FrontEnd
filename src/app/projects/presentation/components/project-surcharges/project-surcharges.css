@@ -1,0 +1,11 @@
+:host { display: block; }
+.ps-card { padding: 20px; }
+.ps-card .al-card-title { margin: 0; }
+.ps-card .al-hint { margin: 6px 0 12px; }
+.ps-form { display: flex; flex-direction: column; gap: 8px; }
+.ps-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ps-row .al-label { margin: 0; }
+.ps-input { display: flex; align-items: center; gap: 6px; }
+.ps-input .al-input { width: 84px; text-align: right; }
+.ps-input span { font-weight: 700; color: var(--al-text-muted); }
+.ps-form .al-btn { align-self: flex-start; margin-top: 6px; }

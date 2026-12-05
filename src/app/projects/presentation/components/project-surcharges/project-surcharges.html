@@ -1,0 +1,17 @@
+<section class="al-card ps-card" [attr.aria-label]="'projects.surcharges.title' | translate">
+  <h2 class="al-card-title"><mat-icon>percent</mat-icon>{{ 'projects.surcharges.title' | translate }}</h2>
+  <p class="al-hint">{{ 'projects.surcharges.hint' | translate }}</p>
+  <form class="ps-form" (submit)="$event.preventDefault(); save()">
+    @for (field of fields; track field) {
+      <div class="ps-row">
+        <label class="al-label" [for]="'ps-' + field">{{ ('projects.surcharges.' + field) | translate }}</label>
+        <div class="ps-input">
+          <input class="al-input" [id]="'ps-' + field" type="number" min="0" max="100" step="0.5" inputmode="decimal"
+                 [value]="draft()[field]" (input)="onInput(field, $event)"/>
+          <span aria-hidden="true">%</span>
+        </div>
+      </div>
+    }
+    <button type="submit" class="al-btn al-btn--primary" [disabled]="store.saving()"><mat-icon>check</mat-icon>{{ 'common.save' | translate }}</button>
+  </form>
+</section>

@@ -1,0 +1,66 @@
+<header class="al-page-header">
+  <div>
+    @if (seriesId() !== null) {
+      <nav class="pj-crumbs" [attr.aria-label]="'projects.crumbs' | translate">
+        <a [routerLink]="projectsPath">{{ 'projects.title' | translate }}</a>
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        <span aria-current="page">{{ seriesName() }}</span>
+      </nav>
+      <h1 class="al-page-title">{{ seriesName() }}</h1>
+      <p class="al-page-subtitle">{{ 'projects.start.kind-subtitle' | translate }}</p>
+    } @else {
+      <h1 class="al-page-title">{{ 'projects.title' | translate }}</h1>
+      <p class="al-page-subtitle">{{ 'projects.start.series-subtitle' | translate }}</p>
+    }
+  </div>
+</header>
+
+@if (store.error(); as error) {
+  <div class="al-alert al-alert--error" role="alert"><mat-icon>error</mat-icon><span>{{ error | translate }}</span></div>
+}
+
+@if (!store.loaded()) {
+  <section class="al-card al-empty"><p>{{ 'common.loading' | translate }}</p></section>
+} @else if (seriesId() === null) {
+  <ul class="pj-grid" role="list">
+    @for (s of series(); track s.id) {
+      <li>
+        @if (s.kinds.length) {
+          <a class="al-card pj-card" [routerLink]="[projectsPath, s.id]">
+            <span class="pj-icon"><mat-icon>view_week</mat-icon></span>
+            <strong class="pj-name">{{ s.name }}</strong>
+            <span class="pj-tags">
+              @for (k of s.kinds; track k) { <span class="al-chip">{{ kindLabel(k) | translate }}</span> }
+            </span>
+          </a>
+        } @else {
+          <div class="al-card pj-card pj-card--off" aria-disabled="true">
+            <span class="pj-icon"><mat-icon>view_week</mat-icon></span>
+            <strong class="pj-name">{{ s.name }}</strong>
+            <span class="al-muted pj-soon">{{ 'projects.start.no-recipes' | translate }}</span>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  <ul class="pj-grid" role="list">
+    @for (k of kinds(); track k.kind) {
+      <li>
+        @if (k.models.length) {
+          <a class="al-card pj-card" [routerLink]="[projectsPath, seriesId(), k.slug]">
+            <span class="pj-icon"><mat-icon>{{ k.icon }}</mat-icon></span>
+            <strong class="pj-name">{{ kindLabel(k.kind) | translate }}</strong>
+            <span class="al-muted">{{ k.models.join(' · ') }}</span>
+          </a>
+        } @else {
+          <div class="al-card pj-card pj-card--off" aria-disabled="true">
+            <span class="pj-icon"><mat-icon>{{ k.icon }}</mat-icon></span>
+            <strong class="pj-name">{{ kindLabel(k.kind) | translate }}</strong>
+            <span class="al-muted pj-soon">{{ 'projects.start.no-recipe' | translate }}</span>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+}

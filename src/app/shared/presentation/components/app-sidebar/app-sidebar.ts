@@ -24,6 +24,7 @@ const NAV_OPTIONS: readonly NavOption[] = [
   // "Cotización actual" has no entry: the top bar shows it while it has something.
   {link: '/cotizador',     labelKey: 'nav.quote',     icon: 'calculate',      permission: 'quote', alsoActiveOn: ['/cotizacion']},
   {link: '/productos',     labelKey: 'nav.products',  icon: 'storefront',     permission: 'quote'},
+  {link: '/proyectos',     labelKey: 'nav.projects',  icon: 'door_sliding',   permission: 'quote'},
   {link: '/cotizaciones',  labelKey: 'nav.quotes',    icon: 'description',    permission: 'quote'},
   {link: '/agenda',        labelKey: 'nav.agenda',    icon: 'calendar_month', permission: 'agenda'},
   {link: '/catalogo',      labelKey: 'nav.catalog',   icon: 'window',         permission: 'catalog.view'},

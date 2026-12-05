@@ -10,6 +10,8 @@ const appShell      = () => import('./shared/presentation/components/app-shell/a
 const configuration = () => import('./shared/presentation/views/configuration/configuration').then(m => m.Configuration);
 const quoteBuilder  = () => import('./quoting/presentation/views/quote-builder/quote-builder').then(m => m.QuoteBuilder);
 const productSale   = () => import('./quoting/presentation/views/product-sale/product-sale').then(m => m.ProductSale);
+const projectStart  = () => import('./projects/presentation/views/project-start/project-start').then(m => m.ProjectStart);
+const projectQuote  = () => import('./projects/presentation/views/project-quote/project-quote').then(m => m.ProjectQuote);
 const currentQuote  = () => import('./quoting/presentation/views/current-quote/current-quote').then(m => m.CurrentQuote);
 const catalogSection = () => import('./quoting/presentation/catalog-section.routes').then(m => m.catalogSectionRoutes);
 const usersAdmin    = () => import('./iam/presentation/views/users-admin/users-admin').then(m => m.UsersAdmin);
@@ -51,6 +53,10 @@ export const routes: Routes = [
       // Glass cuts and whole products are added to the quote being built, which is finished in "Cotización actual".
       { path: 'cotizador',    loadComponent: quoteBuilder, title: pageTitle('Cotizador'),    data: needs('quote') },
       { path: 'productos',    loadComponent: productSale,  title: pageTitle('Productos'),    data: needs('quote') },
+      // Projects step by step: the series, what to build with it (ventana, mampara, puerta), then the measures.
+      { path: 'proyectos',    loadComponent: projectStart, title: pageTitle('Proyectos'),    data: needs('quote') },
+      { path: 'proyectos/:seriesId', loadComponent: projectStart, title: pageTitle('Proyectos'), data: needs('quote') },
+      { path: 'proyectos/:seriesId/:kind', loadComponent: projectQuote, title: pageTitle('Proyectos'), data: needs('quote') },
       { path: 'cotizacion',   loadComponent: currentQuote, title: pageTitle('Cotización actual'), data: needs('quote') },
       { path: 'cotizaciones', loadComponent: savedQuotes,  title: pageTitle('Cotizaciones'), data: needs('quote') },
       { path: 'agenda',   loadComponent: agenda,  title: pageTitle('Agenda'),   data: needs('agenda') },

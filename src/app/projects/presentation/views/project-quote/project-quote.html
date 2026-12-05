@@ -1,0 +1,224 @@
+<header class="al-page-header">
+  <div>
+    <nav class="pq-crumbs" [attr.aria-label]="'projects.crumbs' | translate">
+      <a [routerLink]="projectsPath">{{ 'projects.title' | translate }}</a>
+      <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      <a [routerLink]="[projectsPath, seriesId()]">{{ seriesName() }}</a>
+      <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      <span aria-current="page">{{ ('projects.kind.' + (kind() ?? 'WINDOW')) | translate }}</span>
+    </nav>
+    <h1 class="al-page-title">{{ seriesName() }} · {{ ('projects.kind.' + (kind() ?? 'WINDOW')) | translate }}</h1>
+    <p class="al-page-subtitle">{{ 'projects.subtitle' | translate }}</p>
+  </div>
+</header>
+
+@if (store.error(); as error) {
+  <div class="al-alert al-alert--error" role="alert">
+    <mat-icon>error</mat-icon><span>{{ error | translate }}</span>
+    <button class="al-icon-btn" (click)="store.clearError()" [attr.aria-label]="'common.close' | translate"><mat-icon>close</mat-icon></button>
+  </div>
+}
+
+<div class="pq-grid">
+  <div class="pq-side">
+    <section class="al-card pq-form" [attr.aria-label]="'projects.form.title' | translate">
+      <h2 class="al-card-title"><mat-icon>straighten</mat-icon>{{ 'projects.form.title' | translate }}</h2>
+
+      <div class="al-field">
+        <label class="al-label" for="pq-model">{{ 'projects.form.model' | translate }}</label>
+        <select class="al-select" id="pq-model" (change)="onModel($event)" [disabled]="!store.loaded()">
+          @for (m of models(); track m.id) {
+            <option [value]="m.id" [selected]="store.draft().recipeId === m.id">{{ m.name }}</option>
+          } @empty {
+            <option value="">{{ 'projects.form.no-models' | translate }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="pq-row">
+        <div class="al-field">
+          <label class="al-label" for="pq-width">{{ 'projects.form.width' | translate }}</label>
+          <input class="al-input" id="pq-width" type="number" min="1" step="1" inputmode="numeric" placeholder="Ej. 1500"
+                 [value]="store.draft().widthMm ?? ''" (input)="onNumber('widthMm', $event)"/>
+        </div>
+        <div class="al-field">
+          <label class="al-label" for="pq-height">{{ 'projects.form.height' | translate }}</label>
+          <input class="al-input" id="pq-height" type="number" min="1" step="1" inputmode="numeric" placeholder="Ej. 1200"
+                 [value]="store.draft().heightMm ?? ''" (input)="onNumber('heightMm', $event)"/>
+        </div>
+      </div>
+
+      <div class="al-field pq-units">
+        <label class="al-label" for="pq-units">{{ ('projects.form.units.' + (kind() ?? 'WINDOW')) | translate }}</label>
+        <input class="al-input" id="pq-units" type="number" min="1" step="1" inputmode="numeric"
+               [value]="store.draft().units" (input)="onNumber('units', $event)"/>
+      </div>
+
+      <div class="al-field">
+        <label class="al-label" for="pq-glass">{{ 'projects.form.glass' | translate }}</label>
+        <select class="al-select" id="pq-glass" (change)="onGlass($event)">
+          <option value="" [selected]="store.draft().glassTypeId === null">{{ 'projects.form.choose-glass' | translate }}</option>
+          @for (g of store.glassOptions(); track g.id) {
+            <option [value]="g.id" [selected]="store.draft().glassTypeId === g.id">{{ glassOptionLabel(g) }}</option>
+          }
+        </select>
+        @if (store.recipe(); as recipe) {
+          <p class="al-hint">{{ 'projects.form.glass-hint' | translate: {thicknesses: recipe.glass.thicknessesMm.join(', ')} }}</p>
+        }
+      </div>
+
+      <label class="pq-check">
+        <input type="checkbox" [checked]="withSilicone()" (change)="onSilicone($any($event.target).checked)"/>
+        {{ 'projects.form.silicone' | translate }}
+      </label>
+      @if (withSilicone()) {
+        <div class="al-field pq-units">
+          <label class="al-label" for="pq-tubes">{{ 'projects.form.tubes' | translate }}</label>
+          <input class="al-input" id="pq-tubes" type="number" min="0" step="1" inputmode="numeric"
+                 [value]="store.draft().extraSiliconeTubes" (input)="onNumber('extraSiliconeTubes', $event)"/>
+          <p class="al-hint">{{ 'projects.form.silicone-hint' | translate }}</p>
+        </div>
+      }
+
+      <button type="button" class="al-btn al-btn--secondary" (click)="newProject()"><mat-icon>restart_alt</mat-icon>{{ 'projects.form.new' | translate }}</button>
+    </section>
+
+    @if (isCeo) { <app-project-surcharges/> }
+  </div>
+
+  <div class="pq-main">
+    @if (store.loaded() && !models().length) {
+      <section class="al-card al-empty">
+        <mat-icon>construction</mat-icon>
+        <p>{{ 'projects.start.no-recipe' | translate }}</p>
+        <a class="al-btn al-btn--secondary" [routerLink]="[projectsPath, seriesId()]">{{ 'projects.start.back' | translate }}</a>
+      </section>
+    } @else if (store.loading()) {
+      <section class="al-card al-empty"><p>{{ 'common.loading' | translate }}</p></section>
+    } @else if (problem(); as problem) {
+      <div class="al-alert al-alert--info" role="status"><mat-icon>info</mat-icon><span>{{ ('projects.problem.' + problem) | translate }}</span></div>
+    } @else if (result(); as r) {
+      <section class="al-card pq-total" aria-live="polite">
+        <div class="pq-total-head">
+          <div>
+            <span class="al-muted">{{ ('projects.total.per-unit.' + (kind() ?? 'WINDOW')) | translate }}</span>
+            <strong class="pq-price">S/ {{ r.unitTotal | number:'1.2-2' }}</strong>
+          </div>
+          @if (store.draft().units > 1) {
+            <div class="pq-total-all">
+              <span class="al-muted">{{ ('projects.total.all.' + (kind() ?? 'WINDOW')) | translate: {units: store.draft().units} }}</span>
+              <strong>S/ {{ r.total | number:'1.2-2' }}</strong>
+            </div>
+          }
+        </div>
+        @if (r.missingPrices) {
+          <p class="al-alert al-alert--error pq-missing"><mat-icon>warning</mat-icon>{{ 'projects.total.missing' | translate: {count: r.missingPrices} }}</p>
+        }
+        @if (isCeo) {
+          <dl class="pq-breakdown">
+            <div><dt>{{ 'projects.total.materials' | translate }}</dt><dd>S/ {{ r.materialsTotal | number:'1.2-2' }}</dd></div>
+            <div><dt>{{ 'projects.total.risk' | translate: {percent: store.settings().riskPercent} }}</dt><dd>S/ {{ r.risk | number:'1.2-2' }}</dd></div>
+            <div><dt>{{ 'projects.total.labor' | translate: {percent: store.settings().laborPercent} }}</dt><dd>S/ {{ r.labor | number:'1.2-2' }}</dd></div>
+            <div><dt>{{ 'projects.total.profit' | translate: {percent: store.settings().profitPercent} }}</dt><dd>S/ {{ r.profit | number:'1.2-2' }}</dd></div>
+            <div class="pq-breakdown-total"><dt>{{ 'projects.total.total' | translate }}</dt><dd>S/ {{ r.total | number:'1.2-2' }}</dd></div>
+          </dl>
+        }
+      </section>
+
+      <section class="al-card">
+        <h2 class="al-card-title"><mat-icon>inventory_2</mat-icon>{{ 'projects.materials.title' | translate }}</h2>
+        @if (isCeo) { <p class="al-hint pq-note">{{ 'projects.materials.note' | translate: {waste: store.settings().wastePercent} }}</p> }
+        <div class="al-table-wrapper">
+          <table class="al-table">
+            <thead>
+              <tr>
+                <th>{{ 'projects.materials.material' | translate }}</th>
+                <th class="al-num">{{ 'projects.materials.quantity' | translate }}</th>
+                <th>{{ 'projects.materials.why' | translate }}</th>
+                @if (isCeo) {
+                  <th class="al-num">{{ 'projects.materials.price' | translate }}</th>
+                  <th class="al-num">{{ 'projects.materials.total' | translate }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of materials(); track $index) {
+                <tr>
+                  <td class="pq-name">{{ m.label }}</td>
+                  <td class="al-num pq-qty">
+                    {{ quantityKey(m) | translate: {quantity: (m.quantity ?? 0 | number:'1.0-2'), meters: (m.meters ?? 0 | number:'1.0-2')} }}
+                    @if (m.kind === 'PROFILE' && isCeo) {
+                      <small>{{ 'projects.materials.cut-meters' | translate: {meters: (m.meters ?? 0 | number:'1.2-2'), waste: store.settings().wastePercent} }}</small>
+                    }
+                    @if (m.unit === 'TUBE' && m.meters !== null && m.quantity !== null) {
+                      <small>{{ 'projects.materials.to-seal' | translate: {meters: (m.meters | number:'1.0-2')} }}</small>
+                    }
+                  </td>
+                  <td class="pq-why">
+                    @switch (m.kind) {
+                      @case ('GLASS') { {{ 'projects.materials.glass-why' | translate: {panes: r.glass.panes, width: r.glass.widthMm, height: r.glass.heightMm, formula: glassSize()} }} }
+                      @case ('SILICONE') { {{ 'projects.materials.silicone-why' | translate }} }
+                      @default { {{ m.purpose }} }
+                    }
+                  </td>
+                  @if (isCeo) {
+                    <td class="al-num">
+                      @if (m.unitPrice !== null) { S/ {{ m.unitPrice | number:'1.2-2' }} }
+                      @else { <span class="pq-unset">{{ 'catalog.prices.unset' | translate }}</span> }
+                    </td>
+                    <td class="al-num">
+                      @if (m.total !== null) { S/ {{ m.total | number:'1.2-2' }} } @else { — }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="al-card">
+        <h2 class="al-card-title"><mat-icon>content_cut</mat-icon>{{ 'projects.cuts.title' | translate }}</h2>
+        <div class="al-table-wrapper">
+          <table class="al-table">
+            <thead>
+              <tr>
+                <th>{{ 'projects.cuts.profile' | translate }}</th>
+                <th class="al-num">{{ 'projects.cuts.pieces' | translate }}</th>
+                <th class="al-num">{{ 'projects.cuts.length' | translate }}</th>
+                <th>{{ 'projects.cuts.formula' | translate }}</th>
+                <th>{{ 'projects.cuts.angle' | translate }}</th>
+                <th>{{ 'projects.materials.why' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of cuts(); track $index) {
+                <tr>
+                  <td class="pq-name">{{ c.label }}</td>
+                  <td class="al-num">{{ c.pieces }}</td>
+                  <td class="al-num"><strong>{{ c.lengthMm | number:'1.0-1' }}</strong> mm</td>
+                  <td class="pq-formula">{{ c.formula }}</td>
+                  <td>{{ c.cut }}</td>
+                  <td class="pq-why">{{ c.purpose }}</td>
+                </tr>
+              }
+              <tr class="pq-glass-row">
+                <td class="pq-name">{{ glass() ? glassOptionLabel(glass()!) : '' }}</td>
+                <td class="al-num">{{ r.glass.panes }}</td>
+                <td class="al-num"><strong>{{ r.glass.widthMm | number:'1.0-1' }} × {{ r.glass.heightMm | number:'1.0-1' }}</strong> mm</td>
+                <td class="pq-formula">{{ glassSize() }}</td>
+                <td>—</td>
+                <td class="pq-why">{{ 'projects.cuts.glass' | translate }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    } @else {
+      <section class="al-card al-empty">
+        <mat-icon>straighten</mat-icon>
+        <p>{{ 'projects.empty' | translate }}</p>
+      </section>
+    }
+  </div>
+</div>
