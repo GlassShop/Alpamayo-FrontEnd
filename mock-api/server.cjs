@@ -63,6 +63,22 @@ function applyInventorySeed(file) {
   data['stock-levels'] ??= [];
   data['stock-movements'] ??= [];
   data['product-price-history'] ??= [];
+  // Whole glass sheets are sold as products: one per glass type and size found in the inventory, without price.
+  if (!data.products.some(p => p.category === 'GLASS_SHEET')) {
+    const glassTypes = new Map((data['glass-types'] ?? []).map(g => [g.id, g]));
+    const seen = new Set();
+    for (const item of data['inventory-items']) {
+      const glass = glassTypes.get(item.glassTypeId);
+      if (!glass || !item.widthCm || !item.heightCm) continue;
+      const key = `${glass.id}|${item.widthCm}|${item.heightCm}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      data.products.push({
+        id: nextIn(data.products), category: 'GLASS_SHEET', code: '', name: `${glass.name} ${glass.thicknessMm} mm ${glass.color}`.trim(),
+        seriesId: null, brand: '', weightClass: null, glassTypeId: glass.id, widthCm: item.widthCm, heightCm: item.heightCm, publicPrice: null,
+      });
+    }
+  }
   data.purchases ??= [];
   data['cost-settings'] ??= {minMarginPercent: null};
   if (JSON.stringify(data) !== before) fs.writeFileSync(file, JSON.stringify(data, null, 2));
@@ -269,7 +285,7 @@ server.all(['/price-history', '/price-history/:id'], (req, res) => res.status(40
 // price set by the CEO; every role may add a product without price. The
 // inventory keeps each exact item (colour, size) and its stock per site;
 // quantities only change through movements, which are never edited.
-const PRODUCT_CATEGORIES = ['ALUMINUM_SERIES', 'ALUMINUM_TRADITIONAL', 'ACCESSORY', 'OTHER'];
+const PRODUCT_CATEGORIES = ['GLASS_SHEET', 'ALUMINUM_SERIES', 'ALUMINUM_TRADITIONAL', 'ACCESSORY', 'OTHER'];
 const WEIGHT_CLASSES = ['LIGHT', 'SEMI_HEAVY', 'HEAVY'];
 const PACK_KINDS = ['CRATE', 'BUNDLE', 'BOX'];
 const MOVEMENT_KINDS = ['COUNT', 'ADJUSTMENT'];
@@ -282,10 +298,39 @@ const trimmed = (v) => String(v ?? '').trim();
 // Products
 function productLabel(p) {
   const series = p.seriesId ? db.get('series').find({id: p.seriesId}).value()?.name : null;
-  return [series, [p.code, p.name].filter(Boolean).join(' '), p.brand].filter(Boolean).join(' · ');
+  const size = p.widthCm && p.heightCm ? `${p.widthCm} × ${p.heightCm} cm` : '';
+  return [series, [p.code, p.name].filter(Boolean).join(' '), p.brand, size].filter(Boolean).join(' · ');
+}
+
+/** Inventory items a product line takes units from: a glass sheet by glass type and size, anything else by product and colour. */
+function isStockItemOf(item, product, color) {
+  if (product?.category === 'GLASS_SHEET') {
+    return item.glassTypeId === product.glassTypeId && item.widthCm === product.widthCm && item.heightCm === product.heightCm;
+  }
+  return item.productId === product?.id && sameText(item.color, color);
+}
+
+// A whole glass sheet: one product per glass type and size, named after the glass type.
+function createSheet(req, res) {
+  const {glassTypeId, widthCm, heightCm, publicPrice = null} = req.body ?? {};
+  const glass = db.get('glass-types').find({id: glassTypeId}).value();
+  const side = (v) => Number.isInteger(v) && v > 0 && v <= 1000;
+  if (!glass || !side(widthCm) || !side(heightCm)) return res.status(400).json({code: 'invalid-product'});
+  if (db.get('products').find(p => p.category === 'GLASS_SHEET' && p.glassTypeId === glassTypeId && p.widthCm === widthCm && p.heightCm === heightCm).value()) {
+    return res.status(409).json({code: 'duplicate'});
+  }
+  const price = req.currentUser.role === 'CEO' && isPositiveNumber(publicPrice) ? round2(publicPrice) : null;
+  const product = {
+    id: nextId('products'), category: 'GLASS_SHEET', code: '', name: `${glass.name} ${glass.thicknessMm} mm ${glass.color}`.trim(),
+    seriesId: null, brand: '', weightClass: null, glassTypeId, widthCm, heightCm, publicPrice: price,
+  };
+  db.get('products').push(product).write();
+  if (price !== null) recordProductPrice(product, null, req.currentUser, req.body.changeReason);
+  res.status(201).json(product);
 }
 
 server.post('/products', (req, res) => {
+  if (req.body?.category === 'GLASS_SHEET') return createSheet(req, res);
   const {category, code, name, seriesId = null, brand, weightClass = null, publicPrice = null} = req.body ?? {};
   const fields = {
     category, code: trimmed(code), name: trimmed(name),
@@ -302,7 +347,7 @@ server.post('/products', (req, res) => {
   if (duplicate) return res.status(409).json({code: 'duplicate'});
   // Only the CEO prices products; anyone else adds them without price.
   const price = req.currentUser.role === 'CEO' && isPositiveNumber(publicPrice) ? round2(publicPrice) : null;
-  const product = {id: nextId('products'), ...fields, publicPrice: price};
+  const product = {id: nextId('products'), ...fields, glassTypeId: null, widthCm: null, heightCm: null, publicPrice: price};
   db.get('products').push(product).write();
   if (price !== null) recordProductPrice(product, null, req.currentUser, req.body.changeReason);
   res.status(201).json(product);
@@ -603,7 +648,7 @@ server.all('/sale-settings', (req, res) => res.status(405).json({code: 'not-allo
 // them, and so is the final price typed by a seller: never below the CEO's
 // maximum discount (the CEO has no limit). Mirror of price-adjustment.ts.
 const PAYMENT_METHODS = ['CASH', 'YAPE', 'PLIN', 'CARD'];
-const SALE_UNITS = {ALUMINUM_SERIES: 'BAR', ALUMINUM_TRADITIONAL: 'BAR', ACCESSORY: 'UNIT', OTHER: 'SHEET'};
+const SALE_UNITS = {GLASS_SHEET: 'SHEET', ALUMINUM_SERIES: 'BAR', ALUMINUM_TRADITIONAL: 'BAR', ACCESSORY: 'UNIT', OTHER: 'SHEET'};
 const quotes = () => db.get('quotes');
 const canSee = (user, quote) => user.role === 'CEO' || quote.seller.id === user.id;
 
