@@ -88,9 +88,28 @@ describe('ProductsStore', () => {
     store.createProduct({category: 'ACCESSORY', code: '', name: ' Pestillo ', seriesId: 3, brand: ' Alemar ', weightClass: 'LIGHT'});
     const req = http.expectOne(PRODUCTS);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({category: 'ACCESSORY', code: '', name: 'Pestillo', seriesId: null, brand: 'Alemar', weightClass: null, publicPrice: null});
+    expect(req.request.body).toEqual({category: 'ACCESSORY', code: '', name: 'Pestillo', seriesId: null, brand: 'Alemar', weightClass: null, glassTypeId: null, widthCm: null, heightCm: null, publicPrice: null});
     req.flush({id: 21, ...req.request.body});
     expect(store.byCategory('ACCESSORY').length).toBe(2);
+  });
+
+  it('adds a whole glass sheet by glass type and size, and refuses the same sheet twice', () => {
+    loadProducts();
+    store.createProduct({category: 'GLASS_SHEET', code: '', name: 'Templado 8 mm incoloro', seriesId: null, brand: '', weightClass: null,
+      glassTypeId: 4, widthCm: 330, heightCm: 214});
+    const req = http.expectOne(PRODUCTS);
+    expect(req.request.body).toEqual({category: 'GLASS_SHEET', code: '', name: 'Templado 8 mm incoloro', seriesId: null, brand: '',
+      weightClass: null, glassTypeId: 4, widthCm: 330, heightCm: 214, publicPrice: null});
+    req.flush({id: 30, ...req.request.body});
+    expect(store.byCategory('GLASS_SHEET')).toHaveLength(1);
+
+    store.createProduct({category: 'GLASS_SHEET', code: '', name: 'Templado 8 mm incoloro', seriesId: null, brand: '', weightClass: null,
+      glassTypeId: 4, widthCm: 330, heightCm: 214});
+    expect(store.error()).toBe('catalog.products.error.duplicate-sheet');
+    store.createProduct({category: 'GLASS_SHEET', code: '', name: 'Templado 8 mm incoloro', seriesId: null, brand: '', weightClass: null,
+      glassTypeId: 4, widthCm: 330.5, heightCm: 214});
+    expect(store.error()).toBe('catalog.products.error.invalid-sheet');
+    http.expectNone(PRODUCTS);
   });
 
   it('rejects a series profile without series and a repeated code in the same series', () => {

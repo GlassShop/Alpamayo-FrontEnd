@@ -32,13 +32,15 @@ export class ProductAssembler implements BaseAssembler<Product, ProductResource,
   toEntityFromResource(r: ProductResource): Product {
     return {
       id: r.id, category: r.category, code: r.code ?? '', name: r.name, seriesId: nullableNumber(r.seriesId),
-      brand: r.brand ?? '', weightClass: r.weightClass ?? null, publicPrice: nullableNumber(r.publicPrice)
+      brand: r.brand ?? '', weightClass: r.weightClass ?? null, glassTypeId: nullableNumber(r.glassTypeId),
+      widthCm: nullableNumber(r.widthCm), heightCm: nullableNumber(r.heightCm), publicPrice: nullableNumber(r.publicPrice)
     };
   }
   toResourceFromEntity(e: Product): ProductResource {
     return withId({
       id: e.id, category: e.category, code: e.code, name: e.name, seriesId: e.seriesId,
-      brand: e.brand, weightClass: e.weightClass, publicPrice: e.publicPrice
+      brand: e.brand, weightClass: e.weightClass, glassTypeId: e.glassTypeId, widthCm: e.widthCm, heightCm: e.heightCm,
+      publicPrice: e.publicPrice
     });
   }
   toEntitiesFromResponse(response: ProductsResponse): Product[] {

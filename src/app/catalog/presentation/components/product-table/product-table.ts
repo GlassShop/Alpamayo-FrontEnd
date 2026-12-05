@@ -5,7 +5,7 @@ import {MatTooltipModule} from '@angular/material/tooltip';
 import {TranslatePipe} from '@ngx-translate/core';
 import {ProductsStore} from '../../../application/products.store';
 import {ProductPriceHistoryStore} from '../../../application/product-price-history.store';
-import {Product, ProductCategory, SALE_UNIT} from '../../../domain/model/product.entity';
+import {Product, ProductCategory, SALE_UNIT, sheetSize} from '../../../domain/model/product.entity';
 import {QUOTE_CART} from '../../../application/quote-cart';
 import {IamStore} from '../../../../iam/application/iam.store';
 
@@ -52,7 +52,7 @@ export class ProductTable {
     return this.products.byCategory(this.category())
       .filter(p => series === null || p.seriesId === series)
       .filter(p => !this.onlyMissing() || p.publicPrice === null)
-      .filter(p => !term || `${p.code} ${p.name} ${p.brand}`.toLowerCase().includes(term));
+      .filter(p => !term || `${p.code} ${p.name} ${p.brand} ${sheetSize(p)}`.toLowerCase().includes(term));
   });
   readonly rows = computed(() => this.filtered().slice(0, this.limit()));
   readonly missing = computed(() => this.filtered().filter(p => p.publicPrice === null).length);
@@ -80,6 +80,7 @@ export class ProductTable {
 
   details(product: Product): string {
     if (product.category === 'ALUMINUM_SERIES') return this.products.seriesName(product.seriesId);
+    if (product.category === 'GLASS_SHEET') return sheetSize(product);
     return product.brand;
   }
 

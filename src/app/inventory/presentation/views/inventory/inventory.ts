@@ -63,7 +63,7 @@ export class Inventory implements OnInit {
   /** Each tab shows how many of its items must be bought again. */
   readonly tabs = computed(() => {
     const rows = this.rowsService.rows();
-    return catalogTabs(tab => rows.filter(r => r.category === tab && r.toBuy).length || null);
+    return catalogTabs(tab => rows.filter(r => r.category === tab && r.toBuy).length || null, {sheets: false});
   });
 
   readonly sites = computed(() => {

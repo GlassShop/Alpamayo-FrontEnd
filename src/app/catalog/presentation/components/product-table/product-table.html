@@ -25,7 +25,7 @@
     </div>
   </div>
   <p class="al-muted pt-help">
-    {{ (editable() ? 'catalog.products.help-edit' : 'catalog.products.help') | translate: {unit: (unitKey() | translate)} }}
+    {{ ((editable() ? 'catalog.products.help-edit' : 'catalog.products.help') + (category() === 'GLASS_SHEET' ? '-sheet' : '')) | translate: {unit: (unitKey() | translate)} }}
     @if (missing(); as count) {
       <span class="al-pill al-pill--warning">{{ 'catalog.missing' | translate: {count} }}</span>
     }
@@ -37,7 +37,8 @@
         <tr>
           <th>{{ 'catalog.products.code' | translate }}</th>
           <th>{{ 'catalog.products.product' | translate }}</th>
-          <th>{{ (isSeries() ? 'catalog.products.series' : category() === 'ALUMINUM_TRADITIONAL' ? 'catalog.products.weight' : 'catalog.products.brand') | translate }}</th>
+          <th>{{ (isSeries() ? 'catalog.products.series' : category() === 'ALUMINUM_TRADITIONAL' ? 'catalog.products.weight'
+                 : category() === 'GLASS_SHEET' ? 'catalog.products.size' : 'catalog.products.brand') | translate }}</th>
           <th class="al-num">{{ 'catalog.products.public-price' | translate }} <span class="pt-unit">/ {{ unitKey() | translate }}</span></th>
           @if (canAdd()) { <th class="al-num"><span class="sr-only">{{ 'catalog.add-to-quote' | translate }}</span></th> }
         </tr>

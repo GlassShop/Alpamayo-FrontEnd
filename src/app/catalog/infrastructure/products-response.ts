@@ -13,6 +13,9 @@ export interface ProductResource extends BaseResource {
   seriesId?: number | null;
   brand?: string | null;
   weightClass?: WeightClass | null;
+  glassTypeId?: number | null;
+  widthCm?: number | null;
+  heightCm?: number | null;
   publicPrice?: number | null;
 }
 export interface ProductsResponse extends BaseResponse { products: ProductResource[]; }

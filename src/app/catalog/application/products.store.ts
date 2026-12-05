@@ -12,11 +12,15 @@ export interface NewProduct {
   seriesId: number | null;
   brand: string;
   weightClass: WeightClass | null;
+  /** Only for a whole glass sheet: its glass type and size. */
+  glassTypeId?: number | null;
+  widthCm?: number | null;
+  heightCm?: number | null;
 }
 
 /**
- * Sale products besides glass — aluminium by series, traditional aluminium,
- * accessories and other sheets — with their public price.
+ * Products sold whole — glass sheets, aluminium by series, traditional
+ * aluminium, accessories and other sheets — with their public price.
  *
  * @remarks
  * Every price comes from the API; nothing is hard-coded. Anyone may add a
@@ -72,13 +76,14 @@ export class ProductsStore {
   product(id: number): Product | undefined { return this.productIndex().get(id); }
   seriesName(id: number | null): string { return id === null ? '' : this.seriesIndex().get(id)?.name ?? ''; }
 
-  /** Products of a category, by series and code (or by name when they have no code). */
+  /** Products of a category, by series and code (or by name when they have no code), sheets by size after their name. */
   byCategory(category: ProductCategory): Product[] {
     return this.productsSignal()
       .filter(p => p.category === category)
       .sort((a, b) =>
         this.seriesName(a.seriesId).localeCompare(this.seriesName(b.seriesId), 'es', {numeric: true})
-        || (a.code || a.name).localeCompare(b.code || b.name, 'es', {numeric: true}));
+        || (a.code || a.name).localeCompare(b.code || b.name, 'es', {numeric: true})
+        || (a.widthCm ?? 0) - (b.widthCm ?? 0) || (a.heightCm ?? 0) - (b.heightCm ?? 0));
   }
 
   /** How many products of a category still have no public price. */
@@ -103,6 +108,7 @@ export class ProductsStore {
 
   /** Adds a product without price; the CEO prices it afterwards. */
   createProduct(input: NewProduct): void {
+    if (input.category === 'GLASS_SHEET') { this.createSheet(input); return; }
     const name = input.name.trim();
     const code = input.code.trim();
     const needsSeries = input.category === 'ALUMINUM_SERIES';
@@ -121,7 +127,29 @@ export class ProductsStore {
     }
     this.save(this.api.createProduct({
       id: 0, category: input.category, code, name, seriesId, brand,
-      weightClass: input.category === 'ALUMINUM_TRADITIONAL' ? input.weightClass : null, publicPrice: null
+      weightClass: input.category === 'ALUMINUM_TRADITIONAL' ? input.weightClass : null,
+      glassTypeId: null, widthCm: null, heightCm: null, publicPrice: null
+    }), saved => this.productsSignal.update(list => [...list, saved]));
+  }
+
+  /** A whole glass sheet: one product per glass type and size, named after the glass type. */
+  private createSheet(input: NewProduct): void {
+    const name = input.name.trim();
+    const {glassTypeId = null, widthCm = null, heightCm = null} = input;
+    const validSize = (v: number | null): v is number => v !== null && Number.isInteger(v) && v > 0 && v <= 1000;
+    if (!name || glassTypeId === null || !validSize(widthCm) || !validSize(heightCm)) {
+      this.errorSignal.set('catalog.products.error.invalid-sheet');
+      return;
+    }
+    const duplicate = this.productsSignal().some(p => p.category === 'GLASS_SHEET' && p.glassTypeId === glassTypeId
+      && p.widthCm === widthCm && p.heightCm === heightCm);
+    if (duplicate) {
+      this.errorSignal.set('catalog.products.error.duplicate-sheet');
+      return;
+    }
+    this.save(this.api.createProduct({
+      id: 0, category: 'GLASS_SHEET', code: '', name, seriesId: null, brand: '', weightClass: null,
+      glassTypeId, widthCm, heightCm, publicPrice: null
     }), saved => this.productsSignal.update(list => [...list, saved]));
   }
 

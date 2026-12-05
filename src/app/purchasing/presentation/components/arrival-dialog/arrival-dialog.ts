@@ -19,7 +19,7 @@ interface DraftLine {
 
 /** Usual pack of each category, offered when the item has none saved yet. */
 const DEFAULT_PACK: Record<CatalogTab, PackKind> = {
-  GLASS: 'CRATE', ALUMINUM_SERIES: 'BUNDLE', ALUMINUM_TRADITIONAL: 'BUNDLE', ACCESSORY: 'BOX', OTHER: 'BOX'
+  GLASS: 'CRATE', GLASS_SHEET: 'CRATE', ALUMINUM_SERIES: 'BUNDLE', ALUMINUM_TRADITIONAL: 'BUNDLE', ACCESSORY: 'BOX', OTHER: 'BOX'
 };
 
 const wholePositive = (value: number | null): value is number => value !== null && Number.isInteger(value) && value >= 1;

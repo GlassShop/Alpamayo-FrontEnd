@@ -11,7 +11,7 @@ import {TabBar} from '../../../../shared/presentation/components/tab-bar/tab-bar
 import {ProductTable} from '../../components/product-table/product-table';
 import {NewProductForm} from '../../components/new-product-form/new-product-form';
 import {PriceEditor} from '../../components/price-editor/price-editor';
-import {CatalogTab, catalogTabs} from '../../catalog-tabs';
+import {CATALOG_TAB_PARAM, CatalogTab, catalogTabs, parseCatalogTab} from '../../catalog-tabs';
 import {QUOTE_CART} from '../../../application/quote-cart';
 
 /** `?editar=precios` opens the catalog in price editing mode (CEO). */
@@ -46,7 +46,7 @@ export class GlassCatalog implements OnInit {
   /** Selling from the catalog: add products, quote a glass, see the quote being built. */
   readonly canQuote = computed(() => !!this.cart && !this.editing() && this.iam.can('quote'));
   readonly editing = signal(this.canEditPrices && this.route.snapshot.queryParamMap.get(EDIT_PARAM) === EDIT_PRICES);
-  readonly tab = signal<CatalogTab>('GLASS');
+  readonly tab = signal<CatalogTab>(parseCatalogTab(this.route.snapshot.queryParamMap.get(CATALOG_TAB_PARAM)) ?? 'GLASS');
   /** While editing, each product tab shows how many products still have no price. */
   readonly tabs = computed(() => catalogTabs(tab => !this.editing() || tab === 'GLASS' || !this.products.loaded()
     ? null : this.products.missingPrices(tab)));
