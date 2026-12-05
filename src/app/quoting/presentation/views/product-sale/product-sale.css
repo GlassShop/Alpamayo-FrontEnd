@@ -1,0 +1,8 @@
+/* Cards use the whole width until a product is picked; then the picked products open on the right. */
+:host { display: block; max-width: 1280px; }
+.ps-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.ps-grid--picking { grid-template-columns: minmax(0, 1fr) 360px; }
+.ps-grid--picking app-picked-products { animation: ps-open .2s ease-out; }
+@keyframes ps-open { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ps-grid--picking app-picked-products { animation: none; } }
+@media (max-width: 1100px) { .ps-grid--picking { grid-template-columns: 1fr; } }

@@ -7,9 +7,12 @@ import {ProductsStore} from '../../../../catalog/application/products.store';
 import {productLabel, SALE_UNIT} from '../../../../catalog/domain/model/product.entity';
 import {InventoryStore} from '../../../../inventory/application/inventory.store';
 import {QuotingStore} from '../../../application/quoting.store';
+import {stockItemsOf} from '../../../domain/services/product-stock';
 
 export interface AddProductDialogData {
   productId: number;
+  /** 'picked': the list of the product page; otherwise straight into the quote (from the catalog). */
+  target?: 'quote' | 'picked';
 }
 
 /** Stock of the chosen colour in one site. */
@@ -38,6 +41,8 @@ export class AddProductDialog implements OnInit {
   readonly inventory = inject(InventoryStore);
   private readonly quoting = inject(QuotingStore);
 
+  /** Picking on the product page, not adding to the quote yet. */
+  readonly toList = this.data.target === 'picked';
   readonly product = computed(() => this.products.product(this.data.productId));
   readonly label = computed(() => {
     const product = this.product();
@@ -48,8 +53,11 @@ export class AddProductDialog implements OnInit {
     return product ? `catalog.products.unit.${SALE_UNIT[product.category]}` : '';
   });
 
-  /** Inventory items of this product (one per colour, or per colour and size for sheets). */
-  private readonly items = computed(() => this.inventory.items().filter(i => i.productId === this.data.productId));
+  /** Inventory items of this product (one per colour, or per colour and size for sheets; a glass sheet is its glass item). */
+  private readonly items = computed(() => {
+    const product = this.product();
+    return product ? stockItemsOf(product, this.inventory.items()) : [];
+  });
 
   /** Colours that exist in the inventory for this product, without repeats. */
   readonly colors = computed(() => {
@@ -104,7 +112,8 @@ export class AddProductDialog implements OnInit {
   add(): void {
     this.submitted.set(true);
     if (!this.product() || !this.validQuantity() || this.needsColor()) return;
-    this.quoting.addProduct(this.data.productId, this.color(), this.quantity()!);
+    if (this.data.target === 'picked') this.quoting.pickProduct(this.data.productId, this.color(), this.quantity()!);
+    else this.quoting.addProduct(this.data.productId, this.color(), this.quantity()!);
     this.dialogRef.close(true);
   }
 }

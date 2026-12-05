@@ -1,0 +1,80 @@
+<section class="al-card pk" [attr.aria-label]="'quotes.picked.title' | translate">
+  <div class="al-card-header">
+    <h2 class="al-card-title"><mat-icon>shopping_cart</mat-icon>{{ 'quotes.picked.title' | translate }}</h2>
+    @if (quoting.pickedViews().length) {
+      <button type="button" class="al-icon-btn" (click)="clear()"
+              [matTooltip]="'quotes.picked.clear' | translate" [attr.aria-label]="'quotes.picked.clear' | translate">
+        <mat-icon>remove_shopping_cart</mat-icon>
+      </button>
+    }
+  </div>
+
+  <div class="pk-list">
+    @for (view of quoting.pickedViews(); track view.line.id) {
+      <div class="pk-item">
+        <div class="pk-item-head">
+          <div class="pk-item-text">
+            <span class="pk-name">{{ view.label || ('quotes.products.unknown' | translate) }}</span>
+            <span class="pk-ref">
+              @if (view.line.color) { {{ view.line.color }} · }
+              @if (view.saleUnit) { {{ ('catalog.products.unit.' + view.saleUnit) | translate }} }
+              @if (view.catalogPrice !== null) { · {{ 'quotes.picked.public' | translate: {price: (view.catalogPrice | number:'1.2-2')} }} }
+            </span>
+          </div>
+          <button type="button" class="al-icon-btn al-icon-btn--danger pk-remove" (click)="remove(view.line.id)"
+                  [matTooltip]="'quoting.remove' | translate" [attr.aria-label]="('quoting.remove' | translate) + ' ' + view.label">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </div>
+
+        <div class="pk-item-edit">
+          <div class="pk-stepper" role="group" [attr.aria-label]="('quoting.quantity' | translate) + ': ' + view.label">
+            <button type="button" class="pk-step" (click)="step(view, -1)" [disabled]="view.line.quantity <= 1" [attr.aria-label]="'quoting.less' | translate">−</button>
+            <input class="pk-qty" type="number" min="1" step="1" inputmode="numeric" [value]="view.line.quantity"
+                   (input)="onQuantity(view.line.id, $event)" [attr.aria-label]="'quoting.quantity' | translate"/>
+            <button type="button" class="pk-step" (click)="step(view, 1)" [attr.aria-label]="'quoting.more' | translate">+</button>
+          </div>
+
+          @if (view.catalogPrice !== null) {
+            <label class="pk-price" [class.pk-price--adjusted]="view.adjusted" [class.pk-price--error]="view.issue === 'below-limit'">
+              <span class="pk-price-prefix">S/</span>
+              <input type="number" min="0.01" step="0.01" inputmode="decimal" [value]="view.unitPrice?.toFixed(2)"
+                     (change)="onPrice(view, $event)" [attr.aria-label]="('quotes.final-price' | translate) + ': ' + view.label"/>
+              @if (view.adjusted) {
+                <button type="button" class="pk-undo" (click)="resetPrice(view.line.id)"
+                        [matTooltip]="'quotes.catalog-price' | translate: {price: (view.catalogPrice | number:'1.2-2')}"
+                        [attr.aria-label]="'quotes.reset-price' | translate"><mat-icon>undo</mat-icon></button>
+              }
+            </label>
+          } @else {
+            <span class="al-pill al-pill--warning" [matTooltip]="'quotes.products.no-price-hint' | translate">{{ 'quoting.no-price-short' | translate }}</span>
+          }
+
+          <strong class="pk-total">@if (view.total !== null) { S/ {{ view.total | number:'1.2-2' }} } @else { — }</strong>
+        </div>
+
+        @if (view.issue === 'below-limit') {
+          <span class="al-error-text pk-msg">{{ 'quotes.below-limit' | translate: {min: (view.minPrice | number:'1.2-2')} }}</span>
+        } @else if (view.issue === 'invalid-quantity') {
+          <span class="al-error-text pk-msg">{{ 'quotes.products.whole-quantity' | translate }}</span>
+        } @else if (adjustment(view); as note) {
+          <span class="pk-msg" [class.pk-msg--down]="note.down">{{ note.key | translate: {percent: note.percent} }}</span>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="pk-summary">
+    <dl class="pk-rows">
+      <div><dt>{{ 'quoting.subtotal' | translate }}</dt><dd>S/ {{ subtotal() | number:'1.2-2' }}</dd></div>
+      <div><dt>{{ 'quoting.igv' | translate }}</dt><dd>S/ {{ igv() | number:'1.2-2' }}</dd></div>
+    </dl>
+    <div class="pk-total-row">
+      <span>{{ 'quoting.total' | translate }}</span>
+      <strong>S/ {{ quoting.pickedTotal() | number:'1.2-2' }}</strong>
+    </div>
+    <button type="button" class="al-btn al-btn--primary al-btn--block pk-add" (click)="addToQuote()" [disabled]="!quoting.canAddPicked()">
+      <mat-icon>add_shopping_cart</mat-icon>{{ 'quotes.picked.add' | translate }}
+    </button>
+  </div>
+</section>

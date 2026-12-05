@@ -1,0 +1,102 @@
+:host { display: flex; flex-direction: column; gap: 14px; padding: 20px; container-type: inline-size; }
+
+/* ── search and filters ── */
+.pp-toolbar { display: flex; gap: 10px; }
+.pp-search { position: relative; flex: 1; min-width: 0; }
+.pp-search mat-icon {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 20px; width: 20px; height: 20px; color: var(--al-text-muted); pointer-events: none;
+}
+.pp-search .al-input { width: 100%; padding-left: 40px; background: var(--al-surface); }
+.pp-series { flex: 0 0 170px; }
+
+.pp-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.pp-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px;
+  font: inherit; font-size: .78rem; font-weight: 600; color: var(--al-text-muted); cursor: pointer;
+  background: var(--al-surface); border: 1px solid var(--al-divider); border-radius: 16px;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.pp-chip mat-icon { font-size: 16px; width: 16px; height: 16px; }
+.pp-chip:hover { border-color: var(--al-border); color: var(--al-text); }
+.pp-chip:focus-visible { outline: 2px solid var(--al-primary); outline-offset: 2px; }
+.pp-chip--on { color: var(--al-primary-strong); background: var(--al-primary-soft); border-color: var(--al-primary); }
+.pp-chip-count { font-size: .7rem; font-weight: 700; font-variant-numeric: tabular-nums; opacity: .75; }
+
+.pp-result { margin: 0; font-size: .75rem; color: var(--al-text-muted); }
+
+/* ── cards ── */
+.pp-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.pp-card {
+  display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+  background: var(--al-surface); border: 1px solid var(--al-divider); border-radius: 6px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.pp-card:hover { border-color: var(--al-border); box-shadow: 0 4px 14px rgba(15, 23, 42, .06); }
+.pp-card--in { border-color: var(--al-success); }
+
+.pp-media {
+  position: relative; display: flex; align-items: center; justify-content: center; height: 76px;
+  background: color-mix(in srgb, var(--al-slate) 8%, var(--al-surface));
+  color: color-mix(in srgb, var(--al-slate) 55%, var(--al-surface));
+}
+.pp-media mat-icon { font-size: 34px; width: 34px; height: 34px; }
+.pp-media[data-category="GLASS_SHEET"] { background: color-mix(in srgb, #0284c7 9%, var(--al-surface)); color: color-mix(in srgb, #0284c7 60%, var(--al-surface)); }
+.pp-media[data-category="ACCESSORY"] { background: color-mix(in srgb, var(--al-warm) 10%, var(--al-surface)); color: color-mix(in srgb, var(--al-warm) 65%, var(--al-surface)); }
+.pp-media[data-category="OTHER"] { background: color-mix(in srgb, var(--al-primary) 6%, var(--al-surface)); color: color-mix(in srgb, var(--al-primary) 45%, var(--al-surface)); }
+
+.pp-badge {
+  position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 7px; font-size: .68rem; color: var(--al-text-muted); background: var(--al-surface);
+  border: 1px solid var(--al-divider); border-radius: 10px; font-variant-numeric: tabular-nums;
+}
+.pp-badge strong { color: var(--al-text); }
+.pp-badge--out { color: var(--al-warning); border-color: color-mix(in srgb, var(--al-warning) 40%, var(--al-surface)); background: var(--al-warning-soft); font-weight: 600; }
+.pp-badge--muted { font-style: italic; }
+.pp-badge--in {
+  top: auto; bottom: 8px; right: auto; left: 8px; color: var(--al-success); font-weight: 700;
+  border-color: color-mix(in srgb, var(--al-success) 40%, var(--al-surface)); background: var(--al-success-soft);
+}
+.pp-badge--in mat-icon { font-size: 13px; width: 13px; height: 13px; }
+.pp-badge { white-space: nowrap; }
+
+.pp-body { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 4px; min-width: 0; }
+.pp-code { font-size: .7rem; font-weight: 700; letter-spacing: .04em; color: var(--al-text-muted); font-variant-numeric: tabular-nums; }
+.pp-name {
+  margin: 0; font-size: .86rem; font-weight: 700; line-height: 1.3; color: var(--al-text);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pp-detail { font-size: .75rem; color: var(--al-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.pp-foot { display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 12px; }
+.pp-price { white-space: nowrap; font-size: 1.15rem; font-weight: 800; color: var(--al-primary); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.pp-price small { margin-left: 3px; font-size: .72rem; font-weight: 500; color: var(--al-text-muted); letter-spacing: 0; }
+.pp-foot .al-pill { align-self: flex-start; }
+.pp-add { width: 100%; height: 36px; font-size: .8rem; }
+
+.pp-empty { grid-column: 1 / -1; }
+.pp-more { align-self: center; }
+
+@container (max-width: 420px) {
+  .pp-toolbar { flex-direction: column; }
+  .pp-series { flex: 1 1 auto; }
+  /* Chips scroll sideways instead of taking a row each. */
+  .pp-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px; scrollbar-width: none; }
+  .pp-chip { flex: 0 0 auto; }
+  .pp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}
+/* Very narrow: one card per row, laid out sideways so the price and button stay readable. */
+@container (max-width: 340px) {
+  .pp-grid { grid-template-columns: 1fr; }
+  .pp-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto auto; }
+  .pp-media { grid-row: 1 / span 2; height: auto; }
+  .pp-media mat-icon { font-size: 26px; width: 26px; height: 26px; }
+  .pp-media .pp-badge { display: none; }
+  .pp-body { padding: 10px 12px 0; }
+  .pp-foot { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px 10px; }
+  .pp-price { font-size: 1rem; }
+  .pp-price small { display: block; margin: 0; }
+  .pp-add { flex: 0 0 40px; width: 40px; padding: 0; }
+  .pp-add-label { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pp-card, .pp-chip { transition: none; } }

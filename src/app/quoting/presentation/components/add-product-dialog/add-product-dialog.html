@@ -1,4 +1,4 @@
-<h2 mat-dialog-title class="ap-title"><mat-icon>add_shopping_cart</mat-icon>{{ 'quotes.products.add-title' | translate }}</h2>
+<h2 mat-dialog-title class="ap-title"><mat-icon>add_shopping_cart</mat-icon>{{ (toList ? 'quotes.products.pick-title' : 'quotes.products.add-title') | translate }}</h2>
 <form (submit)="$event.preventDefault(); add()">
 <mat-dialog-content class="ap-content">
   @if (product(); as p) {

@@ -1,0 +1,29 @@
+<header class="al-page-header">
+  <div>
+    <h1 class="al-page-title">{{ 'quotes.product-sale.title' | translate }}</h1>
+    <p class="al-page-subtitle">{{ 'quotes.product-sale.subtitle' | translate }}</p>
+  </div>
+  @if (quoting.editing(); as editing) {
+    <span class="al-chip"><mat-icon>edit_document</mat-icon>{{ 'quotes.editing' | translate: { number: editing.number } }}</span>
+  }
+</header>
+
+@if (justAdded(); as count) {
+  <div class="al-alert al-alert--success" role="status">
+    <mat-icon>check_circle</mat-icon>
+    <span>{{ 'quotes.picked.added' | translate: {count} }}</span>
+    <a class="al-btn al-btn--secondary" [routerLink]="currentQuotePath">{{ 'quotes.picked.see-quote' | translate }}</a>
+    <button class="al-icon-btn" (click)="justAdded.set(null)" [attr.aria-label]="'common.close' | translate"><mat-icon>close</mat-icon></button>
+  </div>
+}
+
+<!-- The picked products show up on the right only once the seller adds one -->
+<div class="ps-grid" [class.ps-grid--picking]="quoting.pickedViews().length > 0">
+  <section class="al-card" [attr.aria-label]="'quotes.product-sale.title' | translate">
+    <app-product-picker/>
+  </section>
+
+  @if (quoting.pickedViews().length > 0) {
+    <app-picked-products (added)="justAdded.set($event)"/>
+  }
+</div>

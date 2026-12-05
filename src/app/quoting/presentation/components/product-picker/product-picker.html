@@ -1,0 +1,79 @@
+<div class="pp-toolbar">
+  <label class="pp-search">
+    <mat-icon aria-hidden="true">search</mat-icon>
+    <span class="sr-only">{{ 'quotes.picker.search' | translate }}</span>
+    <input class="al-input" type="search" autocomplete="off" [value]="search()" (input)="onSearch($event)"
+           [placeholder]="'quotes.picker.search' | translate"/>
+  </label>
+  @if (category() === 'ALUMINUM_SERIES') {
+    <select class="al-select pp-series" (change)="onSeries($event)" [attr.aria-label]="'catalog.products.series' | translate">
+      <option value="" [selected]="seriesId() === null">{{ 'catalog.products.all-series' | translate }}</option>
+      @for (s of products.series(); track s.id) {
+        <option [value]="s.id" [selected]="seriesId() === s.id">{{ s.name }}</option>
+      }
+    </select>
+  }
+</div>
+
+<div class="pp-chips" role="group" [attr.aria-label]="'quotes.picker.categories' | translate">
+  @for (chip of chips(); track chip.id) {
+    <button type="button" class="pp-chip" [class.pp-chip--on]="category() === chip.id" [attr.aria-pressed]="category() === chip.id"
+            (click)="setCategory(chip.id)">
+      <mat-icon aria-hidden="true">{{ chip.icon }}</mat-icon>{{ chip.labelKey | translate }}
+      <span class="pp-chip-count">{{ chip.count }}</span>
+    </button>
+  }
+</div>
+
+@if (products.error() === 'catalog.products.error.load') {
+  <div class="al-empty al-empty--error">
+    <mat-icon>cloud_off</mat-icon><span>{{ 'catalog.products.error.load' | translate }}</span>
+    <button type="button" class="al-btn al-btn--secondary" (click)="products.load()">{{ 'common.retry' | translate }}</button>
+  </div>
+} @else if (!products.loaded()) {
+  <div class="al-empty"><mat-icon>hourglass_empty</mat-icon>{{ 'common.loading' | translate }}</div>
+} @else {
+  <p class="pp-result" aria-live="polite">{{ 'quotes.picker.found' | translate: {count: filtered().length} }}</p>
+  <ul class="pp-grid" role="list">
+    @for (card of shown(); track card.product.id) {
+      <li class="pp-card" [class.pp-card--in]="card.inQuote > 0">
+        <div class="pp-media" [attr.data-category]="card.product.category">
+          <mat-icon aria-hidden="true">{{ card.icon }}</mat-icon>
+          @if (card.inQuote > 0) {
+            <span class="pp-badge pp-badge--in"><mat-icon aria-hidden="true">check</mat-icon>{{ 'quotes.picker.in-quote' | translate: {count: card.inQuote} }}</span>
+          }
+          @if (card.stock === null) {
+            <span class="pp-badge pp-badge--muted">{{ 'quotes.picker.not-counted' | translate }}</span>
+          } @else if (card.stock <= 0) {
+            <span class="pp-badge pp-badge--out">{{ 'quotes.picker.out' | translate }}</span>
+          } @else {
+            <span class="pp-badge">{{ 'quotes.picker.stock' | translate }} <strong>{{ card.stock | number }}</strong></span>
+          }
+        </div>
+        <div class="pp-body">
+          @if (card.product.code) { <span class="pp-code">{{ card.product.code }}</span> }
+          <h3 class="pp-name">{{ card.product.name }}</h3>
+          @if (card.detail) { <span class="pp-detail">{{ card.detail }}</span> }
+        </div>
+        <div class="pp-foot">
+          @if (card.product.publicPrice !== null) {
+            <span class="pp-price">S/ {{ card.product.publicPrice | number:'1.2-2' }}<small>/ {{ card.unitKey | translate }}</small></span>
+          } @else {
+            <span class="al-pill al-pill--warning">{{ 'catalog.prices.unset' | translate }}</span>
+          }
+          <button type="button" class="al-btn al-btn--primary pp-add" (click)="add(card.product.id)"
+                  [attr.aria-label]="('quotes.products.add-title' | translate) + ': ' + card.label">
+            <mat-icon aria-hidden="true">add_shopping_cart</mat-icon><span class="pp-add-label">{{ 'quotes.products.add' | translate }}</span>
+          </button>
+        </div>
+      </li>
+    } @empty {
+      <li class="al-empty pp-empty"><mat-icon>search_off</mat-icon>{{ 'quotes.picker.none' | translate }}</li>
+    }
+  </ul>
+  @if (remaining() > 0) {
+    <button type="button" class="al-btn al-btn--secondary pp-more" (click)="showMore()">
+      <mat-icon aria-hidden="true">expand_more</mat-icon>{{ 'quotes.picker.more' | translate: {count: remaining()} }}
+    </button>
+  }
+}

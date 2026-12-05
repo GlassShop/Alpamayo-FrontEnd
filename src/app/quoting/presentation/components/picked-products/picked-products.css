@@ -1,0 +1,65 @@
+/* Adapted from the Figma "Venta Directa" current sale (without the invoice part). Stays in view. */
+:host { display: block; position: sticky; top: 0; align-self: start; min-width: 0; }
+.pk { max-height: calc(100dvh - 120px); overflow: hidden; }
+.pk .al-card-title { text-transform: uppercase; letter-spacing: .04em; font-size: .9rem; }
+
+/* ── picked products ── */
+.pk-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.pk-item { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--al-divider); }
+.pk-item-head { display: flex; align-items: flex-start; gap: 8px; }
+.pk-item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pk-name { font-size: .82rem; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; line-height: 1.3; }
+.pk-ref { font-size: .7rem; color: var(--al-text-muted); letter-spacing: .02em; }
+.pk-remove { width: 30px; height: 30px; margin: -4px -6px 0 0; }
+
+.pk-item-edit { display: flex; align-items: center; gap: 8px; }
+.pk-stepper { display: inline-flex; align-items: stretch; height: 30px; border: 1px solid var(--al-divider); border-radius: var(--al-radius); overflow: hidden; }
+.pk-step {
+  width: 28px; border: 0; background: var(--al-surface-muted); font: inherit; font-size: 1rem; font-weight: 700;
+  color: var(--al-text); cursor: pointer;
+}
+.pk-step:hover:not(:disabled) { background: var(--al-primary-soft); color: var(--al-primary-strong); }
+.pk-step:disabled { color: var(--al-placeholder); cursor: default; }
+.pk-step:focus-visible { outline: 2px solid var(--al-primary); outline-offset: -2px; }
+.pk-qty {
+  width: 44px; border: 0; border-inline: 1px solid var(--al-divider); text-align: center; font: inherit; font-size: .85rem;
+  font-weight: 700; font-variant-numeric: tabular-nums; background: var(--al-surface); -moz-appearance: textfield;
+}
+.pk-qty::-webkit-inner-spin-button, .pk-qty::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+.pk-price {
+  display: inline-flex; align-items: center; height: 30px; flex: 0 1 112px; min-width: 88px; padding: 0 2px 0 8px;
+  border: 1px solid var(--al-divider); border-radius: var(--al-radius); background: var(--al-surface);
+}
+.pk-price:focus-within { border-color: var(--al-primary); }
+.pk-price-prefix { font-size: .72rem; color: var(--al-text-muted); }
+.pk-price input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; text-align: right; font: inherit;
+  font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums; -moz-appearance: textfield;
+}
+.pk-price input::-webkit-inner-spin-button, .pk-price input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.pk-price--adjusted { border-color: var(--al-warning); background: var(--al-warning-soft); }
+.pk-price--error { border-color: var(--al-primary); }
+.pk-undo { display: grid; place-items: center; width: 24px; height: 24px; border: 0; background: none; cursor: pointer; color: var(--al-text-muted); }
+.pk-undo mat-icon { font-size: 16px; width: 16px; height: 16px; }
+.pk-total { margin-left: auto; font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pk-msg { font-size: .72rem; color: var(--al-text-muted); }
+.pk-msg--down { color: var(--al-warning); font-weight: 600; }
+
+/* ── totals and the red button, as in the Figma ── */
+.pk-summary { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: var(--al-surface-muted); border-top: 1px solid var(--al-border); }
+.pk-rows { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.pk-rows div { display: flex; justify-content: space-between; font-size: .84rem; color: var(--al-text-muted); }
+.pk-rows dd { margin: 0; font-variant-numeric: tabular-nums; }
+.pk-total-row {
+  display: flex; justify-content: space-between; align-items: baseline; padding-top: 8px;
+  border-top: 1px solid var(--al-divider); font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+}
+.pk-total-row strong { font-size: 1.6rem; font-weight: 800; color: var(--al-primary); font-variant-numeric: tabular-nums; letter-spacing: -.01em; text-transform: none; white-space: nowrap; }
+.pk-add { height: 46px; font-size: .92rem; }
+
+@media (max-width: 1100px) {
+  :host { position: static; }
+  .pk { max-height: none; }
+  .pk-list { overflow: visible; }
+}
