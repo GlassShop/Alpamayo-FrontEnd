@@ -1,7 +1,7 @@
 import {Product} from '../../../catalog/domain/model/product.entity';
 import {measure, Recipe} from '../model/recipe.entity';
 import {DEFAULT_PROJECT_SETTINGS} from '../model/project-settings.entity';
-import {calculateProject, ProjectInput, ProjectMaterial} from './project-calculator';
+import {barsForCuts, calculateProject, ProjectInput, ProjectMaterial} from './project-calculator';
 
 /** Each leaf's share of the width plus the overlap at every joint, as in the plans: B/2 + 5 with 2 leaves. */
 const leafWidth = (perJointMm: number, plusMm = 0) => measure({perWidth: 1, perJointMm, splitByLeaves: true, plusMm});
@@ -161,5 +161,26 @@ describe('calculateProject', () => {
     expect(outcome({widthMm: 120})).toBe('too-small');
     expect(outcome({glass: null})).toBe('no-glass');
     expect(outcome({glass: {glassTypeId: 25, thicknessMm: 10, pricePerSqFt: 12}})).toBe('glass-not-allowed');
+  });
+});
+
+describe('barsForCuts', () => {
+  it('fits the pieces into whole 5.95 m bars, longest first, without joining them', () => {
+    expect(barsForCuts([])).toBe(0);
+    // 8 × 607.5 mm = 4.86 m: one bar.
+    expect(barsForCuts([{pieces: 8, lengthMm: 607.5}])).toBe(1);
+    // 4 × 2400 mm: two per bar (4.80 m); 3 × 2000 mm do not fit in one 5.95 m bar.
+    expect(barsForCuts([{pieces: 4, lengthMm: 2400}])).toBe(2);
+    expect(barsForCuts([{pieces: 3, lengthMm: 2000}])).toBe(2);
+    // The short pieces fill what the long ones leave: 2 × 2400 + 2 × 1100 → 2 bars, not 3.
+    expect(barsForCuts([{pieces: 2, lengthMm: 1100}, {pieces: 2, lengthMm: 2400}])).toBe(2);
+    expect(barsForCuts([{pieces: 1, lengthMm: 7000}])).toBe(2);
+  });
+
+  it('leaves 4 mm of saw blade per cut', () => {
+    // 2 × 2975 mm fill a 5.95 m bar exactly, but the blade eats 8 mm more.
+    expect(barsForCuts([{pieces: 2, lengthMm: 2975}], 5950, 0)).toBe(1);
+    expect(barsForCuts([{pieces: 2, lengthMm: 2975}])).toBe(2);
+    expect(barsForCuts([{pieces: 2, lengthMm: 2971}])).toBe(1);
   });
 });

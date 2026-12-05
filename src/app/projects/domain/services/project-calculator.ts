@@ -12,7 +12,8 @@ import {ProjectSettings} from '../model/project-settings.entity';
  *   line of the recipe goes once per window, per leaf, per sliding leaf (rollers,
  *   guides, locks) or per joint between leaves (meeting stiles).
  * - Aluminium is charged by the linear metre (bar price ÷ 5.95 m) on the
- *   metres cut plus the CEO's waste percentage.
+ *   metres cut plus the CEO's waste percentage; the sheet also counts the whole
+ *   bars to take, with 4 mm of saw blade per cut.
  * - Glass is charged like cut glass: each side rounded up to 5 cm, 900 cm² per
  *   square foot, at the public price of the chosen glass.
  * - Pile and gaskets by the metre (roll price ÷ its metres); silicone by whole
@@ -68,6 +69,8 @@ export interface ProjectMaterial {
   unit: MaterialUnit;
   /** Aluminium: metres cut (before waste). Tubes: metres to seal. Otherwise null. */
   meters: number | null;
+  /** Aluminium: whole 5.95 m bars the cuts take, without joining pieces. Otherwise null. */
+  bars: number | null;
   unitPrice: number | null;
   total: number | null;
   purpose: string | null;
@@ -100,22 +103,44 @@ function meterPrice(product: Product): number | null {
 
 const roundTo = (value: number, decimals: number) => Math.round(value * 10 ** decimals) / 10 ** decimals;
 
+/** Millimetres of bar the saw blade eats on every cut. */
+export const SAW_KERF_MM = 4;
+
+/**
+ * Whole bars needed to cut these pieces, placing the longest first in the first
+ * bar where it fits (pieces are never joined). Every piece takes its length plus
+ * the saw blade. A piece longer than a bar takes bars of its own.
+ */
+export function barsForCuts(cuts: readonly {pieces: number; lengthMm: number}[], barMm = BAR_LENGTH_M * 1000,
+                            kerfMm = SAW_KERF_MM): number {
+  const lengths = cuts.flatMap(c => Array<number>(c.pieces).fill(c.lengthMm)).sort((a, b) => b - a);
+  const free: number[] = [];
+  let bars = 0;
+  for (const length of lengths) {
+    const used = length + kerfMm;
+    if (used > barMm) { bars += Math.ceil(roundTo(length / barMm, 6)); continue; }
+    const i = free.findIndex(room => room >= used - 1e-6);
+    if (i >= 0) free[i] -= used; else free.push(barMm - used);
+  }
+  return bars + free.length;
+}
+
 /** A material sold by the metre (bar or roll) or by the tube, for `meters` metres. */
 function byMeters(kind: MaterialKind, productId: number, product: Product | undefined, meters: number, purpose: string | null): ProjectMaterial {
   if (product?.saleUnit === 'TUBE') {
     const tubes = product.rollMeters ? Math.ceil(roundTo(meters / product.rollMeters, 6)) : null;
     const unitPrice = product.publicPrice;
-    return {kind, productId, quantity: tubes, unit: 'TUBE', meters, unitPrice, total: tubes !== null && unitPrice !== null ? roundMoney(tubes * unitPrice) : null, purpose};
+    return {kind, productId, quantity: tubes, unit: 'TUBE', meters, bars: null, unitPrice, total: tubes !== null && unitPrice !== null ? roundMoney(tubes * unitPrice) : null, purpose};
   }
   const unitPrice = product ? meterPrice(product) : null;
-  return {kind, productId, quantity: meters, unit: 'M', meters: null, unitPrice, total: unitPrice !== null ? roundMoney(meters * unitPrice) : null, purpose};
+  return {kind, productId, quantity: meters, unit: 'M', meters: null, bars: null, unitPrice, total: unitPrice !== null ? roundMoney(meters * unitPrice) : null, purpose};
 }
 
 /** Whole pieces (or tubes) at the public price of the product. */
 function byPieces(kind: MaterialKind, productId: number, product: Product | undefined, pieces: number, purpose: string | null,
                   unit: MaterialUnit = 'UNIT'): ProjectMaterial {
   const unitPrice = product?.publicPrice ?? null;
-  return {kind, productId, quantity: pieces, unit, meters: null, unitPrice, total: unitPrice !== null ? roundMoney(pieces * unitPrice) : null, purpose};
+  return {kind, productId, quantity: pieces, unit, meters: null, bars: null, unitPrice, total: unitPrice !== null ? roundMoney(pieces * unitPrice) : null, purpose};
 }
 
 function problemOf(recipe: Recipe, input: ProjectInput): ProjectProblem | null {
@@ -155,17 +180,18 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
     .filter(cut => cut.pieces > 0);
 
   // Aluminium: one line per profile, with the metres cut plus the waste.
-  const profiles = new Map<number, {meters: number; purposes: string[]}>();
+  const profiles = new Map<number, {meters: number; purposes: string[]; cuts: ProjectCut[]}>();
   for (const cut of cuts) {
-    const entry = profiles.get(cut.productId) ?? {meters: 0, purposes: []};
+    const entry = profiles.get(cut.productId) ?? {meters: 0, purposes: [], cuts: []};
     entry.meters += cut.pieces * cut.lengthMm / 1000;
     entry.purposes.push(cut.purpose);
+    entry.cuts.push(cut);
     profiles.set(cut.productId, entry);
   }
   const waste = 1 + settings.wastePercent / 100;
-  const materials: ProjectMaterial[] = [...profiles].map(([id, {meters, purposes}]) => {
+  const materials: ProjectMaterial[] = [...profiles].map(([id, {meters, purposes, cuts: own}]) => {
     const line = byMeters('PROFILE', id, product(id), roundTo(meters * waste, 3), purposes.join(' · '));
-    return {...line, meters: roundTo(meters, 3)};
+    return {...line, meters: roundTo(meters, 3), bars: barsForCuts(own)};
   });
 
   // Glass, charged like cut glass.
@@ -173,7 +199,7 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
   const panes = recipe.glass.panes * countOf(recipe.glass.per, leaves) * units;
   const squareFeet = roundTo(pieceSquareFeet(pane.widthMm / 10, pane.heightMm / 10) * panes, 4);
   materials.push({
-    kind: 'GLASS', productId: null, quantity: squareFeet, unit: 'FT2', meters: null, unitPrice: glass.pricePerSqFt,
+    kind: 'GLASS', productId: null, quantity: squareFeet, unit: 'FT2', meters: null, bars: null, unitPrice: glass.pricePerSqFt,
     total: glass.pricePerSqFt !== null ? roundMoney(squareFeet * glass.pricePerSqFt) : null, purpose: null,
   });
 
