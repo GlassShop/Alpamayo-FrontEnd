@@ -1,4 +1,4 @@
-import {Component, computed, effect, inject, OnInit, signal} from '@angular/core';
+import {Component, computed, effect, inject, OnInit, signal, untracked} from '@angular/core';
 import {DecimalPipe} from '@angular/common';
 import {MatIconModule} from '@angular/material/icon';
 import {MatTooltipModule} from '@angular/material/tooltip';
@@ -11,18 +11,20 @@ import {parseQuoteRows, ParsedLine, RejectedRow} from '../../../domain/services/
 import {buildQuoteTemplate, TEMPLATE_FILE_NAME} from '../../../infrastructure/excel/quote-template.writer';
 import {QuoteSheetReadError, readQuoteSheet} from '../../../infrastructure/excel/quote-sheet.reader';
 import {ImportRowView, QuoteImportPreview} from '../../components/quote-import-preview/quote-import-preview';
-import {ActivatedRoute, Router, RouterLink} from '@angular/router';
-import {MatDialog} from '@angular/material/dialog';
-import {SaveQuoteDialog, SaveQuoteDialogData} from '../../components/save-quote-dialog/save-quote-dialog';
-import {SavedQuote} from '../../../domain/model/saved-quote.entity';
-import {QuoteExtras} from '../../components/quote-extras/quote-extras';
-import {QuoteProducts} from '../../components/quote-products/quote-products';
+import {ActivatedRoute, Router} from '@angular/router';
+import {GlassSummary} from '../../components/glass-summary/glass-summary';
+import {priceNote} from '../../price-note';
 import {ProductsStore} from '../../../../catalog/application/products.store';
 import {SaleSettingsStore} from '../../../../catalog/application/sale-settings.store';
-import {GLASS_PARAM} from '../../quote-cart.adapter';
-import {priceNote} from '../../price-note';
+import {CURRENT_QUOTE_PATH, GLASS_PARAM, LINE_PARAM} from '../../quote-cart.adapter';
 
 const UNIT_KEY = 'alpamayo.quote-unit';
+
+/** What the form changes: a piece of the cut list, or a glass line already on the quote. */
+interface EditTarget {
+  kind: 'cut' | 'line';
+  id: number;
+}
 
 /** Result of reading an Excel file, waiting for the seller to confirm. */
 interface ImportPreview {
@@ -34,31 +36,28 @@ interface ImportPreview {
 /**
  * Glass quoter. The seller picks a price list and a glass type, enters the
  * measures in cm, mm or inches and sees the billed size, square feet and total
- * before adding the line. Lines can also be imported from the customer's Excel.
- * Catalog products and extra concepts are added below the glass lines.
- * Catalog prices come from the CEO; the seller may type a final price within
- * the allowed discount.
+ * before adding the piece to the cut list under the form (or imports the list
+ * from the customer's Excel). On the right, the materials of the list (area,
+ * weight, sheets) and its total; "Añadir a la cotización" reviews the list and
+ * moves it into the quote. Catalog prices come from the CEO; the seller may type
+ * a final price within the allowed discount.
  */
 @Component({
   selector: 'app-quote-builder',
-  imports: [DecimalPipe, RouterLink, TranslatePipe, MatIconModule, MatTooltipModule, QuoteImportPreview, QuoteProducts, QuoteExtras],
+  imports: [DecimalPipe, TranslatePipe, MatIconModule, MatTooltipModule, QuoteImportPreview, GlassSummary],
   templateUrl: './quote-builder.html',
   styleUrl: './quote-builder.css'
 })
 export class QuoteBuilder implements OnInit {
   readonly catalog = inject(CatalogStore);
   readonly quoting = inject(QuotingStore);
-  private readonly dialog = inject(MatDialog);
   private readonly products = inject(ProductsStore);
   private readonly saleSettings = inject(SaleSettingsStore);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  readonly adjustment = priceNote;
   readonly label = glassTypeLabel;
+  readonly adjustment = priceNote;
   readonly units = MEASURE_UNITS;
-
-  /** Quote just saved, to offer printing it. */
-  readonly justSaved = signal<SavedQuote | null>(null);
 
   // ── draft line in the form ──
   readonly glassTypeId = signal<number | null>(null);
@@ -70,8 +69,12 @@ export class QuoteBuilder implements OnInit {
   readonly reference   = signal('');
   /** Final price per square foot typed by the seller; null keeps the catalog price. */
   readonly finalPrice  = signal<number | null>(null);
-  /** Line being edited, or null when the form adds a new one. */
-  readonly editingId   = signal<number | null>(null);
+  /** Cut or quote line being edited, or null when the form adds a new piece. */
+  readonly editing     = signal<EditTarget | null>(null);
+  /** Cut highlighted in the list while it is in the form. */
+  readonly editingCutId = computed(() => this.editing()?.kind === 'cut' ? this.editing()!.id : null);
+  /** Pieces added after the page opened have a higher id and are highlighted once. */
+  readonly newAfterCut = this.quoting.cutViews().reduce((max, v) => Math.max(max, v.line.id), 0);
   readonly submitted   = signal(false);
 
   // ── Excel import ──
@@ -115,6 +118,19 @@ export class QuoteBuilder implements OnInit {
       const first = this.catalog.glassTypes()[0];
       if (this.glassTypeId() === null && first) this.glassTypeId.set(first.id);
     });
+    // "Editar" on a glass line of the quote opens it here once the line is priced.
+    const lineId = Number(this.route.snapshot.queryParamMap.get(LINE_PARAM));
+    if (Number.isInteger(lineId) && lineId > 0) {
+      const opened = effect(() => {
+        const view = this.quoting.lineViews().find(v => v.line.id === lineId);
+        if (!this.catalog.loaded()) return;
+        untracked(() => {
+          if (view) this.load({kind: 'line', id: view.line.id}, view);
+          this.router.navigate([], {relativeTo: this.route, replaceUrl: true, queryParams: {[LINE_PARAM]: null}, queryParamsHandling: 'merge'}).then();
+        });
+        opened.destroy();
+      });
+    }
   }
 
   ngOnInit(): void {
@@ -125,7 +141,7 @@ export class QuoteBuilder implements OnInit {
     const glass = Number(this.route.snapshot.queryParamMap.get(GLASS_PARAM));
     if (Number.isInteger(glass) && glass > 0) {
       this.glassTypeId.set(glass);
-      this.router.navigate([], {relativeTo: this.route, replaceUrl: true, queryParams: {[GLASS_PARAM]: null}}).then();
+      this.router.navigate([], {relativeTo: this.route, replaceUrl: true, queryParams: {[GLASS_PARAM]: null}, queryParamsHandling: 'merge'}).then();
     }
   }
 
@@ -177,14 +193,24 @@ export class QuoteBuilder implements OnInit {
       width: this.width(), height: this.height(), unit: this.unit(), quantity: this.quantity(),
       reference: reference || undefined, adjustedPrice: this.draftPreview()?.adjusted ? this.finalPrice() : null
     };
-    const editing = this.editingId();
-    if (editing === null) this.quoting.addLine(glassTypeId, details);
-    else this.quoting.updateLine(editing, {glassTypeId, ...details});
+    const editing = this.editing();
+    if (editing === null) {
+      this.quoting.addCut(glassTypeId, details);
+    } else if (editing.kind === 'cut') {
+      this.quoting.updateCut(editing.id, {glassTypeId, ...details});
+    } else {
+      // A line already on the quote: back to the quote once it is corrected.
+      this.quoting.updateLine(editing.id, {glassTypeId, ...details});
+      this.router.navigate([CURRENT_QUOTE_PATH]).then();
+    }
     this.resetForm();
   }
 
-  edit(view: QuoteLineView): void {
-    this.editingId.set(view.line.id);
+  /** Opens a piece of the cut list in the form. */
+  edit(view: QuoteLineView): void { this.load({kind: 'cut', id: view.line.id}, view); }
+
+  private load(target: EditTarget, view: QuoteLineView): void {
+    this.editing.set(target);
     this.glassTypeId.set(view.line.glassTypeId);
     this.width.set(view.line.width);
     this.height.set(view.line.height);
@@ -195,29 +221,18 @@ export class QuoteBuilder implements OnInit {
   }
 
   remove(id: number): void {
-    if (this.editingId() === id) this.resetForm();
-    this.quoting.removeLine(id);
+    if (this.editingCutId() === id) this.resetForm();
+    this.quoting.removeCut(id);
   }
 
-  /** Starts a new quote (also leaves edit mode of a saved one). */
-  clearQuote(): void {
-    this.quoting.clear();
-    this.justSaved.set(null);
-    this.resetForm();
-  }
-
-  // ── saving ──
-
-  openSaveDialog(): void {
-    const data: SaveQuoteDialogData = {initial: this.quoting.editing()?.details};
-    this.dialog.open<SaveQuoteDialog, SaveQuoteDialogData, SavedQuote>(SaveQuoteDialog, {
-      data, width: '640px', maxWidth: 'calc(100vw - 32px)', autoFocus: '#sq-doc', panelClass: 'al-dialog'
-    }).afterClosed().subscribe(saved => { if (saved) this.justSaved.set(saved); });
+  /** The cut list was added to the quote or cleared: a cut open in the form no longer exists. */
+  onListDone(): void {
+    if (this.editing()?.kind === 'cut') this.resetForm();
   }
 
   /** Keeps glass type and unit so the next line is faster to enter. */
   resetForm(): void {
-    this.editingId.set(null);
+    this.editing.set(null);
     this.width.set(null);
     this.height.set(null);
     this.quantity.set(1);
@@ -270,7 +285,7 @@ export class QuoteBuilder implements OnInit {
   confirmImport(): void {
     const preview = this.importPreview();
     if (!preview || preview.lines.length === 0) return;
-    this.quoting.replaceLines(preview.lines.map(p => p.line));
+    this.quoting.replaceCuts(preview.lines.map(p => p.line));
     this.importPreview.set(null);
     this.resetForm();
   }

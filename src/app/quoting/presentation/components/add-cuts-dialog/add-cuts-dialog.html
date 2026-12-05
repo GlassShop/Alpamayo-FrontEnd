@@ -1,0 +1,80 @@
+<header class="acd-header">
+  <h2 mat-dialog-title class="acd-title"><mat-icon>fact_check</mat-icon>{{ 'quoting.review.title' | translate }}</h2>
+  <button type="button" class="al-icon-btn" (click)="cancel()" [attr.aria-label]="'common.close' | translate"><mat-icon>close</mat-icon></button>
+</header>
+
+<mat-dialog-content class="acd-body">
+  <p class="acd-intro">{{ 'quoting.review.intro' | translate: {count: quoting.cutViews().length} }}</p>
+
+  <div class="al-table-wrapper acd-table">
+    <table class="al-table">
+      <thead>
+        <tr>
+          <th>{{ 'quoting.col-glass' | translate }}</th>
+          <th>{{ 'quoting.col-dimensions' | translate }}</th>
+          <th class="al-num">{{ 'quoting.col-qty' | translate }}</th>
+          <th class="al-num">pie²</th>
+          <th class="al-num">{{ 'quoting.col-total' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (view of quoting.cutViews(); track view.line.id) {
+          <tr>
+            <td>
+              {{ view.glass ? label(view.glass) : ('quoting.unknown-glass' | translate) }}
+              @if (view.line.reference) { <span class="acd-meta">{{ view.line.reference }}</span> }
+            </td>
+            <td class="acd-size">{{ view.roundedWidthCm }} × {{ view.roundedHeightCm }} cm</td>
+            <td class="al-num">{{ view.line.quantity }}</td>
+            <td class="al-num">{{ view.squareFeet | number:'1.2-2' }}</td>
+            <td class="al-num"><strong>S/ {{ view.total | number:'1.2-2' }}</strong></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Sheets each glass takes, and whether the stock is enough -->
+  <ul class="acd-sheets" role="list">
+    @for (m of summary().materials; track m.glassTypeId) {
+      <li>
+        <mat-icon aria-hidden="true">crop_landscape</mat-icon>
+        <span class="acd-sheet-text">
+          <strong>{{ m.label }}</strong>
+          @if (m.sheet; as sheet) {
+            · {{ 'quoting.review.sheets' | translate: {count: m.sheets, width: sheet.widthCm, height: sheet.heightCm} }}
+            @if (m.stock !== null) { · {{ 'quoting.summary.stock' | translate: {count: m.stock} }} }
+          } @else {
+            · {{ 'quoting.summary.no-sheet' | translate }}
+          }
+        </span>
+        @if (m.stock !== null && m.sheets !== null && m.stock < m.sheets) {
+          <span class="acd-warn"><mat-icon>warning_amber</mat-icon>{{ 'quoting.summary.short' | translate }}</span>
+        }
+        @if (m.oversize) {
+          <span class="acd-warn"><mat-icon>warning_amber</mat-icon>{{ 'quoting.summary.oversize' | translate: {count: m.oversize} }}</span>
+        }
+      </li>
+    }
+  </ul>
+
+  <dl class="acd-figures">
+    <div><dt>{{ 'quoting.summary.area' | translate }}</dt><dd>{{ summary().areaM2 | number:'1.2-2' }} m²</dd></div>
+    <div><dt>{{ 'quoting.summary.weight' | translate }}</dt><dd>{{ summary().weightKg | number:'1.1-1' }} kg</dd></div>
+    <div><dt>{{ 'quoting.summary.sheets' | translate }}</dt><dd>{{ summary().sheets }}</dd></div>
+    <div class="acd-figure-total"><dt>{{ 'quoting.summary.total' | translate }}</dt><dd>S/ {{ quoting.cutsTotal() | number:'1.2-2' }}</dd></div>
+  </dl>
+
+  @if (quoting.rowCount() > 0) {
+    <p class="acd-context">
+      <mat-icon aria-hidden="true">receipt_long</mat-icon>
+      {{ 'quoting.review.context' | translate: {glass: quoting.lineViews().length, products: quoting.productViews().length, total: (quoting.total() | number:'1.2-2'), after: (totalAfter() | number:'1.2-2')} }}
+    </p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="acd-actions">
+  <button type="button" class="al-btn al-btn--secondary" (click)="add('glass')"><mat-icon>window</mat-icon>{{ 'quoting.review.more-glass' | translate }}</button>
+  <button type="button" class="al-btn al-btn--secondary" (click)="add('products')"><mat-icon>storefront</mat-icon>{{ 'quoting.review.products' | translate }}</button>
+  <button type="button" class="al-btn al-btn--primary acd-primary" (click)="add('quote')"><mat-icon>receipt_long</mat-icon>{{ 'quoting.review.go-quote' | translate }}</button>
+</mat-dialog-actions>

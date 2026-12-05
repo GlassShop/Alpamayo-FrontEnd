@@ -8,15 +8,6 @@
   }
 </header>
 
-@if (justSaved(); as saved) {
-  <div class="al-alert al-alert--success" role="status">
-    <mat-icon>check_circle</mat-icon>
-    <span>{{ 'quotes.saved-notice' | translate: { number: saved.number } }}</span>
-    <a class="al-btn al-btn--primary" [routerLink]="['/cotizaciones', saved.id]"><mat-icon>print</mat-icon>{{ 'quotes.print' | translate }}</a>
-    <button class="al-icon-btn" (click)="justSaved.set(null)" [attr.aria-label]="'common.close' | translate"><mat-icon>close</mat-icon></button>
-  </div>
-}
-
 @if (catalog.error() === 'catalog.error.load') {
   <section class="al-card">
     <div class="al-empty al-empty--error">
@@ -42,7 +33,7 @@
     <!-- Excel import preview: nothing changes until the seller confirms -->
     <app-quote-import-preview
       [fileName]="preview.fileName" [rows]="importViews()" [rejected]="preview.rejected"
-      [total]="importTotal()" [listName]="selectedListName()" [currentLines]="quoting.lines().length"
+      [total]="importTotal()" [listName]="selectedListName()" [currentLines]="quoting.cutViews().length"
       (confirm)="confirmImport()" (cancel)="cancelImport()"/>
   }
 
@@ -51,7 +42,7 @@
     <!-- LEFT: line specification -->
     <section class="al-card qb-spec">
       <div class="al-card-header">
-        <h2 class="al-card-title">{{ (editingId() === null ? 'quoting.spec-title' : 'quoting.edit-title') | translate }}</h2>
+        <h2 class="al-card-title">{{ (editing() === null ? 'quoting.spec-title' : editing()!.kind === 'line' ? 'quoting.edit-quote-line' : 'quoting.edit-title') | translate }}</h2>
         <div class="qb-excel">
           <button type="button" class="al-btn al-btn--secondary qb-excel-btn" (click)="downloadTemplate()" [disabled]="excelBusy()"
                   [matTooltip]="'quoting.import.template-hint' | translate">
@@ -188,128 +179,75 @@
 
         <div class="qb-actions">
           <button type="submit" class="al-btn al-btn--primary al-btn--block" [disabled]="submitted() && !canSubmit()">
-            <mat-icon>{{ editingId() === null ? 'add_box' : 'check' }}</mat-icon>
-            {{ (editingId() === null ? 'quoting.add' : 'quoting.update') | translate }}
+            <mat-icon>{{ editing() === null ? 'add_box' : 'check' }}</mat-icon>
+            {{ (editing() === null ? 'quoting.add-cut' : 'quoting.update') | translate }}
           </button>
-          @if (editingId() !== null) {
+          @if (editing() !== null) {
             <button type="button" class="al-btn al-btn--secondary" (click)="resetForm()">{{ 'common.cancel' | translate }}</button>
           }
         </div>
       </form>
 
-    </section>
-
-    <!-- RIGHT: summary -->
-    <section class="al-card qb-summary">
-      <div class="al-card-header">
-        <h2 class="al-card-title">{{ 'quoting.summary-title' | translate }}</h2>
-        <span class="qb-list-chip">{{ selectedListName() }}</span>
-      </div>
-
-      <div class="qb-metrics">
-        <div class="qb-metric qb-metric--primary">
-          <span class="qb-metric-label">{{ 'quoting.total-square-feet' | translate }}</span>
-          <span class="qb-metric-value">{{ quoting.totalSquareFeet() | number:'1.2-2' }} <small>pie²</small></span>
+      <!-- Cut list, under the form as in the Figma -->
+      <div class="qb-cuts">
+        <div class="qb-cuts-head">
+          <h3><mat-icon>content_cut</mat-icon>{{ 'quoting.cuts-title' | translate }}</h3>
+          @if (quoting.cutViews().length) { <span class="qb-count">{{ quoting.cutViews().length }}</span> }
         </div>
-        <div class="qb-metric qb-metric--slate">
-          <span class="qb-metric-label">{{ 'quoting.pieces' | translate }}</span>
-          <span class="qb-metric-value">{{ quoting.pieces() }} <small>{{ 'quoting.units' | translate }}</small></span>
-        </div>
-        <div class="qb-metric qb-metric--warm">
-          <span class="qb-metric-label">{{ 'quoting.subtotal' | translate }}</span>
-          <span class="qb-metric-value">S/ {{ quoting.subtotal() | number:'1.2-2' }}</span>
-          <span class="qb-metric-foot">{{ 'quoting.igv' | translate }}: S/ {{ quoting.igv() | number:'1.2-2' }}</span>
-        </div>
-        <div class="qb-total">
-          <span class="qb-metric-label">{{ 'quoting.total' | translate }}</span>
-          <span class="qb-total-value">S/ {{ quoting.total() | number:'1.2-2' }}</span>
-          <span class="qb-metric-foot">{{ 'quoting.igv-included' | translate }}</span>
-        </div>
-      </div>
-
-      @if (quoting.priceChanged()) {
-        <div class="al-alert al-alert--info qb-price-changed" role="status">
-          <mat-icon>info</mat-icon>
-          <span>{{ 'quotes.price-changed' | translate: { saved: (quoting.editing()!.savedTotal | number:'1.2-2'), current: (quoting.total() | number:'1.2-2') } }}</span>
-        </div>
-      }
-
-      <div class="al-card-footer">
-        <button class="al-btn al-btn--secondary" (click)="clearQuote()"
-                [disabled]="quoting.rowCount() === 0 && !quoting.editing()">
-          <mat-icon>{{ quoting.editing() ? 'note_add' : 'delete_sweep' }}</mat-icon>
-          {{ (quoting.editing() ? 'quotes.new-quote' : 'quoting.clear') | translate }}
-        </button>
-        <button class="al-btn al-btn--primary" (click)="openSaveDialog()" [disabled]="!quoting.canSave()"
-                [matTooltip]="quoting.canSave() ? '' : ('quotes.save.incomplete-hint' | translate)">
-          <mat-icon>save</mat-icon>{{ (quoting.editing() ? 'quotes.save.submit-edit' : 'quotes.save.open') | translate }}
-        </button>
-      </div>
-    </section>
-
-
-    <!-- BOTTOM: quote lines -->
-    <section class="al-card qb-lines-card">
-      <div class="al-card-header">
-        <h2 class="al-card-title"><mat-icon>list_alt</mat-icon>{{ 'quoting.lines-title' | translate }}</h2>
-        <span class="al-muted qb-count">{{ quoting.lines().length }}</span>
-      </div>
-      <div class="qb-lines al-table-wrapper">
-        <table class="al-table">
-          <thead>
-            <tr>
-              <th>{{ 'quoting.col-glass' | translate }}</th>
-              <th>{{ 'quoting.col-size' | translate }}</th>
-              <th class="al-num">{{ 'quoting.col-qty' | translate }}</th>
-              <th class="al-num">pie²</th>
-              <th class="al-num">{{ 'quoting.col-total' | translate }}</th>
-              <th class="al-num"><span class="sr-only">{{ 'quoting.col-actions' | translate }}</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (view of quoting.lineViews(); track view.line.id) {
-              <tr [class.qb-line--editing]="editingId() === view.line.id">
-                <td>
-                  <span class="qb-line-glass">{{ view.glass ? label(view.glass) : ('quoting.unknown-glass' | translate) }}</span>
-                  @if (view.line.reference) { <span class="al-muted qb-ref">{{ view.line.reference }}</span> }
-                </td>
-                <td>
-                  {{ view.line.width }} × {{ view.line.height }} {{ 'quoting.unit.' + view.line.unit | translate }}
-                  @if (view.line.unit !== 'cm' || view.roundedWidthCm !== view.line.width || view.roundedHeightCm !== view.line.height) {
-                    <span class="al-muted qb-billed">→ {{ view.roundedWidthCm }} × {{ view.roundedHeightCm }} cm</span>
-                  }
-                </td>
-                <td class="al-num">{{ view.line.quantity }}</td>
-                <td class="al-num">{{ view.squareFeet | number:'1.2-2' }}</td>
-                <td class="al-num">
-                  @if (view.total !== null) { S/ {{ view.total | number:'1.2-2' }} }
-                  @else { <span class="al-pill al-pill--warning" [matTooltip]="'quoting.issue.' + view.issue | translate">{{ 'quoting.no-price-short' | translate }}</span> }
-                  @if (view.issue === 'below-limit') {
-                    <span class="al-error-text qb-note">{{ 'quotes.below-limit' | translate: {min: (view.minPrice | number:'1.2-2')} }}</span>
-                  } @else if (adjustment(view); as note) {
-                    <span class="qb-note" [class.qb-note--down]="note.down"
-                          [matTooltip]="'quotes.catalog-price' | translate: {price: (view.catalogPricePerSqFt | number:'1.2-2')}">
-                      {{ note.key | translate: {percent: note.percent} }} · S/ {{ view.pricePerSqFt | number:'1.2-2' }}/pie²
-                    </span>
-                  }
-                </td>
-                <td class="al-num qb-line-actions">
-                  <button class="al-icon-btn" (click)="edit(view)" [matTooltip]="'quoting.edit' | translate" [attr.aria-label]="'quoting.edit' | translate"><mat-icon>edit</mat-icon></button>
-                  <button class="al-icon-btn al-icon-btn--danger" (click)="remove(view.line.id)" [matTooltip]="'quoting.remove' | translate" [attr.aria-label]="'quoting.remove' | translate"><mat-icon>delete_outline</mat-icon></button>
-                </td>
+        <div class="al-table-wrapper">
+          <table class="al-table qb-cuts-table">
+            <thead>
+              <tr>
+                <th>{{ 'quoting.col-dimensions' | translate }}</th>
+                <th class="al-num">{{ 'quoting.col-qty' | translate }}</th>
+                <th class="al-num">pie²</th>
+                <th class="al-num">{{ 'quoting.col-total' | translate }}</th>
+                <th class="al-num"><span class="sr-only">{{ 'quoting.col-actions' | translate }}</span></th>
               </tr>
-            } @empty {
-              <tr><td colspan="6" class="qb-lines-empty">{{ 'quoting.no-lines' | translate }}</td></tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (view of quoting.cutViews(); track view.line.id) {
+                <tr [class.qb-line--editing]="editingCutId() === view.line.id" [class.qb-line--new]="view.line.id > newAfterCut">
+                  <td>
+                    <span class="qb-line-size">{{ view.line.width }} × {{ view.line.height }} {{ 'quoting.unit.' + view.line.unit | translate }}</span>
+                    <span class="qb-line-meta">
+                      {{ view.glass ? label(view.glass) : ('quoting.unknown-glass' | translate) }}
+                      @if (view.line.unit !== 'cm' || view.roundedWidthCm !== view.line.width || view.roundedHeightCm !== view.line.height) {
+                        · {{ 'quoting.billed-as' | translate }} {{ view.roundedWidthCm }} × {{ view.roundedHeightCm }} cm
+                      }
+                    </span>
+                    @if (view.line.reference) { <span class="qb-line-meta qb-line-ref">{{ view.line.reference }}</span> }
+                  </td>
+                  <td class="al-num">{{ view.line.quantity }}</td>
+                  <td class="al-num">{{ view.squareFeet | number:'1.2-2' }}</td>
+                  <td class="al-num">
+                    @if (view.total !== null) { <strong>S/ {{ view.total | number:'1.2-2' }}</strong> }
+                    @else { <span class="al-pill al-pill--warning" [matTooltip]="'quoting.issue.' + view.issue | translate">{{ 'quoting.no-price-short' | translate }}</span> }
+                    @if (view.issue === 'below-limit') {
+                      <span class="al-error-text qb-note">{{ 'quotes.below-limit' | translate: {min: (view.minPrice | number:'1.2-2')} }}</span>
+                    } @else if (adjustment(view); as note) {
+                      <span class="qb-note" [class.qb-note--down]="note.down"
+                            [matTooltip]="'quotes.catalog-price' | translate: {price: (view.catalogPricePerSqFt | number:'1.2-2')}">
+                        {{ note.key | translate: {percent: note.percent} }} · S/ {{ view.pricePerSqFt | number:'1.2-2' }}/pie²
+                      </span>
+                    }
+                  </td>
+                  <td class="al-num qb-line-actions">
+                    <button type="button" class="al-icon-btn" (click)="edit(view)" [matTooltip]="'quoting.edit' | translate" [attr.aria-label]="'quoting.edit' | translate"><mat-icon>edit</mat-icon></button>
+                    <button type="button" class="al-icon-btn al-icon-btn--danger" (click)="remove(view.line.id)" [matTooltip]="'quoting.remove' | translate" [attr.aria-label]="'quoting.remove' | translate"><mat-icon>delete_outline</mat-icon></button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="qb-cuts-empty">{{ 'quoting.no-glass' | translate }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- Catalog products at their public price -->
-      <app-quote-products/>
-
-      <!-- Additional concepts: price typed by the seller -->
-      <app-quote-extras/>
     </section>
+
+    <!-- RIGHT: materials and total of the cut list, and adding it to the quote -->
+    <app-glass-summary (listDone)="onListDone()"/>
   </div>
 }

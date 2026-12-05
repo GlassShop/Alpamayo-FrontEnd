@@ -1,0 +1,40 @@
+:host { display: flex; flex-direction: column; max-height: 90dvh; }
+.acd-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 0 24px; }
+.acd-title { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0 !important; font-size: 1.2rem; font-weight: 800; }
+.acd-title mat-icon { color: var(--al-primary); }
+.acd-body { display: flex; flex-direction: column; gap: 16px; padding-top: 12px !important; }
+.acd-intro { margin: 0; font-size: .88rem; color: var(--al-text-muted); }
+
+.acd-table { border: 1px solid var(--al-divider); border-radius: 6px; max-height: 260px; overflow: auto; }
+.acd-table th, .acd-table td { padding: 8px 12px; font-size: .84rem; }
+.acd-size { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.acd-meta { display: block; font-size: .74rem; color: var(--al-text-muted); }
+
+.acd-sheets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.acd-sheets li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .84rem; }
+.acd-sheets li > mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--al-slate); }
+.acd-sheet-text { color: var(--al-text-muted); }
+.acd-sheet-text strong { color: var(--al-text); }
+.acd-warn { display: inline-flex; align-items: center; gap: 3px; font-size: .76rem; font-weight: 600; color: var(--al-warning); }
+.acd-warn mat-icon { font-size: 15px; width: 15px; height: 15px; }
+
+.acd-figures {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 14px 16px;
+  background: var(--al-surface-muted); border: 1px solid var(--al-divider); border-radius: 6px;
+}
+.acd-figures div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.acd-figures dt { font-size: .68rem; letter-spacing: .05em; text-transform: uppercase; color: var(--al-text-muted); }
+.acd-figures dd { margin: 0; font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.acd-figure-total { align-items: flex-end; text-align: right; }
+.acd-figure-total dd { font-size: 1.3rem; font-weight: 800; color: var(--al-primary); white-space: nowrap; }
+
+.acd-context { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .82rem; color: var(--al-text-muted); }
+.acd-context mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+.acd-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 24px 20px !important; }
+
+@media (max-width: 640px) {
+  .acd-figures { grid-template-columns: 1fr 1fr; }
+  .acd-figure-total { align-items: flex-start; text-align: left; }
+  .acd-actions .al-btn { flex: 1 1 100%; }
+}

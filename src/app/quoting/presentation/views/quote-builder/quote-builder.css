@@ -33,14 +33,6 @@ label.qb-excel-btn:focus-within { outline: 2px solid var(--al-primary); outline-
 .qb-actions { display: flex; gap: 12px; }
 .qb-actions .al-btn--secondary { flex: 0 0 auto; }
 
-.qb-lines-card { grid-column: 1 / -1; }
-.qb-count { font-size: .8rem; font-weight: 700; }
-.qb-line-glass { font-weight: 600; }
-.qb-billed { display: block; font-size: .72rem; }
-.qb-ref { display: block; font-size: .75rem; }
-.qb-note { display: block; margin-top: 2px; font-size: .72rem; font-weight: 400; color: var(--al-text-muted); white-space: nowrap; }
-.qb-note--down { color: var(--al-warning); font-weight: 600; }
-
 /* ── final price typed by the seller ── */
 .qb-row--final { align-items: flex-end; }
 .qb-final { flex: 0 0 200px !important; }
@@ -48,27 +40,32 @@ label.qb-excel-btn:focus-within { outline: 2px solid var(--al-primary); outline-
 .qb-final--error { border-color: var(--al-primary); }
 .qb-final-hint { flex: 1; padding-bottom: 10px; }
 
-/* ── summary ── */
-.qb-list-chip {
-  font-size: .75rem; font-weight: 700; color: var(--al-primary-strong);
-  background: var(--al-primary-soft); padding: 4px 10px; border-radius: var(--al-radius);
+/* ── cut list, under the form ── */
+.qb-cuts { border-top: 1px solid var(--al-border); }
+.qb-cuts-head { display: flex; align-items: center; gap: 8px; padding: 14px 20px 10px; }
+.qb-cuts-head h3 { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: .9rem; font-weight: 800; }
+.qb-cuts-head mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--al-primary); }
+.qb-count {
+  min-width: 20px; padding: 1px 6px; box-sizing: border-box; text-align: center;
+  font-size: .72rem; font-weight: 700; color: var(--al-text-muted);
+  background: var(--al-surface-muted); border-radius: 10px; font-variant-numeric: tabular-nums;
 }
-.qb-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 24px; padding: 24px; }
-.qb-metric { display: flex; flex-direction: column; gap: 4px; padding: 4px 0 8px 20px; border-left: 4px solid; }
-.qb-metric--primary { border-color: var(--al-primary); }
-.qb-metric--slate { border-color: var(--al-slate); }
-.qb-metric--warm { border-color: var(--al-warm); }
-.qb-metric-label { font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; color: var(--al-text-muted); }
-.qb-metric-value { font-size: 1.5rem; font-weight: 700; color: var(--al-text); font-variant-numeric: tabular-nums; }
-.qb-metric-value small { font-size: 1rem; font-weight: 400; color: var(--al-text-muted); }
-.qb-metric-foot { font-size: .75rem; color: var(--al-text-muted); }
-
-.qb-total {
-  display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 4px;
-  padding: 16px; background: var(--al-surface-muted); border: 1px solid var(--al-border); border-radius: var(--al-radius);
-}
-.qb-total-value { font-size: 2rem; font-weight: 800; letter-spacing: -.01em; color: var(--al-primary); font-variant-numeric: tabular-nums; }
-.qb-price-changed { margin: 0 24px 16px; }
+.qb-cuts-table th, .qb-cuts-table td { padding: 10px 8px; }
+.qb-cuts-table th:first-child, .qb-cuts-table td:first-child { padding-left: 20px; }
+.qb-cuts-table th:last-child, .qb-cuts-table td:last-child { padding-right: 12px; }
+.qb-cuts-table td { vertical-align: top; }
+.qb-line-actions .al-icon-btn { width: 32px; height: 32px; }
+.qb-line-size { display: block; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qb-line-meta { display: block; font-size: .74rem; color: var(--al-text-muted); }
+.qb-line-actions { white-space: nowrap; }
+.qb-line--editing td { background: var(--al-primary-soft); }
+.qb-line--new td { animation: qb-arrive 1.8s ease-out; }
+.qb-note { display: block; margin-top: 2px; font-size: .72rem; font-weight: 400; color: var(--al-text-muted); white-space: nowrap; }
+.qb-note--down { color: var(--al-warning); font-weight: 600; }
+.qb-cuts-empty { text-align: center; padding: 20px !important; font-size: .84rem; color: var(--al-text-muted); }
+/* A cut just added: a short tint so the seller sees where it landed. */
+@keyframes qb-arrive { from { background: var(--al-success-soft); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .qb-line--new td { animation: none; } }
 
 @media (max-width: 1100px) {
   .qb-grid { grid-template-columns: 1fr; }
@@ -77,6 +74,4 @@ label.qb-excel-btn:focus-within { outline: 2px solid var(--al-primary); outline-
   .qb-row { flex-direction: column; }
   .qb-unit, .qb-qty, .qb-final { flex: 1 1 auto !important; }
   .qb-final-hint { padding-bottom: 0; }
-  .qb-metrics { grid-template-columns: 1fr; gap: 20px; }
-  .qb-total { align-items: flex-start; }
 }

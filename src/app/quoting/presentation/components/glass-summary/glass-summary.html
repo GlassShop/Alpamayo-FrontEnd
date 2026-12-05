@@ -1,0 +1,39 @@
+<section class="al-card gs" [attr.aria-label]="'quoting.summary.title' | translate">
+  <div class="al-card-header">
+    <h2 class="al-card-title"><mat-icon>analytics</mat-icon>{{ 'quoting.summary.title' | translate }}</h2>
+    <span class="gs-chip">{{ selectedListName() }}</span>
+  </div>
+
+  <div class="gs-metrics">
+    <div class="gs-metric gs-metric--primary">
+      <span class="gs-label">{{ 'quoting.summary.area' | translate }}</span>
+      <span class="gs-value">{{ summary().areaM2 | number:'1.2-2' }} <small>m²</small></span>
+      <span class="gs-foot">{{ quoting.cutsSquareFeet() | number:'1.2-2' }} pie²</span>
+    </div>
+    <div class="gs-metric gs-metric--slate">
+      <span class="gs-label">{{ 'quoting.summary.weight' | translate }}</span>
+      <span class="gs-value">{{ summary().weightKg | number:'1.1-1' }} <small>kg</small></span>
+      <span class="gs-foot">{{ 'quoting.summary.weight-hint' | translate }}</span>
+    </div>
+    <div class="gs-metric gs-metric--warm">
+      <span class="gs-label">{{ 'quoting.summary.sheets' | translate }}</span>
+      <span class="gs-value">{{ summary().sheets }} <small>{{ 'quoting.units' | translate }}</small></span>
+      <span class="gs-foot">{{ (summary().sheetsUnknown ? 'quoting.summary.sheets-partial' : 'quoting.summary.sheets-hint') | translate }}</span>
+    </div>
+    <div class="gs-total">
+      <span class="gs-label">{{ 'quoting.summary.total' | translate }}</span>
+      <span class="gs-total-value">S/ {{ quoting.cutsTotal() | number:'1.2-2' }}</span>
+      <span class="gs-foot">{{ 'quoting.igv-included' | translate }}</span>
+    </div>
+  </div>
+
+  <div class="al-card-footer">
+    <button type="button" class="al-btn al-btn--secondary" (click)="clear()" [disabled]="quoting.cutViews().length === 0">
+      <mat-icon>delete_sweep</mat-icon>{{ 'quoting.summary.clear' | translate }}
+    </button>
+    <button type="button" class="al-btn al-btn--primary" (click)="review()" [disabled]="!quoting.canAddCuts()"
+            [matTooltip]="quoting.canAddCuts() ? '' : ((quoting.cutViews().length ? 'quoting.summary.fix-hint' : 'quoting.summary.empty-hint') | translate)">
+      <mat-icon>add_shopping_cart</mat-icon>{{ 'quoting.summary.add' | translate }}
+    </button>
+  </div>
+</section>
