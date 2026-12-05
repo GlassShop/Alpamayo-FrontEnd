@@ -8,6 +8,12 @@ import {AddProductDialog, AddProductDialogData} from './components/add-product-d
 export const QUOTER_PATH = '/cotizador';
 /** `/cotizador?vidrio=5` opens the quoter with that glass type chosen. */
 export const GLASS_PARAM = 'vidrio';
+/** `/cotizador?linea=12` opens glass line 12 of the quote being built in the quoter form. */
+export const LINE_PARAM = 'linea';
+/** Whole products (glass sheets, aluminium, accessories…) are added on their own page. */
+export const PRODUCTS_PATH = '/productos';
+/** The quote being built, in full: customer, every line, extras, totals and saving. */
+export const CURRENT_QUOTE_PATH = '/cotizacion';
 
 /** Lets the catalog add products to the quote being built (see {@link QuoteCart}). */
 @Injectable()
@@ -30,6 +36,6 @@ export class QuoteCartAdapter implements QuoteCart {
   }
 
   open(): void {
-    this.router.navigate([QUOTER_PATH]).then();
+    this.router.navigate([CURRENT_QUOTE_PATH]).then();
   }
 }

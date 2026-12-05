@@ -9,6 +9,8 @@ const pageNotFound  = () => import('./shared/presentation/views/page-not-found/p
 const appShell      = () => import('./shared/presentation/components/app-shell/app-shell').then(m => m.AppShell);
 const configuration = () => import('./shared/presentation/views/configuration/configuration').then(m => m.Configuration);
 const quoteBuilder  = () => import('./quoting/presentation/views/quote-builder/quote-builder').then(m => m.QuoteBuilder);
+const productSale   = () => import('./quoting/presentation/views/product-sale/product-sale').then(m => m.ProductSale);
+const currentQuote  = () => import('./quoting/presentation/views/current-quote/current-quote').then(m => m.CurrentQuote);
 const catalogSection = () => import('./quoting/presentation/catalog-section.routes').then(m => m.catalogSectionRoutes);
 const usersAdmin    = () => import('./iam/presentation/views/users-admin/users-admin').then(m => m.UsersAdmin);
 const savedQuotes   = () => import('./quoting/presentation/views/saved-quotes/saved-quotes').then(m => m.SavedQuotes);
@@ -18,12 +20,6 @@ const inventorySection = () => import('./purchasing/presentation/inventory-secti
 const iamRoutes     = () => import('./iam/presentation/iam.routes').then(m => m.iamRoutes);
 
 const needs = (permission: Permission) => ({permission});
-
-/** Cotizar: the quoter and the saved quotes, one menu entry. */
-const QUOTING_TABS: readonly SectionTab[] = [
-  {link: '/cotizador', labelKey: 'nav.new-quote', icon: 'calculate'},
-  {link: '/cotizaciones', labelKey: 'nav.quotes', icon: 'description'}
-];
 
 /** Ajustes: preferences for everyone, users for the CEO. */
 const SETTINGS_TABS: readonly SectionTab[] = [
@@ -52,13 +48,11 @@ export const routes: Routes = [
     canActivateChild: [permissionGuard],
     children: [
       { path: 'cotizaciones/:id', loadComponent: quotePrint, title: pageTitle('Cotización'), data: needs('quote') },
-      {
-        path: '', component: SectionLayout, data: {labelKey: 'nav.quote', tabs: QUOTING_TABS},
-        children: [
-          { path: 'cotizador',    loadComponent: quoteBuilder, title: pageTitle('Cotizador'),    data: needs('quote') },
-          { path: 'cotizaciones', loadComponent: savedQuotes,  title: pageTitle('Cotizaciones'), data: needs('quote') }
-        ]
-      },
+      // Glass cuts and whole products are added to the quote being built, which is finished in "Cotización actual".
+      { path: 'cotizador',    loadComponent: quoteBuilder, title: pageTitle('Cotizador'),    data: needs('quote') },
+      { path: 'productos',    loadComponent: productSale,  title: pageTitle('Productos'),    data: needs('quote') },
+      { path: 'cotizacion',   loadComponent: currentQuote, title: pageTitle('Cotización actual'), data: needs('quote') },
+      { path: 'cotizaciones', loadComponent: savedQuotes,  title: pageTitle('Cotizaciones'), data: needs('quote') },
       { path: 'agenda',   loadComponent: agenda,  title: pageTitle('Agenda'),   data: needs('agenda') },
       // Prices are edited in the catalog itself (CEO only).
       { path: 'catalogo/precios', redirectTo: () => inject(Router).createUrlTree(['/catalogo'], {queryParams: {editar: 'precios'}}) },

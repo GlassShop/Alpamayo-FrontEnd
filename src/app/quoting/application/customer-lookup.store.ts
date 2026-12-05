@@ -18,14 +18,18 @@ export class CustomerLookupStore {
 
   private readonly statusSignal = signal<LookupStatus>('idle');
   private readonly holderSignal = signal<DocumentHolder | null>(null);
+  private readonly numberSignal = signal<string | null>(null);
 
   readonly status = this.statusSignal.asReadonly();
   readonly holder = this.holderSignal.asReadonly();
+  /** Document number of the last lookup, so a view only reacts to its own search. */
+  readonly lastNumber = this.numberSignal.asReadonly();
 
   /** Searches only valid documents; a newer search cancels the previous one. */
   lookup(type: DocType, number: string): void {
     this.request?.unsubscribe();
     this.holderSignal.set(null);
+    this.numberSignal.set(number);
     if (!isValidDocument(type, number)) { this.statusSignal.set('idle'); return; }
     this.statusSignal.set('searching');
     this.request = this.api.find(type, number).subscribe({
@@ -38,5 +42,6 @@ export class CustomerLookupStore {
     this.request?.unsubscribe();
     this.statusSignal.set('idle');
     this.holderSignal.set(null);
+    this.numberSignal.set(null);
   }
 }

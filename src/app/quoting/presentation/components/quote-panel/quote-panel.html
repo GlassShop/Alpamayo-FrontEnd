@@ -1,0 +1,81 @@
+<section class="al-card qb-summary" [attr.aria-label]="'quoting.cart-title' | translate">
+  <div class="al-card-header">
+    <h2 class="al-card-title"><mat-icon>receipt_long</mat-icon>{{ 'quoting.cart-title' | translate }}</h2>
+    @if (quoting.editing(); as editing) {
+      <span class="qb-list-chip qb-editing-chip"><mat-icon>edit_document</mat-icon>{{ editing.number }}</span>
+    }
+    <span class="qb-list-chip">{{ selectedListName() }}</span>
+  </div>
+
+  <app-quote-customer/>
+
+  <div class="qb-cart">
+    <!-- Glass cut to measure, added in the quoter -->
+    <div class="qb-group">
+      <div class="qb-group-head">
+        <h3><mat-icon>window</mat-icon>{{ 'quoting.glass-group' | translate }}</h3>
+        @if (quoting.lineViews().length) { <span class="qb-count">{{ quoting.lineViews().length }}</span> }
+        <a class="al-btn al-btn--secondary qb-group-link" [routerLink]="quoterPath"><mat-icon>add</mat-icon>{{ 'quoting.add-glass' | translate }}</a>
+      </div>
+      @if (quoting.lineViews().length) {
+        <ul class="qb-items" role="list">
+          @for (view of quoting.lineViews(); track view.line.id) {
+            <li class="qb-item" [class.qb-item--new]="view.line.id > newAfter">
+              <div class="qb-item-main">
+                <span class="qb-item-name">{{ view.glass ? label(view.glass) : ('quoting.unknown-glass' | translate) }}</span>
+                <span class="qb-item-meta">
+                  {{ view.line.width }} × {{ view.line.height }} {{ 'quoting.unit.' + view.line.unit | translate }}
+                  @if (view.line.unit !== 'cm' || view.roundedWidthCm !== view.line.width || view.roundedHeightCm !== view.line.height) {
+                    → {{ view.roundedWidthCm }} × {{ view.roundedHeightCm }} cm
+                  }
+                  · {{ view.line.quantity }} {{ 'quoting.units' | translate }}
+                  @if (view.squareFeet !== null) { · {{ view.squareFeet | number:'1.2-2' }} pie² }
+                </span>
+                @if (view.line.reference) { <span class="qb-item-meta qb-ref">{{ view.line.reference }}</span> }
+              </div>
+              <div class="qb-item-total">
+                @if (view.total !== null) { <strong>S/ {{ view.total | number:'1.2-2' }}</strong> }
+                @else { <span class="al-pill al-pill--warning" [matTooltip]="'quoting.issue.' + view.issue | translate">{{ 'quoting.no-price-short' | translate }}</span> }
+                @if (view.issue === 'below-limit') {
+                  <span class="al-error-text qb-note">{{ 'quotes.below-limit' | translate: {min: (view.minPrice | number:'1.2-2')} }}</span>
+                } @else if (adjustment(view); as note) {
+                  <span class="qb-note" [class.qb-note--down]="note.down"
+                        [matTooltip]="'quotes.catalog-price' | translate: {price: (view.catalogPricePerSqFt | number:'1.2-2')}">
+                    {{ note.key | translate: {percent: note.percent} }} · S/ {{ view.pricePerSqFt | number:'1.2-2' }}/pie²
+                  </span>
+                }
+              </div>
+              <div class="qb-item-actions">
+                <button class="al-icon-btn" (click)="editGlass(view)" [matTooltip]="'quoting.edit' | translate" [attr.aria-label]="'quoting.edit' | translate"><mat-icon>edit</mat-icon></button>
+                <button class="al-icon-btn al-icon-btn--danger" (click)="remove(view.line.id)" [matTooltip]="'quoting.remove' | translate" [attr.aria-label]="'quoting.remove' | translate"><mat-icon>delete_outline</mat-icon></button>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="qb-group-empty">{{ 'quoting.no-glass-elsewhere' | translate }}</p>
+      }
+    </div>
+
+    <!-- Whole products at their public price -->
+    <app-quote-products [newAfter]="newAfter" [browseLink]="productsPath"/>
+
+    <!-- Additional concepts: price typed by the seller -->
+    <app-quote-extras/>
+  </div>
+
+  <div class="qb-totals">
+    <dl class="qb-stats">
+      <div><dt>{{ 'quoting.total-square-feet' | translate }}</dt><dd>{{ quoting.totalSquareFeet() | number:'1.2-2' }}</dd></div>
+      <div><dt>{{ 'quoting.pieces' | translate }}</dt><dd>{{ quoting.pieces() }}</dd></div>
+      <div><dt>{{ 'quoting.subtotal' | translate }}</dt><dd>S/ {{ quoting.subtotal() | number:'1.2-2' }}</dd></div>
+      <div><dt>{{ 'quoting.igv' | translate }}</dt><dd>S/ {{ quoting.igv() | number:'1.2-2' }}</dd></div>
+    </dl>
+    <div class="qb-total">
+      <span class="qb-total-label">{{ 'quoting.total' | translate }}</span>
+      <span class="qb-total-value">S/ {{ quoting.total() | number:'1.2-2' }}</span>
+    </div>
+  </div>
+
+  <app-quote-footer/>
+</section>

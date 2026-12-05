@@ -48,7 +48,7 @@ describe('app routes', () => {
     });
 
     it('opens the quoter, saved quotes, the agenda, the catalog, the inventory, purchases and the settings', async () => {
-      for (const url of ['/cotizador', '/cotizaciones', '/agenda', '/catalogo', '/inventario', '/inventario/compras', '/configuracion']) {
+      for (const url of ['/cotizador', '/productos', '/cotizacion', '/cotizaciones', '/agenda', '/catalogo', '/inventario', '/inventario/compras', '/configuracion']) {
         await router.navigateByUrl(url);
         expect(router.url).toBe(url);
       }

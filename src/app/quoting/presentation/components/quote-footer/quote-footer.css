@@ -1,0 +1,10 @@
+:host { display: block; }
+.qf-alert { margin: 12px 20px; }
+.qf-saved {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 20px; font-size: .84rem;
+  color: var(--al-success); background: var(--al-success-soft); border-top: 1px solid color-mix(in srgb, var(--al-success) 25%, var(--al-surface));
+}
+.qf-saved > span { flex: 1; color: var(--al-text); }
+.qf-print { height: 32px; padding: 0 10px; font-size: .78rem; text-decoration: none; }
+.qf-kinds { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 560px) { .qf-kinds { width: 100%; } .qf-kind { flex: 1; } }

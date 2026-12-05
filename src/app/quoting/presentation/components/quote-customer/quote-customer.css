@@ -1,0 +1,35 @@
+:host { display: block; padding: 14px 20px; border-bottom: 1px solid var(--al-border); }
+
+/* chosen customer */
+.qc-card {
+  display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 12px;
+  background: var(--al-primary-soft); border: 1px solid color-mix(in srgb, var(--al-primary) 25%, var(--al-surface)); border-radius: 6px;
+}
+.qc-avatar {
+  flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px;
+  color: var(--al-primary-strong); background: var(--al-surface);
+}
+.qc-avatar mat-icon { font-size: 20px; width: 20px; height: 20px; }
+.qc-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.qc-name { font-weight: 700; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qc-meta { font-size: .75rem; color: var(--al-text-muted); font-variant-numeric: tabular-nums; }
+
+/* looking it up */
+.qc-search { display: flex; flex-direction: column; gap: 6px; }
+.qc-label { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--al-text); }
+.qc-label mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--al-primary); }
+.qc-field { position: relative; display: block; }
+.qc-field > mat-icon {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  font-size: 20px; width: 20px; height: 20px; color: var(--al-text-muted); pointer-events: none;
+}
+.qc-field .al-input { width: 100%; padding-left: 38px; padding-right: 52px; background: var(--al-surface); }
+.qc-type {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  font-size: .68rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; color: var(--al-slate); background: var(--al-surface-muted);
+}
+.qc-msg { min-height: 16px; font-size: .75rem; }
+.qc-msg mat-icon { font-size: 14px; width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+.qc-warn { color: var(--al-warning); }
+.qc-manual { display: flex; gap: 8px; }
+.qc-manual .al-input { flex: 1; min-width: 0; background: var(--al-surface); }

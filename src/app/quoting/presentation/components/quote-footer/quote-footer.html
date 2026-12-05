@@ -1,0 +1,44 @@
+@if (quoting.priceChanged()) {
+  <div class="al-alert al-alert--info qf-alert" role="status">
+    <mat-icon>info</mat-icon>
+    <span>{{ 'quotes.price-changed' | translate: { saved: (quoting.editing()!.savedTotal | number:'1.2-2'), current: (quoting.total() | number:'1.2-2') } }}</span>
+  </div>
+}
+
+@if (justSaved(); as saved) {
+  <div class="qf-saved" role="status">
+    <mat-icon>check_circle</mat-icon>
+    <span>{{ 'quotes.saved-notice' | translate: { number: saved.number } }}</span>
+    <a class="al-btn al-btn--secondary qf-print" [routerLink]="['/cotizaciones', saved.id]"><mat-icon>print</mat-icon>{{ 'quotes.print' | translate }}</a>
+    <button class="al-icon-btn" (click)="justSaved.set(null)" [attr.aria-label]="'common.close' | translate"><mat-icon>close</mat-icon></button>
+  </div>
+}
+
+<div class="al-card-footer">
+  <button class="al-btn al-btn--secondary" (click)="clearQuote()"
+          [disabled]="quoting.rowCount() === 0 && !quoting.editing() && !quoting.customer()">
+    <mat-icon>{{ quoting.editing() ? 'note_add' : 'delete_sweep' }}</mat-icon>
+    {{ (quoting.editing() ? 'quotes.new-quote' : 'quoting.clear') | translate }}
+  </button>
+  @if (editingKind(); as kind) {
+    <button class="al-btn al-btn--primary" (click)="openSaveDialog(kind === 'PROFORMA' ? 'PROFORMA' : 'CONTRACT')" [disabled]="!quoting.canSave()"
+            [matTooltip]="quoting.canSave() ? '' : ('quotes.save.incomplete-hint' | translate)">
+      <mat-icon>save</mat-icon>{{ 'quotes.save.submit-edit' | translate }}
+    </button>
+  } @else {
+    <div class="qf-kinds" role="group" [attr.aria-label]="'quotes.kinds.finish' | translate">
+      <button class="al-btn al-btn--secondary qf-kind" (click)="sell()" [disabled]="!quoting.canSave()"
+              [matTooltip]="(quoting.canSave() ? 'quotes.kinds.hint.SALE' : 'quotes.save.incomplete-hint') | translate">
+        <mat-icon>point_of_sale</mat-icon>{{ 'quotes.kinds.name.SALE' | translate }}
+      </button>
+      <button class="al-btn al-btn--secondary qf-kind" (click)="openSaveDialog('PROFORMA')" [disabled]="!quoting.canSave()"
+              [matTooltip]="(quoting.canSave() ? 'quotes.kinds.hint.PROFORMA' : 'quotes.save.incomplete-hint') | translate">
+        <mat-icon>request_quote</mat-icon>{{ 'quotes.kinds.name.PROFORMA' | translate }}
+      </button>
+      <button class="al-btn al-btn--primary qf-kind" (click)="openSaveDialog('CONTRACT')" [disabled]="!quoting.canSave()"
+              [matTooltip]="(quoting.canSave() ? 'quotes.kinds.hint.CONTRACT' : 'quotes.save.incomplete-hint') | translate">
+        <mat-icon>handshake</mat-icon>{{ 'quotes.kinds.name.CONTRACT' | translate }}
+      </button>
+    </div>
+  }
+</div>

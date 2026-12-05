@@ -1,0 +1,11 @@
+<header class="al-page-header">
+  <div>
+    <h1 class="al-page-title">{{ 'quotes.current.title' | translate }}</h1>
+    <p class="al-page-subtitle">{{ 'quotes.current.subtitle' | translate }}</p>
+  </div>
+  @if (quoting.editing(); as editing) {
+    <span class="al-chip"><mat-icon>edit_document</mat-icon>{{ 'quotes.editing' | translate: { number: editing.number } }}</span>
+  }
+</header>
+
+<app-quote-panel/>

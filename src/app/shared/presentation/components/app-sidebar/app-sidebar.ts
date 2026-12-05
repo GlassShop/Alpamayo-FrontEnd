@@ -21,7 +21,10 @@ interface NavOption {
 
 /** Every section of the app; each user only sees the ones their role allows. */
 const NAV_OPTIONS: readonly NavOption[] = [
-  {link: '/cotizador',     labelKey: 'nav.quote',     icon: 'calculate',      permission: 'quote', alsoActiveOn: ['/cotizaciones']},
+  // "Cotización actual" has no entry: the top bar shows it while it has something.
+  {link: '/cotizador',     labelKey: 'nav.quote',     icon: 'calculate',      permission: 'quote', alsoActiveOn: ['/cotizacion']},
+  {link: '/productos',     labelKey: 'nav.products',  icon: 'storefront',     permission: 'quote'},
+  {link: '/cotizaciones',  labelKey: 'nav.quotes',    icon: 'description',    permission: 'quote'},
   {link: '/agenda',        labelKey: 'nav.agenda',    icon: 'calendar_month', permission: 'agenda'},
   {link: '/catalogo',      labelKey: 'nav.catalog',   icon: 'window',         permission: 'catalog.view'},
   {link: '/inventario',    labelKey: 'nav.inventory', icon: 'inventory_2',    permission: 'inventory'},

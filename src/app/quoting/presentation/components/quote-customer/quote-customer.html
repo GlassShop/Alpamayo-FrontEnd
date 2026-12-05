@@ -1,0 +1,41 @@
+@if (quoting.customer(); as customer) {
+  <div class="qc-card">
+    <span class="qc-avatar" aria-hidden="true"><mat-icon>{{ customer.docType === 'RUC' ? 'apartment' : 'person' }}</mat-icon></span>
+    <div class="qc-info">
+      <span class="qc-name">{{ customer.name }}</span>
+      <span class="qc-meta">{{ customer.docType }} {{ customer.docNumber }}@if (customer.phone) { · {{ customer.phone }} }</span>
+    </div>
+    <button type="button" class="al-icon-btn" (click)="change()"
+            [matTooltip]="'quotes.customer-box.change' | translate" [attr.aria-label]="'quotes.customer-box.change' | translate">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+} @else {
+  <div class="qc-search">
+    <label class="qc-label" for="qc-doc"><mat-icon aria-hidden="true">person_add</mat-icon>{{ 'quotes.customer-box.title' | translate }}</label>
+    <span class="qc-field">
+      <mat-icon aria-hidden="true">person_search</mat-icon>
+      <input class="al-input" id="qc-doc" inputmode="numeric" maxlength="13" autocomplete="off" [value]="rawDoc()" (input)="onDoc($event)"
+             [placeholder]="'quotes.customer-box.placeholder' | translate" aria-describedby="qc-msg"/>
+      @if (docType(); as type) { <span class="qc-type">{{ type }}</span> }
+    </span>
+    <span class="qc-msg" id="qc-msg" aria-live="polite">
+      @switch (status()) {
+        @case ('searching') { <span class="al-hint"><mat-icon>hourglass_empty</mat-icon>{{ 'quotes.save.searching' | translate }}</span> }
+        @case ('not-found') { <span class="qc-warn">{{ 'quotes.customer-box.not-found' | translate }}</span> }
+        @case ('error') { <span class="qc-warn">{{ 'quotes.customer-box.lookup-error' | translate }}</span> }
+        @default {
+          @if (docNumber().length >= 8 && !docValid()) { <span class="al-error-text">{{ 'quotes.save.invalid-doc' | translate }}</span> }
+          @else { <span class="al-hint">{{ 'quotes.customer-box.hint' | translate }}</span> }
+        }
+      }
+    </span>
+    @if (manual()) {
+      <form class="qc-manual" (submit)="$event.preventDefault(); useManual()">
+        <input class="al-input" maxlength="120" autocomplete="off" [value]="manualName()" (input)="onName($event)"
+               [placeholder]="'quotes.customer-box.name' | translate" [attr.aria-label]="'quotes.save.name' | translate"/>
+        <button type="submit" class="al-btn al-btn--secondary" [disabled]="!manualName().trim()">{{ 'quotes.customer-box.use' | translate }}</button>
+      </form>
+    }
+  </div>
+}
