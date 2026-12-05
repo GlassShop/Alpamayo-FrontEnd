@@ -658,12 +658,31 @@ function allowedPrice(catalogPrice, finalPrice, user) {
   return finalPrice >= Math.ceil(catalogPrice * (100 - (maxDiscountPercent() ?? 0)) - 1e-6) / 100;
 }
 
-function quoteProblem(body, user) {
-  const {customer, paymentMethod, priceList, lines = [], products = [], extras = [], total, advance, termsAccepted} = body ?? {};
+// Three documents: SALE (paid and sold at once, customer optional), PROFORMA
+// (every customer field optional, no payment) and CONTRACT (everything required).
+const QUOTE_KINDS = ['SALE', 'PROFORMA', 'CONTRACT'];
+const NUMBER_PREFIX = {SALE: 'VEN', PROFORMA: 'PRO', CONTRACT: 'CON'};
+const kindOf = (quote) => quote.kind ?? 'CONTRACT';
+
+/** A contract needs the full customer, the payment method and the accepted terms. */
+function contractProblem({customer, paymentMethod, termsAccepted}) {
   if (!customer?.name?.trim() || !['DNI', 'RUC'].includes(customer?.docType) || !/^\d{8}$|^\d{11}$/.test(customer?.docNumber ?? '')) return 'invalid-customer';
   if (!PAYMENT_METHODS.includes(paymentMethod)) return 'invalid-payment';
-  if (lines.length + products.length + extras.length === 0) return 'empty';
   if (termsAccepted !== true) return 'terms-not-accepted';
+  return null;
+}
+
+function quoteProblem(body, user) {
+  const {kind = 'CONTRACT', customer, paymentMethod, priceList, lines = [], products = [], extras = [], total, advance} = body ?? {};
+  if (!QUOTE_KINDS.includes(kind)) return 'invalid-kind';
+  if (kind === 'CONTRACT') {
+    const problem = contractProblem(body);
+    if (problem) return problem;
+  } else if (customer?.docNumber && (!['DNI', 'RUC'].includes(customer?.docType) || !/^\d{8}$|^\d{11}$/.test(customer.docNumber))) {
+    return 'invalid-customer';
+  }
+  if (kind === 'SALE' && !PAYMENT_METHODS.includes(paymentMethod)) return 'invalid-payment';
+  if (lines.length + products.length + extras.length === 0) return 'empty';
   for (const line of lines) {
     const price = db.get('prices').find({glassTypeId: line.glassTypeId, priceListId: priceList?.id}).value();
     const catalogPrice = line.catalogPricePerSqFt ?? line.pricePerSqFt;
@@ -683,15 +702,33 @@ function quoteProblem(body, user) {
   }
   const sum = round2([...lines, ...products, ...extras].reduce((acc, l) => acc + l.total, 0));
   if (sum !== round2(total)) return 'totals-mismatch';
-  if (!(advance >= 0 && advance <= total)) return 'invalid-advance';
+  if (kind === 'CONTRACT' && !(advance >= 0 && advance <= total)) return 'invalid-advance';
   return null;
 }
 
 function quoteFields(body) {
-  const {customer, paymentMethod, priceList, currency, lines = [], products = [], extras = [], total, subtotal, igv, advance, termsAccepted, notes} = body;
-  return {customer, paymentMethod, priceList, currency: currency ?? 'PEN', lines, products, extras,
-    total: round2(total), subtotal: round2(subtotal), igv: round2(igv), advance: round2(advance),
-    balance: round2(total - advance), termsAccepted, ...(notes ? {notes} : {})};
+  const {kind = 'CONTRACT', customer, paymentMethod, priceList, currency, lines = [], products = [], extras = [], total, subtotal, igv, advance, termsAccepted, notes} = body;
+  // A sale is paid in full; a proforma is not paid.
+  const paid = kind === 'SALE' ? round2(total) : kind === 'PROFORMA' ? 0 : round2(advance);
+  return {kind, customer: customer ?? {}, paymentMethod: kind === 'PROFORMA' ? null : paymentMethod, priceList, currency: currency ?? 'PEN',
+    lines, products, extras, total: round2(total), subtotal: round2(subtotal), igv: round2(igv), advance: paid,
+    balance: round2(total - paid), termsAccepted: kind === 'CONTRACT' ? termsAccepted : false, ...(notes ? {notes} : {})};
+}
+
+/** Next number of a kind: VEN-000001, PRO-000001, CON-000001. */
+function nextNumber(kind) {
+  const prefix = NUMBER_PREFIX[kind];
+  const last = quotes().value().filter(q => q.number.startsWith(`${prefix}-`)).reduce((max, q) => Math.max(max, Number(q.number.slice(4)) || 0), 0);
+  return `${prefix}-${String(last + 1).padStart(6, '0')}`;
+}
+
+function newQuote(fields, user, extra = {}) {
+  const id = quotes().value().reduce((max, q) => Math.max(max, q.id), 0) + 1;
+  const now = new Date().toISOString();
+  return {
+    id, number: nextNumber(fields.kind), createdAt: now, updatedAt: now, seller: actor(user), ...fields,
+    status: 'OPEN', sale: null, cancelledSales: [], payments: [], ...extra,
+  };
 }
 
 server.get('/quotes', (req, res) => {
@@ -705,16 +742,11 @@ server.get('/quotes/:id', (req, res) => {
 });
 
 server.post('/quotes', (req, res) => {
+  // A sale is created with its stock movement (POST /quotes/sales), never alone.
+  if (req.body?.kind === 'SALE') return res.status(400).json({code: 'invalid-kind'});
   const problem = quoteProblem(req.body, req.currentUser);
   if (problem) return res.status(problem === 'totals-mismatch' ? 422 : 400).json({code: problem});
-  const all = quotes().value();
-  const id = all.reduce((max, q) => Math.max(max, q.id), 0) + 1;
-  const now = new Date().toISOString();
-  const quote = {
-    id, number: `COT-${String(id).padStart(6, '0')}`, createdAt: now, updatedAt: now,
-    seller: {id: req.currentUser.id, fullName: req.currentUser.fullName}, ...quoteFields(req.body),
-    status: 'OPEN', sale: null, cancelledSales: [],
-  };
+  const quote = newQuote(quoteFields(req.body), req.currentUser);
   quotes().push(quote).write();
   res.status(201).json(quote);
 });
@@ -723,6 +755,10 @@ server.put('/quotes/:id', (req, res) => {
   const existing = quotes().find({id: Number(req.params.id)}).value();
   if (!existing || !canSee(req.currentUser, existing)) return res.status(404).json({code: 'not-found'});
   if (existing.status === 'SOLD') return res.status(409).json({code: 'sold'});
+  if (existing.status !== 'OPEN' || kindOf(existing) === 'SALE') return res.status(409).json({code: 'converted'});
+  if ((req.body?.kind ?? 'CONTRACT') !== kindOf(existing)) return res.status(400).json({code: 'invalid-kind'});
+  // What was charged must not change under the customer's payments.
+  if (activePayments(existing).length) return res.status(409).json({code: 'has-payments'});
   const problem = quoteProblem(req.body, req.currentUser);
   if (problem) return res.status(problem === 'totals-mismatch' ? 422 : 400).json({code: problem});
   const updated = {...existing, ...quoteFields(req.body), updatedAt: new Date().toISOString()};
@@ -749,20 +785,81 @@ function moveStock(itemId, siteId, delta, kind, reason, quoteId, user, at) {
   return saved;
 }
 
-server.post('/quotes/:id/sale', (req, res) => {
-  const quote = quotes().find({id: Number(req.params.id)}).value();
-  if (!quote || !canSee(req.currentUser, quote)) return res.status(404).json({code: 'not-found'});
-  if (quote.status === 'SOLD') return res.status(409).json({code: 'sold'});
-  const {siteId, lines} = req.body ?? {};
+/**
+ * Checks a sale of `products` from a site (every line once, an item of that product
+ * in that colour, enough stock) and returns {site, byIndex, needed} or {error}.
+ */
+function salePlan(products, siteId, lines) {
   const site = db.get('sites').find({id: siteId}).value();
-  const products = quote.products ?? [];
-  if (!site || !Array.isArray(lines) || lines.length !== products.length) return res.status(400).json({code: 'invalid-sale'});
-  // Every product line, once, with an item of that product in that colour.
+  if (!site || !Array.isArray(lines) || lines.length !== products.length) return {error: [400, 'invalid-sale']};
   const byIndex = new Map(lines.map(l => [l.productIndex, l.itemId]));
   const needed = new Map();
   for (const [index, product] of products.entries()) {
     const item = db.get('inventory-items').find({id: byIndex.get(index)}).value();
-    if (!item || item.productId !== product.productId || !sameText(item.color, product.color)) return res.status(400).json({code: 'invalid-sale'});
+    const catalogProduct = db.get('products').find({id: product.productId}).value();
+    if (!item || !isStockItemOf(item, catalogProduct, product.color)) return {error: [400, 'invalid-sale']};
+    needed.set(item.id, (needed.get(item.id) ?? 0) + product.quantity);
+  }
+  for (const [itemId, quantity] of needed) {
+    const level = findLevel(itemId, siteId);
+    if (level?.quantity === null || level?.quantity === undefined || level.quantity < quantity) return {error: [409, 'stock-problem']};
+  }
+  return {site, byIndex, needed};
+}
+
+// A direct sale (venta): saved, paid in full and its products taken out of the site, all together.
+server.post('/quotes/sales', (req, res) => {
+  const {snapshot, siteId, lines} = req.body ?? {};
+  const body = {...snapshot, kind: 'SALE'};
+  const problem = quoteProblem(body, req.currentUser);
+  if (problem) return res.status(problem === 'totals-mismatch' ? 422 : 400).json({code: problem});
+  const plan = salePlan(body.products ?? [], siteId, lines);
+  if (plan.error) return res.status(plan.error[0]).json({code: plan.error[1]});
+  const quote = newQuote(quoteFields(body), req.currentUser);
+  const levels = [...plan.needed].map(([itemId, quantity]) =>
+    moveStock(itemId, siteId, -quantity, 'SALE', `Venta ${quote.number}`, quote.id, req.currentUser, quote.createdAt));
+  const sold = {...quote, status: 'SOLD', sale: {
+    siteId, siteName: plan.site.name, at: quote.createdAt, by: actor(req.currentUser),
+    lines: (body.products ?? []).map((p, productIndex) => ({productIndex, itemId: plan.byIndex.get(productIndex), quantity: p.quantity})),
+  }};
+  quotes().push(sold).write();
+  res.status(201).json({quote: sold, levels});
+});
+
+// A proforma becomes a contract: same lines and prices (what the customer was told), plus the contract data.
+server.post('/quotes/:id/convert', (req, res) => {
+  const proforma = quotes().find({id: Number(req.params.id)}).value();
+  if (!proforma || kindOf(proforma) !== 'PROFORMA') return res.status(404).json({code: 'not-found'});
+  if (proforma.status !== 'OPEN') return res.status(409).json({code: 'converted'});
+  const details = req.body ?? {};
+  const problem = contractProblem(details);
+  if (problem) return res.status(400).json({code: problem});
+  if (!(details.advance >= 0 && details.advance <= proforma.total)) return res.status(400).json({code: 'invalid-advance'});
+  const fields = quoteFields({...proforma, kind: 'CONTRACT', customer: details.customer, paymentMethod: details.paymentMethod,
+    advance: details.advance, termsAccepted: true, notes: details.notes});
+  const contract = newQuote(fields, req.currentUser, {fromProforma: {id: proforma.id, number: proforma.number}});
+  const converted = {...proforma, status: 'CONVERTED', convertedTo: {id: contract.id, number: contract.number}, updatedAt: contract.createdAt};
+  quotes().push(contract).write();
+  quotes().find({id: proforma.id}).assign(converted).write();
+  res.status(201).json({contract, proforma: converted});
+});
+
+server.post('/quotes/:id/sale', (req, res) => {
+  const quote = quotes().find({id: Number(req.params.id)}).value();
+  if (!quote || !canSee(req.currentUser, quote)) return res.status(404).json({code: 'not-found'});
+  if (quote.status === 'SOLD') return res.status(409).json({code: 'sold'});
+  if (kindOf(quote) !== 'CONTRACT' || quote.status !== 'OPEN') return res.status(409).json({code: 'converted'});
+  const {siteId, lines} = req.body ?? {};
+  const site = db.get('sites').find({id: siteId}).value();
+  const products = quote.products ?? [];
+  if (!site || !Array.isArray(lines) || lines.length !== products.length) return res.status(400).json({code: 'invalid-sale'});
+  // Every product line, once, with an item of that product in that colour (a glass sheet: of that glass and size).
+  const byIndex = new Map(lines.map(l => [l.productIndex, l.itemId]));
+  const needed = new Map();
+  for (const [index, product] of products.entries()) {
+    const item = db.get('inventory-items').find({id: byIndex.get(index)}).value();
+    const catalogProduct = db.get('products').find({id: product.productId}).value();
+    if (!item || !isStockItemOf(item, catalogProduct, product.color)) return res.status(400).json({code: 'invalid-sale'});
     needed.set(item.id, (needed.get(item.id) ?? 0) + product.quantity);
   }
   for (const [itemId, quantity] of needed) {
@@ -794,11 +891,56 @@ server.post('/quotes/:id/sale/cancel', (req, res) => {
   const levels = [...returned].map(([itemId, quantity]) =>
     moveStock(itemId, quote.sale.siteId, quantity, 'SALE_CANCEL', `Anulación de venta ${quote.number}: ${reason}`, quote.id, req.currentUser, at));
   const cancelled = {...quote.sale, cancelledAt: at, cancelledBy: actor(req.currentUser), reason};
-  const updated = {...quote, status: 'OPEN', sale: null, cancelledSales: [...(quote.cancelledSales ?? []), cancelled], updatedAt: at};
+  // An annulled sale (venta) ends there; a contract is open again.
+  const updated = {...quote, status: kindOf(quote) === 'SALE' ? 'ANNULLED' : 'OPEN', sale: null, cancelledSales: [...(quote.cancelledSales ?? []), cancelled], updatedAt: at};
   quotes().find({id: quote.id}).assign(updated).write();
   res.json({quote: updated, levels});
 });
 
+// ── payments (abonos) ────────────────────────────────────────────────────
+// After the advance, the customer pays the balance in parts. The contract's
+// author or the CEO records a payment (each seller answers for their own
+// contracts), never more than the balance. Payments are never deleted: only the CEO annuls one, with
+// a reason, and the balance goes up again. balance = total − advance − payments.
+const MAX_PAYMENT_NOTE = 120;
+const activePayments = (quote) => (quote.payments ?? []).filter(p => !p.cancelled);
+const paidOf = (quote) => round2(quote.advance + activePayments(quote).reduce((sum, p) => sum + p.amount, 0));
+
+server.post('/quotes/:id/payments', (req, res) => {
+  const quote = quotes().find({id: Number(req.params.id)}).value();
+  if (!quote || !canSee(req.currentUser, quote)) return res.status(404).json({code: 'not-found'});
+  if (kindOf(quote) !== 'CONTRACT') return res.status(409).json({code: 'not-a-contract'});
+  const amount = round2(req.body?.amount);
+  const method = req.body?.method;
+  const note = trimmed(req.body?.note).slice(0, MAX_PAYMENT_NOTE);
+  if (!isPositiveNumber(amount)) return res.status(400).json({code: 'invalid-amount'});
+  if (!PAYMENT_METHODS.includes(method)) return res.status(400).json({code: 'invalid-payment'});
+  if (amount > round2(quote.total - paidOf(quote))) return res.status(409).json({code: 'over-balance'});
+  const payments = quote.payments ?? [];
+  const at = new Date().toISOString();
+  const payment = {id: payments.reduce((max, p) => Math.max(max, p.id), 0) + 1, amount, method, at, by: actor(req.currentUser), ...(note ? {note} : {})};
+  const next = {...quote, payments: [...payments, payment]};
+  const updated = {...next, balance: round2(quote.total - paidOf(next)), updatedAt: at};
+  quotes().find({id: quote.id}).assign(updated).write();
+  res.status(201).json(updated);
+});
+
+server.post('/quotes/:id/payments/:paymentId/cancel', (req, res) => {
+  if (req.currentUser.role !== 'CEO') return res.status(403).json({code: 'forbidden'});
+  const quote = quotes().find({id: Number(req.params.id)}).value();
+  const payment = (quote?.payments ?? []).find(p => p.id === Number(req.params.paymentId));
+  if (!quote || !payment) return res.status(404).json({code: 'not-found'});
+  if (payment.cancelled) return res.status(409).json({code: 'already-cancelled'});
+  const reason = trimmed(req.body?.reason).slice(0, MAX_CANCEL_REASON);
+  if (!reason) return res.status(400).json({code: 'missing-reason'});
+  const at = new Date().toISOString();
+  const next = {...quote, payments: quote.payments.map(p => p === payment ? {...p, cancelled: {at, by: actor(req.currentUser), reason}} : p)};
+  const updated = {...next, balance: round2(quote.total - paidOf(next)), updatedAt: at};
+  quotes().find({id: quote.id}).assign(updated).write();
+  res.json(updated);
+});
+
+server.all(['/quotes/:id/payments', '/quotes/:id/payments/:paymentId/cancel', '/quotes/:id/convert'], (req, res) => res.status(405).json({code: 'not-allowed'}));
 server.all(['/quotes/:id/sale', '/quotes/:id/sale/cancel'], (req, res) => res.status(405).json({code: 'not-allowed'}));
 server.all(['/quotes', '/quotes/:id'], (req, res) => res.status(405).json({code: 'not-allowed'}));
 
