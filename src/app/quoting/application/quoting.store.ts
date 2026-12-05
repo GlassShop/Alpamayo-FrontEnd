@@ -8,7 +8,7 @@ import {IamStore} from '../../iam/application/iam.store';
 import {QuoteLine} from '../domain/model/quote-line.entity';
 import {QuoteExtra} from '../domain/model/quote-extra.entity';
 import {QuoteProductLine} from '../domain/model/quote-product.entity';
-import {QuoteDetails, QuoteDraftSnapshot, SavedQuote} from '../domain/model/saved-quote.entity';
+import {QuoteCustomer, QuoteDetails, QuoteDraftSnapshot, QuoteKind, SavedQuote} from '../domain/model/saved-quote.entity';
 import {
   igvOf, lineSquareFeet, lineTotal, piecePrice, pieceSquareFeet, roundMoney, roundUpToFive, subtotalWithoutIgv,
   toCentimeters
@@ -82,6 +82,8 @@ export interface QuoteExtraView {
 /** The saved quote currently loaded for editing. */
 export interface EditingQuote {
   id: number;
+  /** Proforma or contract being changed (sales are never edited). Older drafts have no kind: CONTRACT. */
+  kind?: QuoteKind;
   number: string;
   /** Total stored when it was saved, to warn about price changes. */
   savedTotal: number;
@@ -96,6 +98,12 @@ interface QuoteDraft {
   extras: QuoteExtra[];
   priceListId: number | null;
   editing: EditingQuote | null;
+  /** Customer chosen in the quote panel before saving. */
+  customer: QuoteCustomer | null;
+  /** Cut list of the glass quoter, not yet added to the quote. */
+  cuts: QuoteLine[];
+  /** Products picked on the product page, not yet added to the quote. */
+  picked: QuoteProductLine[];
   nextId: number;
 }
 
@@ -128,12 +136,17 @@ export class QuotingStore {
   private readonly extrasSignal = signal<QuoteExtra[]>([]);
   private readonly selectedPriceListIdSignal = signal<number | null>(null);
   private readonly editingSignal = signal<EditingQuote | null>(null);
+  private readonly customerSignal = signal<QuoteCustomer | null>(null);
+  private readonly cutsSignal = signal<QuoteLine[]>([]);
+  private readonly pickedSignal = signal<QuoteProductLine[]>([]);
 
   readonly lines = this.linesSignal.asReadonly();
   readonly products = this.productsSignal.asReadonly();
   readonly extras = this.extrasSignal.asReadonly();
   /** Saved quote being edited, or null for a new quote. */
   readonly editing = this.editingSignal.asReadonly();
+  /** Who the quote is for, chosen in the quote panel; the save dialog starts from it. */
+  readonly customer = this.customerSignal.asReadonly();
 
   /** Whoever manages prices (the CEO) may set any final price. */
   readonly unlimitedDiscount = computed(() => this.iam.can('prices.manage'));
@@ -153,6 +166,31 @@ export class QuotingStore {
     const glassById = new Map(this.catalog.glassTypes().map(g => [g.id, g]));
     return this.linesSignal().map(line => this.toView(line, glassById.get(line.glassTypeId), listId));
   });
+
+  /**
+   * Cut list of the glass quoter: glass pieces being prepared, priced like the
+   * quote lines but not part of the quote until the seller adds them.
+   */
+  readonly cutViews = computed<QuoteLineView[]>(() => {
+    const listId = this.priceListId();
+    const glassById = new Map(this.catalog.glassTypes().map(g => [g.id, g]));
+    return this.cutsSignal().map(line => this.toView(line, glassById.get(line.glassTypeId), listId));
+  });
+  readonly cutsTotal = computed(() => roundMoney(this.cutViews().reduce((acc, v) => acc + (v.total ?? 0), 0)));
+  readonly cutsSquareFeet = computed(() => roundMoney(this.cutViews().reduce((acc, v) => acc + (v.squareFeet ?? 0), 0)));
+  /** The cut list can be added when it has lines and all are complete, priced and within the discount limit. */
+  readonly canAddCuts = computed(() => this.cutViews().length > 0 && this.cutViews().every(v => v.issue === null));
+
+  /** Products picked on the product page: priced like quote lines, not on the quote until the seller adds them. */
+  readonly pickedViews = computed<QuoteProductView[]>(() => this.pickedSignal().map(line => this.toProductView(line)));
+  readonly pickedTotal = computed(() => roundMoney(this.pickedViews().reduce((acc, v) => acc + (v.total ?? 0), 0)));
+  /**
+   * The picked products can be added when every quantity is whole and no price is
+   * below the discount limit. A product without price may go (the quote is saved
+   * once the CEO prices it), as when adding it from the catalog.
+   */
+  readonly canAddPicked = computed(() => this.pickedViews().length > 0
+    && this.pickedViews().every(v => v.issue === null || v.issue === 'no-price'));
 
   readonly productViews = computed<QuoteProductView[]>(() =>
     this.productsSignal().map(line => this.toProductView(line))
@@ -236,6 +274,106 @@ export class QuotingStore {
     this.persist();
   }
 
+  // ── cut list of the glass quoter (not yet on the quote) ──
+
+  /** Adds a piece to the cut list and returns its id. */
+  addCut(glassTypeId: number, details: Partial<Omit<QuoteLineDraft, 'glassTypeId'>> = {}): number {
+    const id = this.nextId++;
+    this.cutsSignal.update(cuts => [...cuts, {...emptyLine(glassTypeId), ...details, id}]);
+    this.persist();
+    return id;
+  }
+
+  updateCut(id: number, changes: Partial<QuoteLineDraft>): void {
+    this.cutsSignal.update(cuts => cuts.map(c => c.id === id ? {...c, ...changes} : c));
+    this.persist();
+  }
+
+  removeCut(id: number): void {
+    this.cutsSignal.update(cuts => cuts.filter(c => c.id !== id));
+    this.persist();
+  }
+
+  /** Replaces the whole cut list, e.g. with the rows imported from Excel. */
+  replaceCuts(drafts: QuoteLineDraft[]): void {
+    this.cutsSignal.set(drafts.map(d => ({...d, id: this.nextId++})));
+    this.persist();
+  }
+
+  clearCuts(): void {
+    this.cutsSignal.set([]);
+    this.persist();
+  }
+
+  /**
+   * Moves the cut list into the quote (after the glass already there) and
+   * empties it. Nothing moves while a cut is incomplete, unpriced or below the
+   * discount limit. Returns how many lines were added.
+   */
+  addCutsToQuote(): number {
+    if (!this.canAddCuts()) return 0;
+    const cuts = this.cutsSignal();
+    this.linesSignal.update(lines => [...lines, ...cuts]);
+    this.cutsSignal.set([]);
+    this.persist();
+    return cuts.length;
+  }
+
+  // ── products picked on the product page (not yet on the quote) ──
+
+  /** Picks whole units of a product in a colour; the same product and colour adds up on its row. */
+  pickProduct(productId: number, color: string, quantity: number): number | null {
+    if (!Number.isInteger(quantity) || quantity < 1) return null;
+    const cleanColor = color.trim();
+    const same = this.pickedSignal().find(p => p.productId === productId && sameText(p.color, cleanColor));
+    if (same) {
+      this.updatePicked(same.id, {quantity: same.quantity + quantity});
+      return same.id;
+    }
+    const id = this.nextId++;
+    this.pickedSignal.update(list => [...list, {id, productId, color: cleanColor, quantity, adjustedPrice: null}]);
+    this.persist();
+    return id;
+  }
+
+  updatePicked(id: number, changes: Partial<Pick<QuoteProductLine, 'quantity' | 'adjustedPrice'>>): void {
+    this.pickedSignal.update(list => list.map(p => p.id === id ? {...p, ...changes} : p));
+    this.persist();
+  }
+
+  removePicked(id: number): void {
+    this.pickedSignal.update(list => list.filter(p => p.id !== id));
+    this.persist();
+  }
+
+  clearPicked(): void {
+    this.pickedSignal.set([]);
+    this.persist();
+  }
+
+  /**
+   * Moves the picked products into the quote and empties the list. A product
+   * already on the quote in the same colour adds up there; a price typed here
+   * replaces the one on the quote. Returns how many rows were picked.
+   */
+  addPickedToQuote(): number {
+    if (!this.canAddPicked()) return 0;
+    const picked = this.pickedSignal();
+    let products = this.productsSignal();
+    for (const line of picked) {
+      const same = products.find(p => p.productId === line.productId && sameText(p.color, line.color));
+      products = same
+        ? products.map(p => p === same
+          ? {...p, quantity: p.quantity + line.quantity, adjustedPrice: line.adjustedPrice ?? p.adjustedPrice}
+          : p)
+        : [...products, line];
+    }
+    this.productsSignal.set(products);
+    this.pickedSignal.set([]);
+    this.persist();
+    return picked.length;
+  }
+
   // ── catalog products (public price) ──
 
   /**
@@ -286,12 +424,19 @@ export class QuotingStore {
     this.persist();
   }
 
-  /** Starts a new, empty quote (also leaves edit mode). */
+  /** Starts a new, empty quote (also leaves edit mode and forgets the customer). */
   clear(): void {
     this.linesSignal.set([]);
     this.productsSignal.set([]);
     this.extrasSignal.set([]);
     this.editingSignal.set(null);
+    this.customerSignal.set(null);
+    this.persist();
+  }
+
+  /** Sets who the quote is for, or null to choose another customer. */
+  setCustomer(customer: QuoteCustomer | null): void {
+    this.customerSignal.set(customer);
     this.persist();
   }
 
@@ -302,13 +447,14 @@ export class QuotingStore {
    * foot and total as it is now, so later price changes do not alter what
    * the customer was told. Returns null while the quote cannot be saved.
    */
-  toSnapshot(details: QuoteDetails): QuoteDraftSnapshot | null {
+  toSnapshot(details: QuoteDetails, kind: QuoteKind = 'CONTRACT'): QuoteDraftSnapshot | null {
     const listId = this.priceListId();
     const list = this.catalog.priceLists().find(l => l.id === listId);
     if (!this.canSave() || !list) return null;
     const total = this.total();
     return {
       ...details,
+      kind,
       priceList: {id: list.id, name: list.name},
       currency: 'PEN',
       lines: this.lineViews().map(v => ({
@@ -340,8 +486,9 @@ export class QuotingStore {
   /** Remembers that the current lines belong to a saved quote (after creating or updating it). */
   markSaved(saved: SavedQuote): void {
     const {customer, paymentMethod, advance, termsAccepted, notes} = saved;
+    this.customerSignal.set(customer);
     this.editingSignal.set({
-      id: saved.id, number: saved.number, savedTotal: saved.total,
+      id: saved.id, kind: saved.kind, number: saved.number, savedTotal: saved.total,
       details: {customer, paymentMethod, advance, termsAccepted, ...(notes ? {notes} : {})},
     });
     this.persist();
@@ -445,6 +592,9 @@ export class QuotingStore {
     this.extrasSignal.set(draft?.extras ?? []);
     this.selectedPriceListIdSignal.set(draft?.priceListId ?? null);
     this.editingSignal.set(draft?.editing ?? null);
+    this.customerSignal.set(draft?.customer ?? null);
+    this.cutsSignal.set(draft?.cuts ?? []);
+    this.pickedSignal.set(draft?.picked ?? []);
     this.nextId = Math.max(this.nextId, draft?.nextId ?? 1);
   }
 
@@ -452,13 +602,14 @@ export class QuotingStore {
     if (this.ownerId === null) return;
     const key = draftKey(this.ownerId);
     try {
-      if (this.rowCount() === 0 && !this.editingSignal()) {
+      if (this.rowCount() === 0 && !this.editingSignal() && !this.customerSignal() && this.cutsSignal().length === 0 && this.pickedSignal().length === 0) {
         globalThis.sessionStorage?.removeItem(key);
         return;
       }
       const draft: QuoteDraft = {
         lines: this.linesSignal(), products: this.productsSignal(), extras: this.extrasSignal(),
-        priceListId: this.selectedPriceListIdSignal(), editing: this.editingSignal(), nextId: this.nextId,
+        priceListId: this.selectedPriceListIdSignal(), editing: this.editingSignal(), customer: this.customerSignal(),
+        cuts: this.cutsSignal(), picked: this.pickedSignal(), nextId: this.nextId,
       };
       globalThis.sessionStorage?.setItem(key, JSON.stringify(draft));
     } catch { /* storage unavailable or full: the quote stays in memory only */ }
@@ -480,6 +631,9 @@ function readDraft(key: string): QuoteDraft | null {
       lines: draft.lines, products: draft.products, extras: draft.extras,
       priceListId: typeof draft.priceListId === 'number' ? draft.priceListId : null,
       editing: draft.editing ?? null,
+      customer: draft.customer && typeof draft.customer.name === 'string' ? draft.customer : null,
+      cuts: Array.isArray(draft.cuts) ? draft.cuts : [],
+      picked: Array.isArray(draft.picked) ? draft.picked : [],
       nextId: typeof draft.nextId === 'number' ? draft.nextId : 1,
     };
   } catch {

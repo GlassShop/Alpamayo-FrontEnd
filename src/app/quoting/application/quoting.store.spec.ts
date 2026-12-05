@@ -30,8 +30,8 @@ function fakeCatalog() {
 /** Fake product catalog: one aluminium bar and one accessory. */
 function fakeProducts() {
   const products = signal<Product[]>([
-    {id: 10, category: 'ALUMINUM_SERIES', code: '6001', name: 'Marco doble corredizo', seriesId: 1, brand: '', weightClass: null, publicPrice: 85},
-    {id: 11, category: 'ACCESSORY', code: '', name: 'Garrucha', brand: 'Parma', seriesId: null, weightClass: null, publicPrice: null},
+    {id: 10, category: 'ALUMINUM_SERIES', code: '6001', name: 'Marco doble corredizo', seriesId: 1, brand: '', weightClass: null, glassTypeId: null, widthCm: null, heightCm: null, publicPrice: 85},
+    {id: 11, category: 'ACCESSORY', code: '', name: 'Garrucha', brand: 'Parma', seriesId: null, weightClass: null, glassTypeId: null, widthCm: null, heightCm: null, publicPrice: null},
   ]);
   return {products, product: (id: number) => products().find(p => p.id === id)};
 }
@@ -43,7 +43,7 @@ function fakeIam() {
 }
 
 /** Sale state of a quote that was never sold. */
-const OPEN = {status: 'OPEN' as const, sale: null, cancelledSales: []};
+const OPEN = {status: 'OPEN' as const, sale: null, cancelledSales: [], payments: []};
 
 function memoryStorage(): Storage {
   const data = new Map<string, string>();
@@ -376,6 +376,77 @@ describe('QuotingStore', () => {
     });
   });
 
+  describe('cut list of the glass quoter', () => {
+    it('prices cuts like quote lines without adding them to the quote', () => {
+      store.addCut(1, {width: 213, height: 123, quantity: 2});
+      expect(store.cutViews()[0].total).toBe(477.78);
+      expect(store.cutsTotal()).toBe(477.78);
+      expect(store.lines()).toHaveLength(0);
+      expect(store.total()).toBe(0);
+    });
+
+    it('moves the whole list into the quote and empties it', () => {
+      store.addLine(1, {width: 120, height: 60, quantity: 1});
+      const cut = store.addCut(1, {width: 213, height: 123, quantity: 2});
+      expect(store.addCutsToQuote()).toBe(1);
+      expect(store.cutViews()).toHaveLength(0);
+      expect(store.lines().map(l => l.id)).toContain(cut);
+      expect(store.lines()).toHaveLength(2);
+    });
+
+    it('moves nothing while a cut is incomplete', () => {
+      store.addCut(1, {width: 213, height: 123, quantity: 2});
+      store.addCut(1, {width: null, height: 50});
+      expect(store.canAddCuts()).toBe(false);
+      expect(store.addCutsToQuote()).toBe(0);
+      expect(store.cutViews()).toHaveLength(2);
+    });
+
+    it('survives a reload and is kept when the quote is cleared', () => {
+      store.addCut(1, {width: 213, height: 123, quantity: 2});
+      store.clear();
+      expect(createStore().cutViews()).toHaveLength(1);
+    });
+  });
+
+  describe('products picked on the product page', () => {
+    it('prices picked products without adding them to the quote', () => {
+      store.pickProduct(10, 'Negro', 2);
+      expect(store.pickedTotal()).toBe(170);
+      expect(store.products()).toHaveLength(0);
+      expect(store.total()).toBe(0);
+    });
+
+    it('moves the list into the quote, adding up the same product and colour', () => {
+      store.addProduct(10, 'Negro', 1);
+      store.pickProduct(10, ' negro ', 2);
+      store.pickProduct(10, 'Natural', 1);
+      expect(store.addPickedToQuote()).toBe(2);
+      expect(store.pickedViews()).toHaveLength(0);
+      expect(store.products().map(p => [p.color, p.quantity])).toEqual([['Negro', 3], ['Natural', 1]]);
+    });
+
+    it('keeps a price typed in the list and blocks one below the limit', () => {
+      maxDiscount.set(10);
+      const id = store.pickProduct(10, '', 1)!;
+      store.updatePicked(id, {adjustedPrice: 70});
+      expect(store.canAddPicked()).toBe(false);
+      store.updatePicked(id, {adjustedPrice: 80});
+      store.addPickedToQuote();
+      expect(store.products()[0].adjustedPrice).toBe(80);
+    });
+
+    it('lets a product without price go, as from the catalog', () => {
+      store.pickProduct(11, '', 1);
+      expect(store.canAddPicked()).toBe(true);
+    });
+
+    it('survives a reload', () => {
+      store.pickProduct(10, 'Negro', 2);
+      expect(createStore().pickedViews()).toHaveLength(1);
+    });
+  });
+
   describe('draft kept in the browser session', () => {
     it('survives a reload of the page', () => {
       addLaminadoCase1();
@@ -388,6 +459,27 @@ describe('QuotingStore', () => {
       // New rows never reuse an id of the restored ones.
       const id = reloaded.addProduct(10, 'Natural', 1)!;
       expect(reloaded.products().filter(p => p.id === id)).toHaveLength(1);
+    });
+
+    it('keeps the customer chosen in the panel, and forgets it with the quote', () => {
+      const customer = {docType: 'RUC' as const, docNumber: '20601234567', name: 'Constructora Altiplano S.A.C.'};
+      store.setCustomer(customer);
+      expect(createStore().customer()).toEqual(customer);
+      store.clear();
+      expect(store.customer()).toBeNull();
+      expect(createStore().customer()).toBeNull();
+    });
+
+    it('takes the customer of a saved quote loaded for editing', () => {
+      const details = {
+        customer: {docType: 'DNI' as const, docNumber: '45678912', name: 'Cliente Demo'},
+        paymentMethod: 'CASH' as const, advance: 0, termsAccepted: true,
+      };
+      addLaminadoCase1();
+      const saved = {...store.toSnapshot(details)!, id: 9, number: 'COT-000009', createdAt: '', updatedAt: '', seller: {id: 2, fullName: 'Ana'}, ...OPEN};
+      store.clear();
+      store.loadForEditing(saved);
+      expect(store.customer()).toEqual(details.customer);
     });
 
     it('is forgotten when the quote is cleared', () => {
