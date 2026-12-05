@@ -81,7 +81,8 @@
       "unit": {
         "BAR": "varilla",
         "UNIT": "unidad",
-        "SHEET": "plancha"
+        "SHEET": "plancha",
+        "ROLL": "rollo"
       },
       "weight-class": {
         "LIGHT": "Ligero",
@@ -108,7 +109,8 @@
         "invalid-product": "Escribe el nombre y, en aluminios por serie, elige la serie.",
         "duplicate": "Ese producto ya está en el catálogo.",
         "invalid-sheet": "Elige el vidrio y escribe el ancho y el alto en centímetros enteros.",
-        "duplicate-sheet": "Esa plancha (vidrio y medida) ya está en el catálogo."
+        "duplicate-sheet": "Esa plancha (vidrio y medida) ya está en el catálogo.",
+        "invalid-roll": "Los metros del rollo deben ser mayores que cero."
       },
       "size": "Medida",
       "glass-type": "Tipo de vidrio",
@@ -117,7 +119,17 @@
       "height-cm": "Alto (cm)",
       "new-sheet-hint": "Una plancha por tipo de vidrio y medida. Queda «Sin precio» hasta que el CEO le ponga su precio por plancha; su stock es el de ese vidrio y medida en Inventario.",
       "help-sheet": "Precio público por plancha entera, IGV incluido, para cada vidrio y medida. El vidrio cortado a medida se cotiza por pie².",
-      "help-edit-sheet": "Escribe el precio por plancha entera, IGV incluido. Se guarda al salir de la celda."
+      "help-edit-sheet": "Escribe el precio por plancha entera, IGV incluido. Se guarda al salir de la celda.",
+      "roll": {
+        "by-roll": "Se vende por rollo",
+        "by-roll-hint": "Felpas, burletes y similares: el CEO pone el precio del rollo y cuántos metros trae.",
+        "meters": "Metros del rollo",
+        "meters-short": "{{ meters }} m por rollo",
+        "per-meter": "S/ {{ price }} el metro",
+        "no-meters": "Faltan los metros del rollo",
+        "price-label": "Precio del rollo",
+        "meters-label": "Metros que trae el rollo"
+      }
     },
     "glass": "Vidrio",
     "thickness": "Espesor",
@@ -850,7 +862,8 @@
     "unit": {
       "SHEET": "planchas",
       "BAR": "varillas",
-      "UNIT": "unid."
+      "UNIT": "unid.",
+      "ROLL": "rollos"
     },
     "item": {
       "label": "Artículo",

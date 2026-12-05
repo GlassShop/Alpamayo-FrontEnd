@@ -81,7 +81,8 @@
       "unit": {
         "BAR": "bar",
         "UNIT": "piece",
-        "SHEET": "sheet"
+        "SHEET": "sheet",
+        "ROLL": "roll"
       },
       "weight-class": {
         "LIGHT": "Light",
@@ -108,7 +109,8 @@
         "invalid-product": "Enter the name and, for aluminium by series, choose the series.",
         "duplicate": "That product is already in the catalog.",
         "invalid-sheet": "Choose the glass and type the width and height in whole centimetres.",
-        "duplicate-sheet": "That sheet (glass and size) is already in the catalog."
+        "duplicate-sheet": "That sheet (glass and size) is already in the catalog.",
+        "invalid-roll": "The metres of the roll must be greater than zero."
       },
       "size": "Size",
       "glass-type": "Glass type",
@@ -117,7 +119,17 @@
       "height-cm": "Height (cm)",
       "new-sheet-hint": "One sheet per glass type and size. It shows “No price” until the CEO sets its price per sheet; its stock is that glass and size in Inventory.",
       "help-sheet": "Public price per whole sheet, IGV included, for each glass and size. Glass cut to measure is quoted per ft².",
-      "help-edit-sheet": "Type the price per whole sheet, IGV included. It is saved when you leave the cell."
+      "help-edit-sheet": "Type the price per whole sheet, IGV included. It is saved when you leave the cell.",
+      "roll": {
+        "by-roll": "Sold by the roll",
+        "by-roll-hint": "Pile, gaskets and the like: the CEO sets the price of the roll and how many metres it has.",
+        "meters": "Metres per roll",
+        "meters-short": "{{ meters }} m per roll",
+        "per-meter": "S/ {{ price }} per metre",
+        "no-meters": "Metres per roll missing",
+        "price-label": "Price of the roll",
+        "meters-label": "Metres in the roll"
+      }
     },
     "glass": "Glass",
     "thickness": "Thickness",
@@ -850,7 +862,8 @@
     "unit": {
       "SHEET": "sheets",
       "BAR": "bars",
-      "UNIT": "pcs"
+      "UNIT": "pcs",
+      "ROLL": "rolls"
     },
     "item": {
       "label": "Item",
