@@ -20,6 +20,17 @@ const stock = new Map<string, number>([['1:1', 5], ['3:1', 2], ['4:1', 10], ['5:
 const quantityAt = (itemId: number, siteId: number) => stock.get(`${itemId}:${siteId}`) ?? null;
 
 describe('planSale', () => {
+  it('takes a whole glass sheet from the glass item of the same glass type and size', () => {
+    const glassItems: StockItemRef[] = [
+      {id: 7, productId: null, color: '', glassTypeId: 4, widthCm: 330, heightCm: 214},
+      {id: 8, productId: null, color: '', glassTypeId: 4, widthCm: 244, heightCm: 183},
+    ];
+    const sheet = {id: 50, category: 'GLASS_SHEET' as const, glassTypeId: 4, widthCm: 330, heightCm: 214};
+    const plan = planSale([line(50, '', 2)], 1, glassItems, (itemId) => itemId === 7 ? 6 : 1, new Map(),
+      id => id === 50 ? sheet : undefined);
+    expect(plan[0]).toMatchObject({itemId: 7, before: 6, after: 4, problem: null});
+  });
+
   it('takes each product from its item in the line colour and shows what is left', () => {
     const plan = planSale([line(10, ' negro ', 3)], 1, items, quantityAt);
     expect(plan[0]).toMatchObject({itemId: 1, before: 5, after: 2, problem: null});

@@ -1,11 +1,7 @@
 import {SaleLine, SavedProductLine} from '../model/saved-quote.entity';
+import {ProductStockRef, StockItemRef, stockItemsOf} from './product-stock';
 
-/** What the sale needs to know of an inventory item. */
-export interface StockItemRef {
-  id: number;
-  productId: number | null;
-  color: string;
-}
+export type {StockItemRef} from './product-stock';
 
 /**
  * Why a product line cannot leave the chosen site yet:
@@ -36,13 +32,17 @@ export interface SalePlanLine {
  * the stock. Stock never goes negative: any problem blocks the whole sale.
  *
  * @param chosen item picked by the user for lines with several candidates, by product index
+ * @param productOf catalog product of a line, so a whole glass sheet takes units from the glass item of its size
  */
 export function planSale(
   products: readonly SavedProductLine[], siteId: number, items: readonly StockItemRef[],
   quantityAt: (itemId: number, siteId: number) => number | null, chosen: ReadonlyMap<number, number> = new Map(),
+  productOf: (productId: number) => ProductStockRef | undefined = () => undefined,
 ): SalePlanLine[] {
   const resolved = products.map((product, productIndex) => {
-    const candidates = items.filter(i => i.productId === product.productId && sameText(i.color, product.color));
+    const catalogProduct = productOf(product.productId)
+      ?? {id: product.productId, category: 'OTHER', glassTypeId: null, widthCm: null, heightCm: null} as ProductStockRef;
+    const candidates = stockItemsOf(catalogProduct, items, product.color);
     const pick = candidates.length === 1 ? candidates[0].id
       : candidates.some(c => c.id === chosen.get(productIndex)) ? chosen.get(productIndex)! : null;
     return {productIndex, product, candidates, itemId: pick};
@@ -69,8 +69,4 @@ export function canSell(plan: readonly SalePlanLine[]): boolean {
 /** The lines sent to the server once the plan has no problems. */
 export function toSaleLines(plan: readonly SalePlanLine[]): SaleLine[] {
   return plan.map(line => ({productIndex: line.productIndex, itemId: line.itemId!, quantity: line.product.quantity}));
-}
-
-function sameText(a: string, b: string): boolean {
-  return a.trim().toLowerCase() === b.trim().toLowerCase();
 }
