@@ -1,19 +1,21 @@
-import {Component, computed, effect, inject, untracked} from '@angular/core';
+import {Component, computed, effect, inject, signal, untracked} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {map} from 'rxjs';
 import {MatIconModule} from '@angular/material/icon';
-import {TranslatePipe} from '@ngx-translate/core';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {SavedQuotesStore} from '../../../../quoting/application/saved-quotes.store';
 import {customerLabel} from '../../../../quoting/domain/model/saved-quote.entity';
 import {ProjectBreakdown} from '../../components/project-breakdown/project-breakdown';
 import {SHEETS_PATH} from '../../projects-paths';
+import {buildProjectSheet, projectSheetFileName} from '../../../infrastructure/project-sheet.writer';
 
 /**
  * Ficha del proyecto: the projects of one contract as the workshop needs
  * them, with the contract data, each project's measures, leaves and glass,
- * its materials and its cut list, without prices. Printable.
+ * its materials and its cut list, without prices. It can be printed, saved
+ * as PDF from the print window, or downloaded as Excel.
  */
 @Component({
   selector: 'app-project-sheet',
@@ -44,5 +46,39 @@ export class ProjectSheet {
   /** The leaves of a project ("F/C/C/F") one by one, to draw them. */
   leaves(layout: string): string[] { return layout.split('/'); }
 
+  private readonly translate = inject(TranslateService);
+  readonly excelBusy = signal(false);
+  readonly excelFailed = signal(false);
+
   print(): void { globalThis.print?.(); }
+
+  /** Opens the print window named after the contract, so "Guardar como PDF" suggests "ficha-CON-000004". */
+  savePdf(): void {
+    const quote = this.quote();
+    if (!quote) return;
+    const title = document.title;
+    document.title = `ficha-${quote.number}`;
+    globalThis.print?.();
+    document.title = title;
+  }
+
+  async downloadExcel(): Promise<void> {
+    const quote = this.quote();
+    if (!quote || this.excelBusy()) return;
+    this.excelBusy.set(true);
+    this.excelFailed.set(false);
+    try {
+      const blob = await buildProjectSheet(quote, (key, params) => this.translate.instant(key, params));
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = projectSheetFileName(quote);
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      this.excelFailed.set(true);
+    } finally {
+      this.excelBusy.set(false);
+    }
+  }
 }

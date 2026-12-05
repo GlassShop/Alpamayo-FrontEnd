@@ -1,9 +1,20 @@
 <div class="sh-actions no-print">
   <a class="al-btn al-btn--secondary" [routerLink]="sheetsPath"><mat-icon>arrow_back</mat-icon>{{ 'projects.sheet.back' | translate }}</a>
   @if (quote()) {
-    <button type="button" class="al-btn al-btn--primary" (click)="print()"><mat-icon>print</mat-icon>{{ 'projects.sheet.print' | translate }}</button>
+    <div class="sh-buttons">
+      <button type="button" class="al-btn al-btn--secondary" (click)="downloadExcel()" [disabled]="excelBusy()">
+        <mat-icon>table_view</mat-icon>{{ (excelBusy() ? 'projects.sheet.excel-busy' : 'projects.sheet.excel') | translate }}
+      </button>
+      <button type="button" class="al-btn al-btn--secondary" (click)="savePdf()" [title]="'projects.sheet.pdf-hint' | translate">
+        <mat-icon>picture_as_pdf</mat-icon>{{ 'projects.sheet.pdf' | translate }}
+      </button>
+      <button type="button" class="al-btn al-btn--primary" (click)="print()"><mat-icon>print</mat-icon>{{ 'projects.sheet.print' | translate }}</button>
+    </div>
   }
 </div>
+@if (excelFailed()) {
+  <p class="al-alert al-alert--error no-print" role="alert">{{ 'projects.sheet.excel-error' | translate }}</p>
+}
 
 @if (store.loading()) {
   <section class="al-card al-empty"><p>{{ 'common.loading' | translate }}</p></section>
@@ -17,7 +28,8 @@
       <p class="sh-date">{{ q.createdAt | date:'dd/MM/yyyy' }}</p>
     </header>
 
-    <section class="al-card sh-card">
+    <!-- Personal data stays on screen for the office; the printed sheet goes to the workshop without it. -->
+    <section class="al-card sh-card no-print">
       <h2 class="al-card-title"><mat-icon>person</mat-icon>{{ 'projects.sheet.contract' | translate }}</h2>
       <dl class="sh-data">
         <div><dt>{{ 'projects.sheets.customer' | translate }}</dt><dd>{{ customer() || '—' }}</dd></div>
