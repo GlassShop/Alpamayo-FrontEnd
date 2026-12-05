@@ -8,6 +8,7 @@ import {IamStore} from '../../iam/application/iam.store';
 import {QuoteLine} from '../domain/model/quote-line.entity';
 import {QuoteExtra} from '../domain/model/quote-extra.entity';
 import {QuoteProductLine} from '../domain/model/quote-product.entity';
+import {QuoteProject} from '../domain/model/quote-project.entity';
 import {QuoteCustomer, QuoteDetails, QuoteDraftSnapshot, QuoteKind, SavedQuote} from '../domain/model/saved-quote.entity';
 import {
   igvOf, lineSquareFeet, lineTotal, piecePrice, pieceSquareFeet, roundMoney, roundUpToFive, subtotalWithoutIgv,
@@ -96,6 +97,7 @@ interface QuoteDraft {
   lines: QuoteLine[];
   products: QuoteProductLine[];
   extras: QuoteExtra[];
+  projects: QuoteProject[];
   priceListId: number | null;
   editing: EditingQuote | null;
   /** Customer chosen in the quote panel before saving. */
@@ -134,6 +136,7 @@ export class QuotingStore {
   private readonly linesSignal = signal<QuoteLine[]>([]);
   private readonly productsSignal = signal<QuoteProductLine[]>([]);
   private readonly extrasSignal = signal<QuoteExtra[]>([]);
+  private readonly projectsSignal = signal<QuoteProject[]>([]);
   private readonly selectedPriceListIdSignal = signal<number | null>(null);
   private readonly editingSignal = signal<EditingQuote | null>(null);
   private readonly customerSignal = signal<QuoteCustomer | null>(null);
@@ -143,6 +146,10 @@ export class QuotingStore {
   readonly lines = this.linesSignal.asReadonly();
   readonly products = this.productsSignal.asReadonly();
   readonly extras = this.extrasSignal.asReadonly();
+  /** Windows and mamparas added from Proyectos, with the price their recipe gave. */
+  readonly projects = this.projectsSignal.asReadonly();
+  /** A quote with projects is saved as a proforma or a contract, never sold over the counter. */
+  readonly hasProjects = computed(() => this.projectsSignal().length > 0);
   /** Saved quote being edited, or null for a new quote. */
   readonly editing = this.editingSignal.asReadonly();
   /** Who the quote is for, chosen in the quote panel; the save dialog starts from it. */
@@ -204,12 +211,14 @@ export class QuotingStore {
   readonly total = computed(() => roundMoney(
     this.lineViews().reduce((acc, v) => acc + (v.total ?? 0), 0) +
     this.productViews().reduce((acc, v) => acc + (v.total ?? 0), 0) +
+    this.projectsSignal().reduce((acc, p) => acc + projectTotal(p), 0) +
     this.extraViews().reduce((acc, v) => acc + (v.total ?? 0), 0)
   ));
   readonly subtotal = computed(() => subtotalWithoutIgv(this.total()));
   readonly igv      = computed(() => igvOf(this.total()));
-  /** Rows on the quote (glass, products and extra concepts), shown on the catalog's quote bar. */
-  readonly rowCount = computed(() => this.linesSignal().length + this.productsSignal().length + this.extrasSignal().length);
+  /** Rows on the quote (glass, products, projects and extra concepts), shown on the catalog's quote bar. */
+  readonly rowCount = computed(() =>
+    this.linesSignal().length + this.productsSignal().length + this.projectsSignal().length + this.extrasSignal().length);
   /** Number of glass pieces in the quote (sum of quantities of complete lines). */
   readonly pieces = computed(() =>
     this.lineViews().reduce((acc, v) => acc + (v.squareFeet !== null ? v.line.quantity : 0), 0)
@@ -405,6 +414,21 @@ export class QuotingStore {
     this.persist();
   }
 
+  // ── projects (from Proyectos, priced by their recipe) ──
+
+  /** Adds a project with its price and its sheet; returns its id. */
+  addProject(project: Omit<QuoteProject, 'id'>): number {
+    const id = this.nextId++;
+    this.projectsSignal.update(list => [...list, {...project, id}]);
+    this.persist();
+    return id;
+  }
+
+  removeProject(id: number): void {
+    this.projectsSignal.update(list => list.filter(p => p.id !== id));
+    this.persist();
+  }
+
   // ── additional concepts (price typed by the seller) ──
 
   addExtra(details: Partial<Omit<QuoteExtra, 'id'>> = {}): number {
@@ -428,6 +452,7 @@ export class QuotingStore {
   clear(): void {
     this.linesSignal.set([]);
     this.productsSignal.set([]);
+    this.projectsSignal.set([]);
     this.extrasSignal.set([]);
     this.editingSignal.set(null);
     this.customerSignal.set(null);
@@ -471,6 +496,7 @@ export class QuotingStore {
         productId: v.line.productId, description: v.label, color: v.line.color, saleUnit: v.saleUnit!,
         quantity: v.line.quantity, catalogUnitPrice: v.catalogPrice!, unitPrice: v.unitPrice!, total: v.total!,
       })),
+      projects: this.projectsSignal().map(({id: _id, ...project}) => ({...project, total: projectTotal(project)})),
       extras: this.extraViews().map(v => ({
         description: v.extra.description.trim(), quantity: v.extra.quantity,
         unitPrice: v.extra.unitPrice!, total: v.total!,
@@ -510,6 +536,7 @@ export class QuotingStore {
       id: this.nextId++, productId: p.productId, color: p.color, quantity: p.quantity,
       adjustedPrice: p.unitPrice !== p.catalogUnitPrice ? p.unitPrice : null,
     })));
+    this.projectsSignal.set((saved.projects ?? []).map(({total: _total, ...project}) => ({...project, id: this.nextId++})));
     this.extrasSignal.set(saved.extras.map(e => ({
       id: this.nextId++, description: e.description, quantity: e.quantity, unitPrice: e.unitPrice,
     })));
@@ -590,6 +617,7 @@ export class QuotingStore {
     this.linesSignal.set(draft?.lines ?? []);
     this.productsSignal.set(draft?.products ?? []);
     this.extrasSignal.set(draft?.extras ?? []);
+    this.projectsSignal.set(draft?.projects ?? []);
     this.selectedPriceListIdSignal.set(draft?.priceListId ?? null);
     this.editingSignal.set(draft?.editing ?? null);
     this.customerSignal.set(draft?.customer ?? null);
@@ -607,7 +635,7 @@ export class QuotingStore {
         return;
       }
       const draft: QuoteDraft = {
-        lines: this.linesSignal(), products: this.productsSignal(), extras: this.extrasSignal(),
+        lines: this.linesSignal(), products: this.productsSignal(), extras: this.extrasSignal(), projects: this.projectsSignal(),
         priceListId: this.selectedPriceListIdSignal(), editing: this.editingSignal(), customer: this.customerSignal(),
         cuts: this.cutsSignal(), picked: this.pickedSignal(), nextId: this.nextId,
       };
@@ -629,6 +657,7 @@ function readDraft(key: string): QuoteDraft | null {
     if (!Array.isArray(draft.lines) || !Array.isArray(draft.products) || !Array.isArray(draft.extras)) return null;
     return {
       lines: draft.lines, products: draft.products, extras: draft.extras,
+      projects: Array.isArray(draft.projects) ? draft.projects : [],
       priceListId: typeof draft.priceListId === 'number' ? draft.priceListId : null,
       editing: draft.editing ?? null,
       customer: draft.customer && typeof draft.customer.name === 'string' ? draft.customer : null,
@@ -643,6 +672,11 @@ function readDraft(key: string): QuoteDraft | null {
 
 function emptyLine(glassTypeId: number): QuoteLineDraft {
   return {glassTypeId, width: null, height: null, unit: 'cm', quantity: 1};
+}
+
+/** Total of a project line: its unit price times the units. */
+function projectTotal(project: Pick<QuoteProject, 'unitPrice' | 'quantity'>): number {
+  return roundMoney(project.unitPrice * project.quantity);
 }
 
 /** Total of an additional concept, or null while description, quantity or price is missing. */

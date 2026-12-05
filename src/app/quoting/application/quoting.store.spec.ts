@@ -283,6 +283,49 @@ describe('QuotingStore', () => {
     });
   });
 
+  describe('projects', () => {
+    const details = {
+      customer: {docType: 'DNI' as const, docNumber: '45678912', name: 'Cliente Demo'},
+      paymentMethod: 'YAPE' as const, advance: 0, termsAccepted: true,
+    };
+    /** Test fixture only: a real project comes from its recipe. */
+    const project = {
+      description: 'Ventana corrediza · Serie 25 · F/C/C/F · 2400 × 1200 mm · Vidrio 6 mm incoloro', quantity: 2, unitPrice: 668.68,
+      sheet: {
+        seriesId: 6, seriesName: 'Serie 25', kind: 'WINDOW', recipeId: 1, recipeName: 'Ventana corrediza', leaves: 'F/C/C/F',
+        widthMm: 2400, heightMm: 1200, glassTypeId: 18, glassName: 'Vidrio 6 mm incoloro', extraSiliconeTubes: 0,
+        panes: {count: 8, widthMm: 537.5, heightMm: 1073, formula: '(B/4 − 62.5) × (A − 127)'},
+        cuts: [{profile: '2504 Cabezal', pieces: 8, lengthMm: 607.5, formula: 'B/4 + 7.5', angle: '90°', purpose: 'Parte de arriba de cada hoja'}],
+        materials: [],
+      },
+    };
+
+    it('add their price to the total and say the quote is not a counter sale', () => {
+      const id = store.addProject(project);
+      expect(store.hasProjects()).toBe(true);
+      expect(store.rowCount()).toBe(1);
+      expect(store.total()).toBe(1337.36);
+      expect(store.canSave()).toBe(true);
+      store.removeProject(id);
+      expect(store.hasProjects()).toBe(false);
+    });
+
+    it('are saved with their sheet and come back when the quote is edited', () => {
+      store.addProject(project);
+      const snapshot = store.toSnapshot(details)!;
+      expect(snapshot.projects).toEqual([{...project, total: 1337.36}]);
+      expect(snapshot.total).toBe(1337.36);
+      store.clear();
+      store.loadForEditing({...snapshot, id: 4, number: 'CON-000004', createdAt: '', updatedAt: '', seller: {id: 2, fullName: 'Ana'}} as never);
+      expect(store.projects()).toEqual([expect.objectContaining({...project})]);
+    });
+
+    it('stay in the session draft', () => {
+      store.addProject(project);
+      expect(createStore().projects()).toHaveLength(1);
+    });
+  });
+
   describe('catalog products', () => {
     it('price whole bars, units or sheets at the public price', () => {
       store.addProduct(10, 'Negro', 3);

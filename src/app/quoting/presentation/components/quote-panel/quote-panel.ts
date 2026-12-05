@@ -12,13 +12,13 @@ import {QuoteCustomer} from '../quote-customer/quote-customer';
 import {QuoteProducts} from '../quote-products/quote-products';
 import {QuoteExtras} from '../quote-extras/quote-extras';
 import {FreshQuoteRows} from '../../fresh-quote-rows';
-import {LINE_PARAM, PRODUCTS_PATH, QUOTER_PATH} from '../../quote-cart.adapter';
+import {LINE_PARAM, PRODUCTS_PATH, PROJECTS_QUOTE_PATH, QUOTER_PATH} from '../../quote-cart.adapter';
 import {priceNote} from '../../price-note';
 
 /**
  * The quote being built, on the "Cotización actual" page: customer, glass
  * lines (added from the quoter), products (added from the product page),
- * extra concepts, totals, and saving.
+ * projects (added from Proyectos), extra concepts, totals, and saving.
  */
 @Component({
   selector: 'app-quote-panel',
@@ -35,6 +35,7 @@ export class QuotePanel implements OnInit {
   readonly adjustment = priceNote;
   readonly quoterPath = QUOTER_PATH;
   readonly productsPath = PRODUCTS_PATH;
+  readonly projectsPath = PROJECTS_QUOTE_PATH;
 
   /** Rows with a higher id were added since the seller last saw a quote page; they are highlighted once. */
   readonly newAfter = inject(FreshQuoteRows).openVisit(inject(DestroyRef));

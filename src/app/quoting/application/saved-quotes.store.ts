@@ -46,6 +46,8 @@ export class SavedQuotesStore {
   /** Which kind of document the list shows. */
   readonly kindFilter = signal<QuoteKind>('CONTRACT');
 
+  /** Every quote the user may see, without the list's filters. */
+  readonly all = this.quotesSignal.asReadonly();
   readonly loading = this.loadingSignal.asReadonly();
   readonly saving = this.savingSignal.asReadonly();
   readonly error = this.errorSignal.asReadonly();

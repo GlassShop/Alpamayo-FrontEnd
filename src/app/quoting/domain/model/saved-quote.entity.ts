@@ -3,6 +3,7 @@ import {DocType} from './document-id';
 import {Currency, PaymentMethod} from './payment-method';
 import {SaleUnit} from '../../../catalog/domain/model/product.entity';
 import {QuotePayment} from './quote-payment.entity';
+import {SavedProjectLine} from './quote-project.entity';
 
 /**
  * The three documents a quote can become:
@@ -134,6 +135,8 @@ export interface SavedQuote extends QuoteDetails {
   lines: SavedGlassLine[];
   /** Empty in quotes saved before products could be quoted. */
   products: SavedProductLine[];
+  /** Windows and mamparas built from a recipe, with their sheet for the workshop; only in proformas and contracts. Empty in older quotes. */
+  projects: SavedProjectLine[];
   extras: SavedExtraLine[];
   total: number;
   subtotal: number;

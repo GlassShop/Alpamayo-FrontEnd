@@ -12,7 +12,7 @@ import {StockLevelResource} from '../../inventory/infrastructure/inventory-respo
  * Saved quotes. The server assigns the number, the seller (from the token)
  * and the dates, and only returns the quotes the user may see.
  * The JSON shape is the domain shape; quotes saved before products or sales
- * existed come without `products`, `status` or `sale`, read as an open quote
+ * existed come without `products`, `projects`, `status` or `sale`, read as an open quote
  * without products.
  */
 @Injectable({providedIn: 'root'})
@@ -113,7 +113,7 @@ interface StockChangeResource {
 function withDefaults(quote: SavedQuote): SavedQuote {
   return {
     ...quote, kind: quote.kind ?? 'CONTRACT', customer: quote.customer ?? {}, paymentMethod: quote.paymentMethod ?? null,
-    products: quote.products ?? [], status: quote.status ?? 'OPEN',
+    products: quote.products ?? [], projects: quote.projects ?? [], status: quote.status ?? 'OPEN',
     sale: quote.sale ?? null, cancelledSales: quote.cancelledSales ?? [], payments: quote.payments ?? [],
   };
 }

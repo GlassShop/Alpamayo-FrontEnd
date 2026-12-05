@@ -57,6 +57,33 @@
       }
     </div>
 
+    <!-- Windows and mamparas built from a recipe, added from Proyectos -->
+    @if (quoting.projects().length) {
+      <div class="qb-group">
+        <div class="qb-group-head">
+          <h3><mat-icon>door_sliding</mat-icon>{{ 'quoting.projects-group' | translate }}</h3>
+          <span class="qb-count">{{ quoting.projects().length }}</span>
+          <a class="al-btn al-btn--secondary qb-group-link" [routerLink]="projectsPath"><mat-icon>add</mat-icon>{{ 'quoting.add-project' | translate }}</a>
+        </div>
+        <ul class="qb-items" role="list">
+          @for (project of quoting.projects(); track project.id) {
+            <li class="qb-item" [class.qb-item--new]="project.id > newAfter">
+              <div class="qb-item-main">
+                <span class="qb-item-name">{{ project.description }}</span>
+                <span class="qb-item-meta">{{ project.quantity }} {{ 'quoting.units' | translate }} · S/ {{ project.unitPrice | number:'1.2-2' }} c/u</span>
+              </div>
+              <div class="qb-item-total"><strong>S/ {{ project.unitPrice * project.quantity | number:'1.2-2' }}</strong></div>
+              <div class="qb-item-actions">
+                <button class="al-icon-btn al-icon-btn--danger" (click)="quoting.removeProject(project.id)" [matTooltip]="'quoting.remove' | translate"
+                        [attr.aria-label]="('quoting.remove' | translate) + ': ' + project.description"><mat-icon>delete_outline</mat-icon></button>
+              </div>
+            </li>
+          }
+        </ul>
+        <p class="qb-group-empty">{{ 'quoting.projects-note' | translate }}</p>
+      </div>
+    }
+
     <!-- Whole products at their public price -->
     <app-quote-products [newAfter]="newAfter" [browseLink]="productsPath"/>
 

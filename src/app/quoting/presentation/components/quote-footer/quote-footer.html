@@ -27,8 +27,9 @@
     </button>
   } @else {
     <div class="qf-kinds" role="group" [attr.aria-label]="'quotes.kinds.finish' | translate">
-      <button class="al-btn al-btn--secondary qf-kind" (click)="sell()" [disabled]="!quoting.canSave()"
-              [matTooltip]="(quoting.canSave() ? 'quotes.kinds.hint.SALE' : 'quotes.save.incomplete-hint') | translate">
+      <!-- A project is built to measure: proforma or contract, never a counter sale. -->
+      <button class="al-btn al-btn--secondary qf-kind" (click)="sell()" [disabled]="!quoting.canSave() || quoting.hasProjects()"
+              [matTooltip]="(quoting.hasProjects() ? 'quotes.kinds.no-sale-projects' : quoting.canSave() ? 'quotes.kinds.hint.SALE' : 'quotes.save.incomplete-hint') | translate">
         <mat-icon>point_of_sale</mat-icon>{{ 'quotes.kinds.name.SALE' | translate }}
       </button>
       <button class="al-btn al-btn--secondary qf-kind" (click)="openSaveDialog('PROFORMA')" [disabled]="!quoting.canSave()"

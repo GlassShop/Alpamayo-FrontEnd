@@ -9,7 +9,7 @@ const snapshot: QuoteDraftSnapshot = {
   kind: 'CONTRACT',
   customer: {docType: 'DNI', docNumber: '45678912', name: 'Cliente Demo'},
   paymentMethod: 'CASH', advance: 100, termsAccepted: true,
-  priceList: {id: 1, name: 'Pública'}, currency: 'PEN', lines: [], products: [], extras: [],
+  priceList: {id: 1, name: 'Pública'}, currency: 'PEN', lines: [], products: [], projects: [], extras: [],
   total: 477.78, subtotal: 404.9, igv: 72.88, balance: 377.78,
 };
 

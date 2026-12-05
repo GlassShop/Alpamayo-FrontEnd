@@ -14,6 +14,8 @@ export const LINE_PARAM = 'linea';
 export const PRODUCTS_PATH = '/productos';
 /** The quote being built, in full: customer, every line, extras, totals and saving. */
 export const CURRENT_QUOTE_PATH = '/cotizacion';
+/** Where projects (windows and mamparas from a recipe) are quoted and added to the quote. */
+export const PROJECTS_QUOTE_PATH = '/proyectos/cotizar';
 
 /** Lets the catalog add products to the quote being built (see {@link QuoteCart}). */
 @Injectable()
