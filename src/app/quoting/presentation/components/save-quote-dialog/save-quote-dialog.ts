@@ -11,20 +11,26 @@ import {CustomerLookupStore} from '../../../application/customer-lookup.store';
 import {IamStore} from '../../../../iam/application/iam.store';
 import {cleanDocNumber, docTypeOf, isValidDocument} from '../../../domain/model/document-id';
 import {PAYMENT_METHODS, PaymentMethod} from '../../../domain/model/payment-method';
-import {QuoteDetails, SavedQuote} from '../../../domain/model/saved-quote.entity';
+import {QuoteCustomer, QuoteDetails, QuoteKind, SavedQuote} from '../../../domain/model/saved-quote.entity';
 import {COMPANY_PROFILE} from '../../../../shared/domain/model/company-profile';
 import {roundMoney} from '../../../domain/services/square-foot-calculator';
 import {BaseForm} from '../../../../shared/presentation/components/base-form/base-form';
 
 export interface SaveQuoteDialogData {
-  /** Details of the quote being edited, to pre-fill the form. */
+  /** CONTRACT (default): every field required. PROFORMA: every field optional, no payment. */
+  kind?: Exclude<QuoteKind, 'SALE'>;
+  /** Details of the document being edited, to pre-fill the form. */
   initial?: QuoteDetails;
+  /** A saved proforma becoming a contract: the form asks what the contract still needs. */
+  convertFrom?: SavedQuote;
 }
 
 /**
- * Modal to save the current quote: customer (looked up by DNI/RUC, or typed
- * by hand when not found), payment method, advance and the sale conditions
- * accepted by the customer. Closes with the saved quote.
+ * Modal to save the current quote as a contract or a proforma, or to turn a
+ * saved proforma into a contract. A contract needs the customer (looked up by
+ * DNI/RUC, or typed by hand when not found), payment method, advance and the
+ * sale conditions accepted; a proforma asks nothing — its code identifies it.
+ * Closes with the saved document.
  */
 @Component({
   selector: 'app-save-quote-dialog',
@@ -42,6 +48,11 @@ export class SaveQuoteDialog extends BaseForm implements OnInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly paymentMethods = PAYMENT_METHODS;
+  readonly convertFrom = this.data?.convertFrom ?? null;
+  readonly kind: Exclude<QuoteKind, 'SALE'> = this.convertFrom ? 'CONTRACT' : this.data?.kind ?? 'CONTRACT';
+  readonly isProforma = this.kind === 'PROFORMA';
+  /** Total of the document: the proforma being converted, or the quote being built. */
+  readonly total = computed(() => this.convertFrom?.total ?? this.quoting.total());
   readonly conditions = COMPANY_PROFILE.saleConditions;
 
   readonly form = new FormGroup({
@@ -66,8 +77,8 @@ export class SaveQuoteDialog extends BaseForm implements OnInit {
   });
   /** Manual entry is offered when the lookup did not find the document or failed. */
   readonly manual = computed(() => ['not-found', 'error'].includes(this.lookup.status()));
-  readonly balance = computed(() => roundMoney(this.quoting.total() - (Number(this.advanceValue()) || 0)));
-  readonly advanceTooHigh = computed(() => (Number(this.advanceValue()) || 0) > this.quoting.total());
+  readonly balance = computed(() => roundMoney(this.total() - (Number(this.advanceValue()) || 0)));
+  readonly advanceTooHigh = computed(() => (Number(this.advanceValue()) || 0) > this.total());
   readonly submitted = signal(false);
   private autoFilledName = '';
 
@@ -100,13 +111,28 @@ export class SaveQuoteDialog extends BaseForm implements OnInit {
 
   ngOnInit(): void {
     this.savedQuotes.clearError();
-    const initial = this.data?.initial;
+    if (this.isProforma) {
+      // Nothing is required on a proforma.
+      for (const name of ['docNumber', 'name', 'paymentMethod', 'advance', 'termsAccepted'] as const) {
+        this.form.controls[name].clearValidators();
+        this.form.controls[name].updateValueAndValidity();
+      }
+    }
+    const initial = this.data?.initial ?? (this.convertFrom ? {
+      customer: this.convertFrom.customer, paymentMethod: this.convertFrom.paymentMethod, advance: 0,
+      termsAccepted: false, ...(this.convertFrom.notes ? {notes: this.convertFrom.notes} : {}),
+    } : undefined);
     if (initial) {
       this.form.patchValue({
-        docNumber: initial.customer.docNumber, name: initial.customer.name,
-        phone: initial.customer.phone ?? '', address: initial.customer.address ?? '',
-        paymentMethod: initial.paymentMethod, advance: initial.advance,
+        paymentMethod: initial.paymentMethod ?? '', advance: initial.advance,
         notes: initial.notes ?? '', termsAccepted: initial.termsAccepted,
+      });
+    }
+    // The customer chosen in the quote panel wins over the one saved before (not when converting a proforma).
+    const customer = (this.convertFrom ? null : this.quoting.customer()) ?? initial?.customer;
+    if (customer) {
+      this.form.patchValue({
+        docNumber: customer.docNumber ?? '', name: customer.name ?? '', phone: customer.phone ?? '', address: customer.address ?? '',
       });
     }
   }
@@ -115,24 +141,34 @@ export class SaveQuoteDialog extends BaseForm implements OnInit {
     this.submitted.set(true);
     this.form.markAllAsTouched();
     const type = this.docType();
-    if (this.form.invalid || !type || !this.docValid() || this.advanceTooHigh()) {
+    // A proforma only checks a document number that was typed.
+    const docProblem = this.isProforma ? !!this.docNumber() && !this.docValid() : !type || !this.docValid();
+    if (this.form.invalid || docProblem || (!this.isProforma && this.advanceTooHigh())) {
       this.focusFirstProblem();
       return;
     }
     const v = this.form.getRawValue();
+    const customer: QuoteCustomer = {
+      ...(type && this.docNumber() ? {docType: type, docNumber: this.docNumber()} : {}),
+      ...(v.name.trim() ? {name: v.name.trim()} : {}),
+      ...(v.phone.trim() ? {phone: v.phone.trim()} : {}),
+      ...(v.address.trim() ? {address: v.address.trim()} : {}),
+    };
     const details: QuoteDetails = {
-      customer: {
-        docType: type, docNumber: this.docNumber(), name: v.name.trim(),
-        ...(v.phone.trim() ? {phone: v.phone.trim()} : {}),
-        ...(v.address.trim() ? {address: v.address.trim()} : {}),
-      },
-      paymentMethod: v.paymentMethod as PaymentMethod,
-      advance: roundMoney(Number(v.advance) || 0),
-      termsAccepted: v.termsAccepted,
+      customer,
+      paymentMethod: this.isProforma ? null : v.paymentMethod as PaymentMethod,
+      advance: this.isProforma ? 0 : roundMoney(Number(v.advance) || 0),
+      termsAccepted: this.isProforma ? false : v.termsAccepted,
       ...(v.notes.trim() ? {notes: v.notes.trim()} : {}),
     };
-    const editingId = this.quoting.editing()?.id ?? null;
-    this.savedQuotes.save(this.quoting.toSnapshot(details), editingId, saved => {
+    if (this.convertFrom) {
+      this.savedQuotes.convert(this.convertFrom, details, contract => this.ref.close(contract));
+      return;
+    }
+    // Editing a document of the same kind updates it; otherwise a new one is created.
+    const editing = this.quoting.editing();
+    const editingId = editing && (editing.kind ?? 'CONTRACT') === this.kind ? editing.id : null;
+    this.savedQuotes.save(this.quoting.toSnapshot(details, this.kind), editingId, saved => {
       this.quoting.markSaved(saved);
       this.ref.close(saved);
     });

@@ -1,12 +1,36 @@
-<h2 mat-dialog-title class="sell-title"><mat-icon>point_of_sale</mat-icon>{{ 'quotes.sale.title' | translate: {number: quote.number} }}</h2>
+<h2 mat-dialog-title class="sell-title"><mat-icon>point_of_sale</mat-icon>
+  @if (quote) { {{ 'quotes.sale.title' | translate: {number: quote.number} }} } @else { {{ 'quotes.kinds.sale-title' | translate }} }
+</h2>
 <mat-dialog-content class="sell-content">
-  <p class="sell-customer">
-    <strong>{{ quote.customer.name }}</strong>
-    <span class="al-muted">· S/ {{ quote.total | number:'1.2-2' }}</span>
-    @if (quote.balance > 0) {
-      <span class="al-pill al-pill--warning">{{ 'quotes.sale.balance' | translate: {amount: (quote.balance | number:'1.2-2')} }}</span>
-    }
-  </p>
+  @if (quote) {
+    <p class="sell-customer">
+      <strong>{{ customerName(quote.customer) }}</strong>
+      <span class="al-muted">· S/ {{ quote.total | number:'1.2-2' }}</span>
+      @if (quote.balance > 0) {
+        <span class="al-pill al-pill--warning">{{ 'quotes.sale.balance' | translate: {amount: (quote.balance | number:'1.2-2')} }}</span>
+      }
+    </p>
+  } @else {
+    <!-- Direct sale: paid in full now; the customer is optional -->
+    <div class="sell-direct">
+      <div class="sell-direct-total">
+        <span class="al-label">{{ 'quotes.kinds.to-charge' | translate }}</span>
+        <strong>S/ {{ quoting.total() | number:'1.2-2' }}</strong>
+      </div>
+      <label class="al-field">
+        <span class="al-label">{{ 'quotes.payments.method' | translate }}</span>
+        <select class="al-select" (change)="onMethod($event)">
+          <option value="" disabled [selected]="!method()">{{ 'quotes.payments.choose-method' | translate }}</option>
+          @for (m of methods; track m) { <option [value]="m" [selected]="method() === m">{{ 'quotes.payment.' + m | translate }}</option> }
+        </select>
+        @if (submitted() && !method()) { <span class="al-error-text">{{ 'quotes.payments.method-required' | translate }}</span> }
+      </label>
+      <p class="sell-direct-customer al-muted">
+        <mat-icon>person</mat-icon>
+        {{ quoting.customer() ? customerName(quoting.customer()) : ('quotes.kinds.no-customer' | translate) }}
+      </p>
+    </div>
+  }
 
   @if (!inventory.loaded()) {
     <p class="al-muted sell-loading"><mat-icon>hourglass_empty</mat-icon>{{ 'common.loading' | translate }}</p>
@@ -20,7 +44,7 @@
       </select>
     </label>
 
-    @if (quote.products.length) {
+    @if (sold()?.products?.length) {
       <div class="al-table-wrapper">
         <table class="al-table sell-table">
           <thead>
@@ -62,8 +86,8 @@
       <p class="al-muted sell-note">{{ 'quotes.sale.no-products' | translate }}</p>
     }
 
-    @if (untracked) {
-      <p class="al-muted sell-note"><mat-icon>info</mat-icon>{{ 'quotes.sale.untracked' | translate: {count: untracked} }}</p>
+    @if (untracked()) {
+      <p class="al-muted sell-note"><mat-icon>info</mat-icon>{{ 'quotes.sale.untracked' | translate: {count: untracked()} }}</p>
     }
 
     @if (problems()) {
@@ -82,6 +106,6 @@
 <mat-dialog-actions align="end">
   <button type="button" class="al-btn al-btn--secondary" mat-dialog-close>{{ 'common.cancel' | translate }}</button>
   <button type="button" class="al-btn al-btn--primary" (click)="confirm()" [disabled]="!sellable() || store.saving()">
-    <mat-icon>check</mat-icon>{{ 'quotes.sale.confirm' | translate }}
+    <mat-icon>check</mat-icon>@if (quote) { {{ 'quotes.sale.confirm' | translate }} } @else { {{ 'quotes.kinds.sell-now' | translate: {total: (quoting.total() | number:'1.2-2')} }} }
   </button>
 </mat-dialog-actions>

@@ -1,7 +1,9 @@
 <form class="sq" [formGroup]="form" (ngSubmit)="save()" novalidate aria-labelledby="sq-title">
   <header class="sq-header">
     <h2 class="sq-title" id="sq-title">
-      {{ (quoting.editing() ? 'quotes.save.title-edit' : 'quotes.save.title') | translate: { number: quoting.editing()?.number } }}
+      @if (convertFrom) { {{ 'quotes.kinds.convert-title' | translate: { number: convertFrom.number } }} }
+      @else if (quoting.editing()) { {{ 'quotes.save.title-edit' | translate: { number: quoting.editing()?.number } }} }
+      @else { {{ ('quotes.kinds.save-title.' + kind) | translate }} }
     </h2>
     <button type="button" class="al-icon-btn" (click)="cancel()" [attr.aria-label]="'common.close' | translate"><mat-icon>close</mat-icon></button>
   </header>
@@ -10,12 +12,16 @@
     <p class="sq-meta al-muted">
       {{ 'quotes.seller' | translate }}: <strong>{{ iam.currentUsername() }}</strong> ·
       {{ 'quotes.currency' | translate }}: <strong>{{ 'quotes.currency-pen' | translate }}</strong> ·
-      {{ 'quotes.total' | translate }}: <strong>S/ {{ quoting.total() | number:'1.2-2' }}</strong>
+      {{ 'quotes.total' | translate }}: <strong>S/ {{ total() | number:'1.2-2' }}</strong>
     </p>
+
+    @if (isProforma) {
+      <p class="al-alert al-alert--info sq-kind-note" role="note"><mat-icon>info</mat-icon>{{ 'quotes.kinds.proforma-note' | translate }}</p>
+    }
 
     <!-- Customer -->
     <fieldset class="sq-section">
-      <legend>{{ 'quotes.save.customer' | translate }}</legend>
+      <legend>{{ 'quotes.save.customer' | translate }}@if (isProforma) { <span class="sq-optional">({{ 'agenda.optional' | translate }})</span> }</legend>
       <div class="al-field">
         <label class="al-label" for="sq-doc">{{ 'quotes.save.doc' | translate }}</label>
         <span class="sq-doc">
@@ -63,6 +69,12 @@
       </div>
     </fieldset>
 
+    @if (isProforma) {
+      <div class="al-field">
+        <label class="al-label" for="sq-notes">{{ 'quotes.save.notes' | translate }}</label>
+        <textarea class="al-input sq-notes" id="sq-notes" formControlName="notes" rows="2"></textarea>
+      </div>
+    } @else {
     <!-- Payment -->
     <fieldset class="sq-section">
       <legend>{{ 'quotes.save.payment' | translate }}</legend>
@@ -106,6 +118,7 @@
         <span class="al-error-text">{{ 'quotes.save.accept-required' | translate }}</span>
       }
     </fieldset>
+    }
 
     @if (savedQuotes.error(); as error) {
       <div class="al-alert al-alert--error" role="alert"><mat-icon>error_outline</mat-icon><span>{{ 'quotes.error.' + error | translate }}</span></div>
@@ -116,7 +129,7 @@
     <button type="button" class="al-btn al-btn--secondary" (click)="cancel()">{{ 'common.cancel' | translate }}</button>
     <button type="submit" class="al-btn al-btn--primary" [disabled]="savedQuotes.saving()">
       <mat-icon>{{ savedQuotes.saving() ? 'hourglass_empty' : 'save' }}</mat-icon>
-      {{ (quoting.editing() ? 'quotes.save.submit-edit' : 'quotes.save.submit') | translate }}
+      {{ (convertFrom ? 'quotes.kinds.convert' : quoting.editing() ? 'quotes.save.submit-edit' : 'quotes.kinds.save.' + kind) | translate }}
     </button>
   </footer>
 </form>

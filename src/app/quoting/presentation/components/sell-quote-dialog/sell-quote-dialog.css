@@ -13,3 +13,10 @@
 .sell-after--bad { color: var(--al-primary-strong); }
 .sell-blocked { margin: 0; }
 .sell-blocked a { flex-shrink: 0; }
+
+.sell-direct { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 20px; align-items: end; padding: 14px 16px; background: var(--al-surface-muted); border: 1px solid var(--al-divider); border-radius: 6px; }
+.sell-direct-total { display: flex; flex-direction: column; gap: 4px; }
+.sell-direct-total strong { font-size: 1.5rem; font-weight: 800; color: var(--al-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sell-direct-customer { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin: 0; font-size: .82rem; }
+.sell-direct-customer mat-icon { font-size: 18px; width: 18px; height: 18px; }
+@media (max-width: 560px) { .sell-direct { grid-template-columns: 1fr; } }

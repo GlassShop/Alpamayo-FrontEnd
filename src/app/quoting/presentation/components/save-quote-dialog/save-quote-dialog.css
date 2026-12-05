@@ -45,3 +45,6 @@
 }
 
 @media (max-width: 560px) { .sq-row { flex-direction: column; } .sq-row .al-field, .sq-balance { width: 100%; } }
+
+.sq-kind-note { margin: 0; }
+.sq-optional { margin-left: 6px; font-weight: 400; color: var(--al-text-muted); }
