@@ -1059,7 +1059,7 @@
   },
   "projects": {
     "title": "Projects",
-    "subtitle": "Type the opening: the recipe of the series gives the cuts, the materials and the price.",
+    "subtitle": "Choose the leaves and type the opening to see the price.",
     "empty": "Type the width and the height of the opening to see the price, the materials and the cut list.",
     "form": {
       "title": "Measures",
@@ -1086,7 +1086,8 @@
       "too-small": "It is too small for this series: a cut or the glass would be zero or less.",
       "no-glass": "Choose the glass to see the price.",
       "glass-not-allowed": "This series does not take glass of that thickness.",
-      "invalid-silicone": "The tubes of silicone must be a whole number from 0."
+      "invalid-silicone": "The tubes of silicone must be a whole number from 0.",
+      "invalid-leaves": "This series is not made with that number of leaves."
     },
     "total": {
       "all": {
@@ -1160,6 +1161,18 @@
       "no-recipes": "No recipes yet",
       "no-recipe": "No recipe yet",
       "back": "Choose another type"
+    },
+    "leaves": {
+      "count": "Leaves",
+      "title": "Leaves from left to right: {{ layout }}",
+      "C": "Slides",
+      "F": "Fixed",
+      "leaf-C": "Leaf {{ n }}: sliding. Tap to make it fixed.",
+      "leaf-F": "Leaf {{ n }}: fixed. Tap to make it sliding.",
+      "hint": "{{ layout }} · From left to right, seen from inside. Tap a leaf to switch it between sliding and fixed.",
+      "less": "One leaf less",
+      "more": "One leaf more",
+      "range": "From {{ min }} to {{ max }}"
     }
   }
 }

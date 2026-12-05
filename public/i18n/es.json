@@ -1059,7 +1059,7 @@
   },
   "projects": {
     "title": "Proyectos",
-    "subtitle": "Escribe las medidas del vano: la receta de la serie da los cortes, los materiales y el precio.",
+    "subtitle": "Elige las hojas y escribe las medidas del vano para ver el precio.",
     "empty": "Escribe el ancho y el alto del vano para ver el precio, los materiales y la lista de corte.",
     "form": {
       "title": "Medidas",
@@ -1086,7 +1086,8 @@
       "too-small": "Es demasiado pequeño para esta serie: algún corte o el vidrio queda en cero o menos.",
       "no-glass": "Elige el vidrio para ver el precio.",
       "glass-not-allowed": "Esta serie no lleva vidrio de ese espesor.",
-      "invalid-silicone": "Los tubos de silicona deben ser un número entero desde 0."
+      "invalid-silicone": "Los tubos de silicona deben ser un número entero desde 0.",
+      "invalid-leaves": "Esta serie no se hace con esa cantidad de hojas."
     },
     "total": {
       "all": {
@@ -1160,6 +1161,18 @@
       "no-recipes": "Sin recetas todavía",
       "no-recipe": "Aún no tiene receta",
       "back": "Elegir otro tipo"
+    },
+    "leaves": {
+      "count": "Hojas",
+      "title": "Hojas de izquierda a derecha: {{ layout }}",
+      "C": "Corre",
+      "F": "Fija",
+      "leaf-C": "Hoja {{ n }}: corrediza. Toca para hacerla fija.",
+      "leaf-F": "Hoja {{ n }}: fija. Toca para hacerla corrediza.",
+      "hint": "{{ layout }} · De izquierda a derecha, mirando desde adentro. Toca una hoja para cambiarla entre corrediza y fija.",
+      "less": "Una hoja menos",
+      "more": "Una hoja más",
+      "range": "De {{ min }} a {{ max }}"
     }
   }
 }
