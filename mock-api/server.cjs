@@ -79,9 +79,99 @@ function applyInventorySeed(file) {
       });
     }
   }
+  addProjectCatalog(data, nextIn);
   data.purchases ??= [];
   data['cost-settings'] ??= {minMarginPercent: null};
   if (JSON.stringify(data) !== before) fs.writeFileSync(file, JSON.stringify(data, null, 2));
+}
+/**
+ * Profiles and project hardware of the aluminium supplier's catalogue (EDÚ,
+ * "Catálogo de Aluminio": drawings, cut formulas and hardware lists) missing
+ * from the inventory sheet, with their original names and without price.
+ * Added once each (by series and code, or by name when there is no code), so
+ * prices typed in the app are kept. Pile and gaskets are sold by the ROLL: the
+ * CEO sets the price of the roll and its metres.
+ */
+const PROJECT_SERIES = ['Serie 45'];
+const PROJECT_PRODUCTS = [
+  // Aluminium by series
+  {category: 'ALUMINUM_SERIES', series: 'Serie 25', code: '2512', name: 'Doble riel inferior'},
+  {category: 'ALUMINUM_SERIES', series: 'Serie 62', code: '6005', name: 'Marco triple corredizo'},
+  {category: 'ALUMINUM_SERIES', series: 'Serie 45', code: '4501', name: 'Mullion'},
+  {category: 'ALUMINUM_SERIES', series: 'Serie 45', code: '4502', name: 'Mullion'},
+  {category: 'ALUMINUM_SERIES', series: 'Serie 45', code: '4503', name: 'Clip de sujeción vertical'},
+  {category: 'ALUMINUM_SERIES', series: 'Serie 45', code: '4504', name: 'Clip de sujeción horizontal'},
+  {category: 'ALUMINUM_SERIES', series: 'Serie 45', code: '4505', name: 'Marco'},
+  {category: 'ALUMINUM_SERIES', series: 'Serie 45', code: '4506', name: 'Anclaje'},
+  {category: 'ALUMINUM_SERIES', series: 'Serie 45', code: '4507', name: 'Anclaje pesado'},
+  // Traditional aluminium (page "Portafelpas y cubrejuntas")
+  {category: 'ALUMINUM_TRADITIONAL', code: '3211', name: 'Portafelpa'},
+  {category: 'ALUMINUM_TRADITIONAL', code: '1416', name: 'Portafelpa'},
+  {category: 'ALUMINUM_TRADITIONAL', code: '1415', name: 'Portafelpa'},
+  {category: 'ALUMINUM_TRADITIONAL', code: '8016', name: 'Cubrejunta'},
+  // Pile and gaskets, by the roll
+  ...[
+    ['', 'Felpa F-10 China'],
+    ['', 'Felpa F-15'],
+    ['', 'Felpa Systral China'],
+    ['', 'Felpa Hermeti-k con barrera'],
+    ['03BU00008', 'Burlete negro p/3mm'],
+    ['03BU00007', 'Burlete negro p/4mm'],
+    ['', 'Burlete cuña negro p/4mm (Serie 35)'],
+    ['', 'Burlete base negro (Serie 3831)'],
+    ['03BU00004', 'Burlete cuña p/4mm (Serie 3831)'],
+    ['03BU00005', 'Burlete DC negro (Serie 3831)'],
+    ['03BU00010', 'Burlete cuña 6mm (Serie 42)'],
+    ['03BU00100', 'Burlete EPDM burbuja nave (Serie 42)'],
+    ['', 'Burlete cuña EPDM'],
+    ['', 'Burlete honguito EPDM'],
+    ['', 'Burlete base junquillo EPDM'],
+  ].map(([code, name]) => ({category: 'ACCESSORY', code, name, saleUnit: 'ROLL'})),
+  // Hardware, by the piece
+  ...[
+    ['03TA00034', 'Guía superior 03 (Serie 20)'],
+    ['03TA00035', 'Guía sup/inf 04 (Serie 25)'],
+    ['', 'Cierre automático MR625'],
+    ['03EE00173', 'Esc. expansiva int. 34.5x10 (Serie 38)'],
+    ['03EE00176', 'Esc. expansiva ext. 35x9.5 (Serie 38)'],
+    ['03EE04202', 'Esc. expansiva 38.2x9.7 cod 4202'],
+    ['03EE00042', 'Esc. expansiva 38.2x9.5 cod 4209/4225'],
+    ['', 'Garrucha regulable Europeo / Español'],
+    ['', 'Escuadra de alineamiento'],
+    ['', 'Escuadra de ensamble italiana'],
+    ['', 'Escuadra de precisión'],
+    ['', 'Guía plástica Hermeti-k'],
+    ['', 'Cortaviento Hermeti-k'],
+    ['', 'Cierre de embutir español'],
+    ['', 'Adaptador cierre multipuntos'],
+    ['', 'STAC cierre multipunto 600mm'],
+    ['', 'STAC cierre multipunto con llave 1.8 m'],
+    ['', 'Bisagra Herratek 71'],
+    ['', 'Manija Herratek 71 Europeo / Español'],
+    ['', 'Cerradura Hermeti-k i71 Europeo / Español'],
+    ['', 'Conj. manilla 6625/90'],
+    ['TOR8x1"CPPH', 'Tornillo flat de 8x1"'],
+    ['TOR8x1"CBPH', 'Tornillo pan de 8 x 1"'],
+    ['TOR8x1/2"CPPH', 'Tornillo flat de 8x1/2"'],
+  ].map(([code, name]) => ({category: 'ACCESSORY', code, name})),
+];
+
+function addProjectCatalog(data, nextIn) {
+  const lower = (v) => String(v ?? '').trim().toLowerCase();
+  for (const name of PROJECT_SERIES) {
+    if (!data.series.some(s => lower(s.name) === lower(name))) data.series.push({id: nextIn(data.series), name});
+  }
+  const seriesId = (name) => data.series.find(s => lower(s.name) === lower(name))?.id ?? null;
+  for (const {series, saleUnit, ...entry} of PROJECT_PRODUCTS) {
+    const product = {
+      category: entry.category, code: entry.code, name: entry.name, seriesId: series ? seriesId(series) : null, brand: '',
+      weightClass: entry.category === 'ALUMINUM_TRADITIONAL' ? 'LIGHT' : null, glassTypeId: null, widthCm: null, heightCm: null,
+      ...(saleUnit ? {saleUnit, rollMeters: null} : {}), publicPrice: null,
+    };
+    const exists = data.products.some(p => p.category === product.category && (p.seriesId ?? null) === product.seriesId
+      && (product.code ? lower(p.code) === lower(product.code) : !lower(p.code) && lower(p.name) === lower(product.name)));
+    if (!exists) data.products.push({id: nextIn(data.products), ...product});
+  }
 }
 applyInventorySeed(DB_FILE);
 
@@ -331,13 +421,17 @@ function createSheet(req, res) {
 
 server.post('/products', (req, res) => {
   if (req.body?.category === 'GLASS_SHEET') return createSheet(req, res);
-  const {category, code, name, seriesId = null, brand, weightClass = null, publicPrice = null} = req.body ?? {};
+  const {category, code, name, seriesId = null, brand, weightClass = null, saleUnit = null, rollMeters = null, publicPrice = null} = req.body ?? {};
   const fields = {
     category, code: trimmed(code), name: trimmed(name),
     seriesId: category === 'ALUMINUM_SERIES' ? seriesId : null,
     brand: category === 'ACCESSORY' ? trimmed(brand) : '',
     weightClass: category === 'ALUMINUM_TRADITIONAL' ? weightClass ?? 'LIGHT' : null,
+    // Only accessories may be sold by the roll (pile, gaskets); the CEO sets the metres of the roll.
+    ...(category === 'ACCESSORY' && saleUnit === 'ROLL'
+      ? {saleUnit: 'ROLL', rollMeters: req.currentUser.role === 'CEO' && isPositiveNumber(rollMeters) ? round2(rollMeters) : null} : {}),
   };
+  if (saleUnit !== null && fields.saleUnit !== saleUnit) return res.status(400).json({code: 'invalid-product'});
   if (!PRODUCT_CATEGORIES.includes(category) || !fields.name) return res.status(400).json({code: 'invalid-product'});
   if (category === 'ALUMINUM_SERIES' && !db.get('series').find({id: seriesId}).value()) return res.status(400).json({code: 'invalid-product'});
   if (fields.weightClass !== null && !WEIGHT_CLASSES.includes(fields.weightClass)) return res.status(400).json({code: 'invalid-product'});
@@ -368,14 +462,24 @@ server.all('/products/:id', (req, res, next) => {
   if (!['PUT', 'PATCH'].includes(req.method)) return next();
   const existing = db.get('products').find({id: Number(req.params.id)}).value();
   if (!existing) return res.status(404).json({code: 'not-found'});
-  const {publicPrice, changeReason} = req.body ?? {};
+  const {publicPrice, rollMeters, changeReason} = req.body ?? {};
+  // Products sold by the roll also take the metres of one roll (the price per metre follows from them).
+  if (rollMeters !== undefined) {
+    if (existing.saleUnit !== 'ROLL' || !isPositiveNumber(rollMeters)) return res.status(400).json({code: 'invalid-roll'});
+    if (publicPrice === undefined) {
+      const updated = {...existing, rollMeters: round2(rollMeters)};
+      db.get('products').find({id: existing.id}).assign(updated).write();
+      return res.json(updated);
+    }
+  }
   if (!isPositiveNumber(publicPrice)) return res.status(400).json({code: 'invalid-price'});
   const previous = existing.publicPrice ?? null;
   const newPrice = round2(publicPrice);
-  if (newPrice === previous) return res.json(existing);
-  const updated = {...existing, publicPrice: newPrice};
+  const meters = rollMeters !== undefined ? {rollMeters: round2(rollMeters)} : {};
+  if (newPrice === previous && !meters.rollMeters) return res.json(existing);
+  const updated = {...existing, ...meters, publicPrice: newPrice};
   db.get('products').find({id: existing.id}).assign(updated).write();
-  recordProductPrice(updated, previous, req.currentUser, changeReason);
+  if (newPrice !== previous) recordProductPrice(updated, previous, req.currentUser, changeReason);
   res.json(updated);
 });
 
@@ -694,7 +798,7 @@ function quoteProblem(body, user) {
     const product = db.get('products').find({id: line.productId}).value();
     if (!product || product.publicPrice === null || product.publicPrice !== line.catalogUnitPrice) return 'totals-mismatch';
     if (!Number.isInteger(line.quantity) || line.quantity < 1) return 'invalid-quantity';
-    if (line.saleUnit !== SALE_UNITS[product.category] || round2(line.unitPrice * line.quantity) !== round2(line.total)) return 'totals-mismatch';
+    if (line.saleUnit !== (product.saleUnit ?? SALE_UNITS[product.category]) || round2(line.unitPrice * line.quantity) !== round2(line.total)) return 'totals-mismatch';
     if (!allowedPrice(line.catalogUnitPrice, line.unitPrice, user)) return 'discount-too-high';
   }
   for (const extra of extras) {
