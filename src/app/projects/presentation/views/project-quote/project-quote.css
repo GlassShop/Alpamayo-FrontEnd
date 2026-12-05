@@ -56,3 +56,6 @@
 /* With many leaves only the icon fits; the label stays for screen readers. */
 .pq-panels--many .pq-panel { min-height: 60px; }
 .pq-panels--many .pq-panel span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.pq-add { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.pq-add .al-hint { margin: 0; }

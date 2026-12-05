@@ -4,9 +4,13 @@ import {ActivatedRoute, RouterLink} from '@angular/router';
 import {map} from 'rxjs';
 import {DecimalPipe} from '@angular/common';
 import {MatIconModule} from '@angular/material/icon';
-import {TranslatePipe} from '@ngx-translate/core';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ProjectsStore} from '../../../application/projects.store';
 import {ProductsStore} from '../../../../catalog/application/products.store';
+import {CatalogStore} from '../../../../catalog/application/catalog.store';
+import {QuotingStore} from '../../../../quoting/application/quoting.store';
+import {CURRENT_QUOTE_PATH} from '../../../../quoting/presentation/quote-cart.adapter';
+import {toQuoteProject} from '../../project-line';
 import {IamStore} from '../../../../iam/application/iam.store';
 import {glassTypeLabel, GlassType} from '../../../../catalog/domain/model/glass-type.entity';
 import {kindFromSlug, leavesLabel} from '../../../domain/model/recipe.entity';
@@ -18,8 +22,8 @@ import {ProjectSurcharges} from '../../components/project-surcharges/project-sur
  * build are chosen): the seller types the leaves, the opening (width B and
  * height A in mm), the quantity, the glass and, only when the wall has gaps,
  * the tubes of silicone, and gets the price. Only the CEO sees the surcharges.
- * The materials and the cut list (ProjectBreakdown) will go in the project's
- * own page.
+ * "Agregar a la cotización" puts it in the quote being built with its sheet
+ * (cut list and materials), seen in Fichas once saved as a contract.
  */
 @Component({
   selector: 'app-project-quote',
@@ -30,6 +34,12 @@ import {ProjectSurcharges} from '../../components/project-surcharges/project-sur
 export class ProjectQuote implements OnInit {
   readonly store = inject(ProjectsStore);
   private readonly products = inject(ProductsStore);
+  private readonly catalog = inject(CatalogStore);
+  private readonly quoting = inject(QuotingStore);
+  private readonly translate = inject(TranslateService);
+  readonly currentQuotePath = CURRENT_QUOTE_PATH;
+  /** Description of the project just added to the quote, to confirm it. */
+  readonly justAdded = signal<string | null>(null);
   /** The CEO sees and sets the surcharges and the price of each material; sellers only quote. */
   readonly isCeo = inject(IamStore).can('prices.manage');
   readonly projectsPath = PROJECTS_PATH;
@@ -46,6 +56,7 @@ export class ProjectQuote implements OnInit {
 
   readonly result = computed(() => this.store.outcome()?.result ?? null);
   readonly problem = computed(() => this.store.outcome()?.problem ?? null);
+  readonly glass = computed(() => this.catalog.glassTypes().find(g => g.id === this.store.draft().glassTypeId) ?? null);
 
   /** Models of this series and kind, e.g. "Ventana corrediza 2 hojas". */
   readonly models = computed(() => {
@@ -96,6 +107,21 @@ export class ProjectQuote implements OnInit {
   onSilicone(checked: boolean): void {
     this.withSilicone.set(checked);
     this.store.update({extraSiliconeTubes: checked ? 1 : 0});
+  }
+
+  /** Adds the project, with the price of one unit and its sheet, to the quote being built. */
+  addToQuote(): void {
+    const recipe = this.store.recipe();
+    const result = this.result();
+    const glass = this.glass();
+    const draft = this.store.draft();
+    if (!recipe || !result || !glass || result.missingPrices || draft.widthMm === null || draft.heightMm === null) return;
+    const project = toQuoteProject({
+      recipe, seriesName: this.seriesName(), leaves: draft.leaves, widthMm: draft.widthMm, heightMm: draft.heightMm,
+      units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes, glass, result,
+    }, id => this.products.product(id), (key, params) => this.translate.instant(key, params));
+    this.quoting.addProject(project);
+    this.justAdded.set(project.description);
   }
 
   newProject(): void {

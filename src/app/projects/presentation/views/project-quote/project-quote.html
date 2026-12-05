@@ -12,6 +12,15 @@
   </div>
 </header>
 
+@if (justAdded(); as description) {
+  <div class="al-alert al-alert--success" role="status">
+    <mat-icon>check_circle</mat-icon>
+    <span>{{ 'projects.added' | translate: {description} }}</span>
+    <a class="al-btn al-btn--secondary" [routerLink]="currentQuotePath">{{ 'quotes.picked.see-quote' | translate }}</a>
+    <button class="al-icon-btn" (click)="justAdded.set(null)" [attr.aria-label]="'common.close' | translate"><mat-icon>close</mat-icon></button>
+  </div>
+}
+
 @if (store.error(); as error) {
   <div class="al-alert al-alert--error" role="alert">
     <mat-icon>error</mat-icon><span>{{ error | translate }}</span>
@@ -142,6 +151,12 @@
         @if (r.missingPrices) {
           <p class="al-alert al-alert--error pq-missing"><mat-icon>warning</mat-icon>{{ 'projects.total.missing' | translate: {count: r.missingPrices} }}</p>
         }
+        <div class="pq-add">
+          <button type="button" class="al-btn al-btn--primary" (click)="addToQuote()" [disabled]="r.missingPrices > 0">
+            <mat-icon>add_shopping_cart</mat-icon>{{ 'projects.add-to-quote' | translate }}
+          </button>
+          <span class="al-hint">{{ 'projects.add-hint' | translate }}</span>
+        </div>
         @if (isCeo) {
           <dl class="pq-breakdown">
             <div><dt>{{ 'projects.total.materials' | translate }}</dt><dd>S/ {{ r.materialsTotal | number:'1.2-2' }}</dd></div>

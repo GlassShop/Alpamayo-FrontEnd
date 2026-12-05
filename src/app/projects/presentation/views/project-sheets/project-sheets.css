@@ -1,0 +1,7 @@
+:host { display: block; max-width: 1280px; }
+.ps-head { justify-content: flex-start; }
+.ps-search { flex: 1 1 auto; max-width: 420px; }
+.ps-search .al-input { width: 100%; }
+.ps-meta { display: block; color: var(--al-text-muted); font-size: .8125rem; }
+.ps-projects { margin: 0; padding-left: 18px; }
+.ps-projects li + li { margin-top: 4px; }

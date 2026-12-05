@@ -1,0 +1,68 @@
+<div class="sh-actions no-print">
+  <a class="al-btn al-btn--secondary" [routerLink]="sheetsPath"><mat-icon>arrow_back</mat-icon>{{ 'projects.sheet.back' | translate }}</a>
+  @if (quote()) {
+    <button type="button" class="al-btn al-btn--primary" (click)="print()"><mat-icon>print</mat-icon>{{ 'projects.sheet.print' | translate }}</button>
+  }
+</div>
+
+@if (store.loading()) {
+  <section class="al-card al-empty"><p>{{ 'common.loading' | translate }}</p></section>
+} @else if (quote(); as q) {
+  <article class="sh-doc">
+    <header class="sh-head">
+      <div>
+        <p class="sh-kicker">{{ 'projects.sheet.title' | translate }}</p>
+        <h1 class="al-page-title">{{ q.number }}</h1>
+      </div>
+      <p class="sh-date">{{ q.createdAt | date:'dd/MM/yyyy' }}</p>
+    </header>
+
+    <section class="al-card sh-card">
+      <h2 class="al-card-title"><mat-icon>person</mat-icon>{{ 'projects.sheet.contract' | translate }}</h2>
+      <dl class="sh-data">
+        <div><dt>{{ 'projects.sheets.customer' | translate }}</dt><dd>{{ customer() || '—' }}</dd></div>
+        @if (q.customer.docNumber) { <div><dt>{{ 'projects.sheet.document' | translate }}</dt><dd>{{ q.customer.docType }} {{ q.customer.docNumber }}</dd></div> }
+        <div><dt>{{ 'projects.sheet.phone' | translate }}</dt><dd>{{ q.customer.phone || '—' }}</dd></div>
+        <div class="sh-wide"><dt>{{ 'projects.sheet.address' | translate }}</dt><dd>{{ q.customer.address || '—' }}</dd></div>
+        <div><dt>{{ 'projects.sheet.seller' | translate }}</dt><dd>{{ q.seller.fullName }}</dd></div>
+        @if (q.notes) { <div class="sh-wide"><dt>{{ 'projects.sheet.notes' | translate }}</dt><dd>{{ q.notes }}</dd></div> }
+      </dl>
+    </section>
+
+    @for (project of q.projects; track $index; let i = $index) {
+      <section class="sh-project" [attr.aria-labelledby]="'sh-project-' + i">
+        <h2 class="sh-project-title" [id]="'sh-project-' + i">
+          <span class="sh-index">{{ i + 1 }}</span>{{ project.sheet.recipeName }} · {{ project.sheet.seriesName }}
+        </h2>
+
+        <div class="al-card sh-card sh-spec">
+          <div class="sh-drawing" role="img" [attr.aria-label]="'projects.leaves.title' | translate: {layout: project.sheet.leaves}">
+            @for (leaf of leaves(project.sheet.leaves); track $index) {
+              <span class="sh-leaf" [class.sh-leaf--fixed]="leaf === 'F'">
+                <mat-icon aria-hidden="true">{{ leaf === 'F' ? 'lock' : 'swap_horiz' }}</mat-icon>{{ ('projects.leaves.' + leaf) | translate }}
+              </span>
+            }
+          </div>
+          <dl class="sh-data">
+            <div><dt>{{ 'projects.sheet.kind' | translate }}</dt><dd>{{ ('projects.kind.' + project.sheet.kind) | translate }}</dd></div>
+            <div><dt>{{ 'projects.leaves.count' | translate }}</dt><dd>{{ project.sheet.leaves }}</dd></div>
+            <div><dt>{{ 'projects.form.width' | translate }}</dt><dd>{{ project.sheet.widthMm }}</dd></div>
+            <div><dt>{{ 'projects.form.height' | translate }}</dt><dd>{{ project.sheet.heightMm }}</dd></div>
+            <div><dt>{{ 'projects.sheet.quantity' | translate }}</dt><dd>{{ project.quantity }}</dd></div>
+            <div><dt>{{ 'projects.form.glass' | translate }}</dt><dd>{{ project.sheet.glassName }}</dd></div>
+            @if (project.sheet.extraSiliconeTubes) {
+              <div><dt>{{ 'projects.form.tubes' | translate }}</dt><dd>{{ project.sheet.extraSiliconeTubes }}</dd></div>
+            }
+          </dl>
+        </div>
+
+        <app-project-breakdown [sheet]="project.sheet" [units]="project.quantity"/>
+      </section>
+    }
+  </article>
+} @else {
+  <section class="al-card al-empty al-empty--error" role="alert">
+    <mat-icon>search_off</mat-icon>
+    <p>{{ (store.error() === 'not-found' || store.current() ? 'projects.sheet.not-found' : 'projects.sheets.error') | translate }}</p>
+  </section>
+}

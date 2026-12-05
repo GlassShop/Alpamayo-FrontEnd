@@ -1,0 +1,61 @@
+<header class="al-page-header">
+  <div>
+    <h1 class="al-page-title">{{ 'projects.sheets.title' | translate }}</h1>
+    <p class="al-page-subtitle">{{ 'projects.sheets.subtitle' | translate }}</p>
+  </div>
+</header>
+
+<section class="al-card">
+  <div class="al-card-header ps-head">
+    <label class="ps-search">
+      <span class="sr-only">{{ 'projects.sheets.search' | translate }}</span>
+      <input class="al-input" type="search" [value]="search()" (input)="onSearch($event)" [placeholder]="'projects.sheets.search' | translate"/>
+    </label>
+  </div>
+
+  @if (store.loading()) {
+    <p class="al-empty">{{ 'common.loading' | translate }}</p>
+  } @else if (store.error()) {
+    <p class="al-empty al-empty--error" role="alert"><mat-icon>error</mat-icon>{{ 'projects.sheets.error' | translate }}</p>
+  } @else if (!rows().length) {
+    <div class="al-empty">
+      <mat-icon>assignment</mat-icon>
+      <p>{{ (search() ? 'projects.sheets.no-match' : 'projects.sheets.empty') | translate }}</p>
+    </div>
+  } @else {
+    <div class="al-table-wrapper">
+      <table class="al-table">
+        <thead>
+          <tr>
+            <th>{{ 'projects.sheets.contract' | translate }}</th>
+            <th>{{ 'projects.sheets.customer' | translate }}</th>
+            <th>{{ 'projects.sheets.projects' | translate }}</th>
+            <th><span class="sr-only">{{ 'projects.sheets.open' | translate }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.quote.id) {
+            <tr>
+              <td>
+                <strong>{{ row.quote.number }}</strong>
+                <span class="ps-meta">{{ row.quote.createdAt | date:'dd/MM/yyyy' }}@if (iam.can('quotes.view-all')) { · {{ row.quote.seller.fullName }} }</span>
+              </td>
+              <td>{{ row.customer || '—' }}</td>
+              <td>
+                <ul class="ps-projects" role="list">
+                  @for (p of row.projects; track $index) { <li>{{ p }}</li> }
+                </ul>
+              </td>
+              <td class="al-num">
+                <a class="al-btn al-btn--secondary" [routerLink]="[sheetsPath, row.quote.id]"
+                   [attr.aria-label]="('projects.sheets.open' | translate) + ' ' + row.quote.number">
+                  <mat-icon>assignment</mat-icon>{{ 'projects.sheets.open' | translate }}
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
