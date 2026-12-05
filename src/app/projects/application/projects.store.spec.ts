@@ -1,0 +1,109 @@
+import {TestBed} from '@angular/core/testing';
+import {provideHttpClient} from '@angular/common/http';
+import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
+import {environment} from '../../../environments/environment';
+import {ProjectsStore} from './projects.store';
+
+const url = (path: string) => `${environment.apiBaseUrl}${path}`;
+const RECIPES = url(environment.recipesEndpointPath);
+const SETTINGS = url(environment.projectSettingsEndpointPath);
+
+/** Test fixtures only: real prices always come from the API. */
+const glassTypes = [
+  {id: 16, name: 'Vidrio', thicknessMm: 4, color: 'incoloro'},
+  {id: 2, name: 'Espejo doble', thicknessMm: 4, color: 'plateado'},
+  {id: 18, name: 'Vidrio', thicknessMm: 6, color: 'incoloro'},
+  {id: 25, name: 'Vidrio', thicknessMm: 10, color: 'incoloro'},
+];
+const priceLists = [{id: 2, name: 'Vidriero'}, {id: 1, name: 'Pública'}];
+const prices = [{id: 1, glassTypeId: 18, priceListId: 1, pricePerSqFt: 4}, {id: 2, glassTypeId: 18, priceListId: 2, pricePerSqFt: 3.5}];
+const products = [
+  {id: 38, category: 'ALUMINUM_SERIES', code: '2509', name: 'Jamba', seriesId: 6, publicPrice: 59.5},
+  {id: 531, category: 'ACCESSORY', name: 'Burlete p/6mm', saleUnit: 'ROLL', rollMeters: 100, publicPrice: 50},
+];
+const recipe = {
+  id: 1, seriesId: 6, kind: 'WINDOW', name: 'Ventana corrediza 2 hojas', leaves: 2,
+  profiles: [{productId: 38, pieces: 2, length: {perWidth: 0, perHeight: 1, plusMm: 0}, cut: '90°', purpose: 'Jambas'}],
+  glass: {panes: 2, width: {perWidth: 0.5, perHeight: 0, plusMm: -65}, height: {perWidth: 0, perHeight: 1, plusMm: -127}, thicknessesMm: [4, 6, 8]},
+  glazing: {meters: {perWidth: 2, perHeight: 4, plusMm: 0}, purpose: 'Sujeta el vidrio', byThickness: [{thicknessMm: 6, productId: 531}]},
+};
+
+describe('ProjectsStore', () => {
+  let store: ProjectsStore;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
+    store = TestBed.inject(ProjectsStore);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  function load(): void {
+    store.load();
+    http.expectOne(url(environment.seriesEndpointPath)).flush([{id: 6, name: 'Serie 25'}]);
+    http.expectOne(url(environment.productsEndpointPath)).flush(products);
+    http.expectOne(url(environment.glassTypesEndpointPath)).flush(glassTypes);
+    http.expectOne(url(environment.priceListsEndpointPath)).flush(priceLists);
+    http.expectOne(url(environment.pricesEndpointPath)).flush(prices);
+    http.expectOne(RECIPES).flush([recipe]);
+    http.expectOne(SETTINGS).flush({riskPercent: 10, laborPercent: 10, profitPercent: 15});
+  }
+
+  it('loads the recipes and fills a missing percentage with its default', () => {
+    load();
+    expect(store.recipe()).toBeNull();
+    store.choose(6, 'WINDOW');
+    expect(store.recipe()?.name).toBe('Ventana corrediza 2 hojas');
+    expect(store.recipe()?.hardware).toEqual([]);
+    expect(store.settings()).toEqual({riskPercent: 10, laborPercent: 10, profitPercent: 15, wastePercent: 5});
+  });
+
+  it('lists the models of a series by kind, and none for a kind without recipe', () => {
+    load();
+    expect(store.recipesOf(6).map(r => r.id)).toEqual([1]);
+    expect(store.recipesOf(6, 'MAMPARA')).toEqual([]);
+    store.choose(6, 'MAMPARA');
+    expect(store.recipe()).toBeNull();
+  });
+
+  it('offers only the glass the profiles take, never a mirror', () => {
+    load();
+    store.choose(6, 'WINDOW');
+    expect(store.glassOptions().map(g => g.id)).toEqual([16, 18]);
+  });
+
+  it('prices the project with the public price list once the measures and the glass are typed', () => {
+    load();
+    store.choose(6, 'WINDOW');
+    expect(store.outcome()).toBeNull();
+    store.update({widthMm: 1500, heightMm: 1200});
+    expect(store.outcome()?.problem).toBe('no-glass');
+    store.update({glassTypeId: 18});
+    const result = store.outcome()!.result!;
+    // Jambas: 2.52 m with waste at S/ 59.50 ÷ 5.95 = S/ 25.20; glass 17.1111 ft² at S/ 4 = S/ 68.44; gasket 7.8 m = S/ 3.90.
+    expect(result.materialsTotal).toBe(97.54);
+    // + 9.75 risk + 9.75 labour + 14.63 profit, each rounded to cents.
+    expect(result.total).toBe(131.67);
+  });
+
+  it('keeps the model when starting a new project', () => {
+    load();
+    store.choose(6, 'WINDOW');
+    store.update({widthMm: 1500, heightMm: 1200, glassTypeId: 18, units: 2});
+    store.reset();
+    expect(store.draft()).toEqual({recipeId: 1, widthMm: null, heightMm: null, units: 1, glassTypeId: null, extraSiliconeTubes: 0});
+  });
+
+  it('saves the percentages with PUT, and refuses one over 100 %', () => {
+    load();
+    store.setSettings({riskPercent: 10, laborPercent: 12, profitPercent: 15, wastePercent: 101});
+    expect(store.error()).toBe('projects.error.invalid-percent');
+    store.setSettings({riskPercent: 10, laborPercent: 12, profitPercent: 15, wastePercent: 5});
+    const req = http.expectOne(SETTINGS);
+    expect(req.request.method).toBe('PUT');
+    req.flush(req.request.body);
+    expect(store.settings().laborPercent).toBe(12);
+  });
+});

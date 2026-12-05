@@ -1,0 +1,195 @@
+import {Product, pricePerMeter} from '../../../catalog/domain/model/product.entity';
+import {pieceSquareFeet, roundMoney} from '../../../quoting/domain/services/square-foot-calculator';
+import {measureMm, Recipe} from '../model/recipe.entity';
+import {ProjectSettings} from '../model/project-settings.entity';
+
+/**
+ * Project costing used by Vidriería Alpamayo (windows built from a recipe).
+ *
+ * @remarks
+ * - Measures are in mm, B = width and A = height, as in the supplier's plans.
+ * - Aluminium is charged by the linear metre (bar price ÷ 5.95 m) on the
+ *   metres cut plus the CEO's waste percentage.
+ * - Glass is charged like cut glass: each side rounded up to 5 cm, 900 cm² per
+ *   square foot, at the public price of the chosen glass.
+ * - Pile and gaskets by the metre (roll price ÷ its metres); silicone by whole
+ *   tubes (metres to seal ÷ metres one tube seals, rounded up); pieces by unit.
+ * - Total = materials + risk + labour + profit, each a percentage of the
+ *   materials. Money is rounded to cents per line and per surcharge only.
+ */
+export const BAR_LENGTH_M = 5.95;
+
+/** The glass chosen by the seller, with its public price per square foot. */
+export interface ProjectGlass {
+  glassTypeId: number;
+  thicknessMm: number;
+  pricePerSqFt: number | null;
+}
+
+/** What the seller types: the opening, how many windows, the glass and the extra silicone. */
+export interface ProjectInput {
+  widthMm: number;
+  heightMm: number;
+  units: number;
+  glass: ProjectGlass | null;
+  /** Tubes for gaps between the window and the wall; 0 when none is needed. */
+  extraSiliconeTubes: number;
+}
+
+export type ProjectProblem = 'invalid-measures' | 'invalid-units' | 'too-small' | 'no-glass' | 'glass-not-allowed' | 'invalid-silicone';
+
+/** One profile cut: pieces for all the windows, length and why. */
+export interface ProjectCut {
+  productId: number;
+  pieces: number;
+  lengthMm: number;
+  cut: string;
+  purpose: string;
+}
+
+export type MaterialKind = 'PROFILE' | 'GLASS' | 'GLAZING' | 'HARDWARE' | 'SILICONE';
+/** Metres, square feet, pieces or whole tubes. */
+export type MaterialUnit = 'M' | 'FT2' | 'UNIT' | 'TUBE';
+
+/** One material of the project with its price; total is null while a price is missing. */
+export interface ProjectMaterial {
+  kind: MaterialKind;
+  /** The catalog product; null for the glass. */
+  productId: number | null;
+  /** Charged quantity; null for tubes while the metres one tube seals are unknown. */
+  quantity: number | null;
+  unit: MaterialUnit;
+  /** Aluminium: metres cut (before waste). Tubes: metres to seal. Otherwise null. */
+  meters: number | null;
+  unitPrice: number | null;
+  total: number | null;
+  purpose: string | null;
+}
+
+export interface ProjectResult {
+  cuts: ProjectCut[];
+  /** Panes for all the windows and the size of each one, in mm. */
+  glass: {panes: number; widthMm: number; heightMm: number};
+  materials: ProjectMaterial[];
+  /** Materials without price; the totals leave them out. */
+  missingPrices: number;
+  materialsTotal: number;
+  risk: number;
+  labor: number;
+  profit: number;
+  total: number;
+  /** Price of one window. */
+  unitTotal: number;
+}
+
+export type ProjectOutcome = {result: ProjectResult; problem: null} | {result: null; problem: ProjectProblem};
+
+/** Price of one metre of a product, by the way it is sold; null while it has no price. */
+function meterPrice(product: Product): number | null {
+  if (product.publicPrice === null) return null;
+  if (product.saleUnit === 'BAR') return product.publicPrice / BAR_LENGTH_M;
+  return pricePerMeter(product);
+}
+
+const roundTo = (value: number, decimals: number) => Math.round(value * 10 ** decimals) / 10 ** decimals;
+
+/** A material sold by the metre (bar or roll) or by the tube, for `meters` metres. */
+function byMeters(kind: MaterialKind, productId: number, product: Product | undefined, meters: number, purpose: string | null): ProjectMaterial {
+  if (product?.saleUnit === 'TUBE') {
+    const tubes = product.rollMeters ? Math.ceil(roundTo(meters / product.rollMeters, 6)) : null;
+    const unitPrice = product.publicPrice;
+    return {kind, productId, quantity: tubes, unit: 'TUBE', meters, unitPrice, total: tubes !== null && unitPrice !== null ? roundMoney(tubes * unitPrice) : null, purpose};
+  }
+  const unitPrice = product ? meterPrice(product) : null;
+  return {kind, productId, quantity: meters, unit: 'M', meters: null, unitPrice, total: unitPrice !== null ? roundMoney(meters * unitPrice) : null, purpose};
+}
+
+/** Whole pieces (or tubes) at the public price of the product. */
+function byPieces(kind: MaterialKind, productId: number, product: Product | undefined, pieces: number, purpose: string | null,
+                  unit: MaterialUnit = 'UNIT'): ProjectMaterial {
+  const unitPrice = product?.publicPrice ?? null;
+  return {kind, productId, quantity: pieces, unit, meters: null, unitPrice, total: unitPrice !== null ? roundMoney(pieces * unitPrice) : null, purpose};
+}
+
+function problemOf(recipe: Recipe, input: ProjectInput): ProjectProblem | null {
+  const positive = (v: number) => Number.isFinite(v) && v > 0;
+  if (!positive(input.widthMm) || !positive(input.heightMm)) return 'invalid-measures';
+  if (!Number.isInteger(input.units) || input.units < 1) return 'invalid-units';
+  if (!Number.isInteger(input.extraSiliconeTubes) || input.extraSiliconeTubes < 0) return 'invalid-silicone';
+  const {widthMm: b, heightMm: a} = input;
+  const lengths = [...recipe.profiles.map(p => measureMm(p.length, b, a)), measureMm(recipe.glass.width, b, a), measureMm(recipe.glass.height, b, a)];
+  if (lengths.some(l => !(l > 0))) return 'too-small';
+  if (!input.glass) return 'no-glass';
+  const thickness = input.glass.thicknessMm;
+  if (!recipe.glass.thicknessesMm.includes(thickness) || !recipe.glazing.byThickness.some(o => o.thicknessMm === thickness)) return 'glass-not-allowed';
+  return null;
+}
+
+/**
+ * Cuts, glass, materials and price of `input.units` windows built with `recipe`.
+ *
+ * @param product finds a catalog product by id (undefined when it no longer exists: its line has no price)
+ */
+export function calculateProject(recipe: Recipe, input: ProjectInput, product: (id: number) => Product | undefined,
+                                 settings: ProjectSettings): ProjectOutcome {
+  const problem = problemOf(recipe, input);
+  if (problem) return {result: null, problem};
+  const {widthMm: b, heightMm: a, units} = input;
+  const glass = input.glass!;
+
+  const cuts: ProjectCut[] = recipe.profiles.map(p => ({
+    productId: p.productId, pieces: p.pieces * units, lengthMm: roundTo(measureMm(p.length, b, a), 1), cut: p.cut, purpose: p.purpose,
+  }));
+
+  // Aluminium: one line per profile, with the metres cut plus the waste.
+  const profiles = new Map<number, {meters: number; purposes: string[]}>();
+  for (const cut of cuts) {
+    const entry = profiles.get(cut.productId) ?? {meters: 0, purposes: []};
+    entry.meters += cut.pieces * cut.lengthMm / 1000;
+    entry.purposes.push(cut.purpose);
+    profiles.set(cut.productId, entry);
+  }
+  const waste = 1 + settings.wastePercent / 100;
+  const materials: ProjectMaterial[] = [...profiles].map(([id, {meters, purposes}]) => {
+    const line = byMeters('PROFILE', id, product(id), roundTo(meters * waste, 3), purposes.join(' · '));
+    return {...line, meters: roundTo(meters, 3)};
+  });
+
+  // Glass, charged like cut glass.
+  const pane = {widthMm: roundTo(measureMm(recipe.glass.width, b, a), 1), heightMm: roundTo(measureMm(recipe.glass.height, b, a), 1)};
+  const panes = recipe.glass.panes * units;
+  const squareFeet = roundTo(pieceSquareFeet(pane.widthMm / 10, pane.heightMm / 10) * panes, 4);
+  materials.push({
+    kind: 'GLASS', productId: null, quantity: squareFeet, unit: 'FT2', meters: null, unitPrice: glass.pricePerSqFt,
+    total: glass.pricePerSqFt !== null ? roundMoney(squareFeet * glass.pricePerSqFt) : null, purpose: null,
+  });
+
+  // What holds the glass, by its thickness.
+  const glazing = recipe.glazing.byThickness.find(o => o.thicknessMm === glass.thicknessMm)!;
+  const glazingMeters = roundTo(measureMm(recipe.glazing.meters, b, a) / 1000 * units, 3);
+  materials.push(byMeters('GLAZING', glazing.productId, product(glazing.productId), glazingMeters, glazing.purpose ?? recipe.glazing.purpose));
+
+  for (const h of recipe.hardware) {
+    const item = product(h.productId);
+    materials.push(h.meters
+      ? byMeters('HARDWARE', h.productId, item, roundTo(measureMm(h.meters, b, a) / 1000 * units, 3), h.purpose)
+      : byPieces('HARDWARE', h.productId, item, (h.quantity ?? 0) * units, h.purpose));
+  }
+
+  if (input.extraSiliconeTubes > 0 && recipe.siliconeProductId !== null) {
+    materials.push(byPieces('SILICONE', recipe.siliconeProductId, product(recipe.siliconeProductId), input.extraSiliconeTubes, null, 'TUBE'));
+  }
+
+  const materialsTotal = roundMoney(materials.reduce((sum, m) => sum + (m.total ?? 0), 0));
+  const risk = roundMoney(materialsTotal * settings.riskPercent / 100);
+  const labor = roundMoney(materialsTotal * settings.laborPercent / 100);
+  const profit = roundMoney(materialsTotal * settings.profitPercent / 100);
+  const total = roundMoney(materialsTotal + risk + labor + profit);
+  return {
+    problem: null,
+    result: {
+      cuts, glass: {panes, ...pane}, materials, missingPrices: materials.filter(m => m.total === null).length,
+      materialsTotal, risk, labor, profit, total, unitTotal: roundMoney(total / units),
+    },
+  };
+}

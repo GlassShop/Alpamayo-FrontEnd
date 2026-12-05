@@ -24,5 +24,7 @@ export const environment = {
   stockMovementsEndpointPath: '/stock-movements',
   purchasesEndpointPath: '/purchases',
   costSettingsEndpointPath: '/cost-settings',
-  saleSettingsEndpointPath: '/sale-settings'
+  saleSettingsEndpointPath: '/sale-settings',
+  recipesEndpointPath: '/recipes',
+  projectSettingsEndpointPath: '/project-settings'
 };
