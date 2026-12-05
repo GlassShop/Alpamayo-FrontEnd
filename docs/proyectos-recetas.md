@@ -158,6 +158,8 @@ Por qué cada regla:
 5. **Rieles:** la Serie 25 es siempre **doble riel**; el triple riel es de otras series.
 6. **Combinaciones:** la vendedora puede elegir cualquiera, incluida la de todas fijas si el cliente la pide.
 7. **Número de hojas:** lo pone la vendedora, **de 2 a 8**; las reglas de arriba sirven para cualquier número de hojas.
+8. **Al empezar:** todas las hojas salen **fijas**; la vendedora toca las que corren. Las hojas que se agregan también salen fijas.
+9. **Medidas:** la vendedora las escribe en **cm** (lo normal) o cambia a **mm**; el sistema las guarda y corta en mm.
 
 ---
 
