@@ -184,42 +184,50 @@ function addProjectCatalog(data, nextIn) {
 
 /**
  * Recipes of the projects, from the formula tables of the supplier's plans
- * (B = width, A = height, in mm). Each measure is perWidth × B + perHeight × A
- * + plusMm. Products are named by series and code, or by name.
+ * (B = width, A = height, in mm), extended to any number of leaves with the rules
+ * agreed with the shop (docs/proyectos-recetas.md, 1.1). A measure is
+ * (perWidth × B + perHeight × A + perLeafHeight × n × A + perJointMm × joints)
+ * ÷ (n leaves when splitByLeaves) + plusMm. Each line goes once per WINDOW,
+ * per LEAF, per SLIDING_LEAF (fixed leaves take no rollers, guides nor locks)
+ * or per JOINT between leaves. Products are named by series and code, or by name.
  */
-const B = (perWidth, plusMm = 0) => ({perWidth, perHeight: 0, plusMm});
-const A = (perHeight, plusMm = 0) => ({perWidth: 0, perHeight, plusMm});
-const AB = (perHeight, perWidth) => ({perWidth, perHeight, plusMm: 0});
+const M = (parts) => ({perWidth: 0, perHeight: 0, plusMm: 0, perLeafHeight: 0, perJointMm: 0, splitByLeaves: false, ...parts});
+const B = (perWidth, plusMm = 0) => M({perWidth, plusMm});
+const A = (perHeight, plusMm = 0) => M({perHeight, plusMm});
+/** Each leaf's share of the width plus the overlap at every joint: B/2 + 5 with 2 leaves when perJointMm is 10. */
+const LEAF_WIDTH = (perJointMm, plusMm = 0) => M({perWidth: 1, perJointMm, splitByLeaves: true, plusMm});
 // Serie 25: the same profiles, cuts and hardware make a window (4, 5.5 or 6 mm glass held
-// by gaskets) or a mampara (8 mm glass and thicker, held by silicone).
+// by gaskets) or a mampara (8 mm glass and thicker, held by silicone). Always double rail.
 const SERIE_25_SLIDING = {
-  series: 'Serie 25', leaves: 2,
+  // The seller types the number of leaves, from 2 to 8.
+  series: 'Serie 25', leafCounts: [2, 3, 4, 5, 6, 7, 8],
   profiles: [
-    {code: '2501', pieces: 1, length: B(1, -16), cut: '90°', purpose: 'Riel de arriba del marco'},
-    {code: '2502', pieces: 1, length: B(1, -16), cut: '90°', purpose: 'Riel de abajo del marco'},
-    {code: '2509', pieces: 2, length: A(1), cut: '90°', purpose: 'Los dos costados del marco'},
-    {code: '2504', pieces: 2, length: B(0.5, 5), cut: '90°', purpose: 'Parte de arriba de cada hoja'},
-    {code: '2505', pieces: 2, length: B(0.5, 3), cut: '90°', purpose: 'Parte de abajo de cada hoja'},
-    {code: '2510', pieces: 2, length: A(1, -34), cut: '90°', purpose: 'Costado de cada hoja que cierra contra la jamba'},
-    {code: '2507', pieces: 2, length: A(1, -34), cut: '90°', purpose: 'Donde se cruzan las dos hojas'},
+    {code: '2501', pieces: 1, per: 'WINDOW', length: B(1, -16), cut: '90°', purpose: 'Riel de arriba del marco'},
+    {code: '2502', pieces: 1, per: 'WINDOW', length: B(1, -16), cut: '90°', purpose: 'Riel de abajo del marco'},
+    {code: '2509', pieces: 2, per: 'WINDOW', length: A(1), cut: '90°', purpose: 'Los dos costados del marco'},
+    {code: '2504', pieces: 1, per: 'LEAF', length: LEAF_WIDTH(10), cut: '90°', purpose: 'Parte de arriba de cada hoja'},
+    {code: '2505', pieces: 1, per: 'LEAF', length: LEAF_WIDTH(6), cut: '90°', purpose: 'Parte de abajo de cada hoja'},
+    {code: '2510', pieces: 2, per: 'WINDOW', length: A(1, -34), cut: '90°', purpose: 'Costado de las hojas que cierran contra las jambas'},
+    {code: '2507', pieces: 2, per: 'JOINT', length: A(1, -34), cut: '90°', purpose: 'Donde se encuentran dos hojas: uno en cada hoja'},
   ],
   hardware: [
-    {name: 'Felpa Systral China', meters: AB(6, 4), purpose: 'Sella las hojas contra el marco y entre ellas'},
-    {code: '03TA00035', quantity: 4, purpose: 'Guían las hojas en el riel: 2 por hoja'},
-    {name: 'Garrucha serie 25', quantity: 4, purpose: 'Ruedas de las hojas: 2 por hoja'},
-    {name: 'Cierre automático MR625', quantity: 2, purpose: 'Cierre de cada hoja'},
-    {code: 'TOR8x1"CPPH', quantity: 8, purpose: 'Armado del marco'},
-    {code: 'TOR8x1"CBPH', quantity: 8, purpose: 'Armado de las hojas'},
+    {name: 'Felpa Systral China', per: 'WINDOW', meters: M({perWidth: 4, perLeafHeight: 3}), purpose: 'Sella las hojas contra el marco y entre ellas'},
+    {code: '03TA00035', quantity: 2, per: 'SLIDING_LEAF', purpose: 'Guían las hojas que corren: 2 por hoja corrediza'},
+    {name: 'Garrucha serie 25', quantity: 2, per: 'SLIDING_LEAF', purpose: 'Ruedas de las hojas que corren: 2 por hoja corrediza'},
+    {name: 'Cierre automático MR625', quantity: 1, per: 'SLIDING_LEAF', purpose: 'Cierre de cada hoja corrediza'},
+    {code: 'TOR8x1"CPPH', quantity: 8, per: 'WINDOW', purpose: 'Armado del marco'},
+    {code: 'TOR8x1"CBPH', quantity: 4, per: 'LEAF', purpose: 'Armado de las hojas: 4 por hoja'},
   ],
   silicone: 'Silicona',
 };
-const glassPanes = (thicknessesMm) => ({panes: 2, width: B(0.5, -65), height: A(1, -127), thicknessesMm});
+const glassPanes = (thicknessesMm) => ({panes: 1, per: 'LEAF', width: LEAF_WIDTH(10, -70), height: A(1, -127), thicknessesMm});
+const GLAZING_METERS = M({perWidth: 2, perLeafHeight: 2});
 const SILICONE_GLAZING = 'Con vidrio de 8 mm o más no va burlete: el vidrio se pega con silicona en todas las hojas';
 const PROJECT_RECIPES = [{
-  ...SERIE_25_SLIDING, kind: 'WINDOW', name: 'Ventana corrediza 2 hojas',
+  ...SERIE_25_SLIDING, kind: 'WINDOW', name: 'Ventana corrediza',
   glass: glassPanes([4, 5.5, 6]),
   glazing: {
-    meters: AB(4, 2), purpose: 'Sujeta el vidrio en cada hoja',
+    meters: GLAZING_METERS, purpose: 'Sujeta el vidrio en cada hoja',
     byThickness: [
       {thicknessMm: 4, name: 'Burlete negro p/4mm'},
       {thicknessMm: 5.5, name: 'Burlete p/6mm'},
@@ -227,10 +235,10 @@ const PROJECT_RECIPES = [{
     ],
   },
 }, {
-  ...SERIE_25_SLIDING, kind: 'MAMPARA', name: 'Mampara corrediza 2 hojas',
+  ...SERIE_25_SLIDING, kind: 'MAMPARA', name: 'Mampara corrediza',
   glass: glassPanes([8, 10]),
   glazing: {
-    meters: AB(4, 2), purpose: SILICONE_GLAZING,
+    meters: GLAZING_METERS, purpose: SILICONE_GLAZING,
     byThickness: [{thicknessMm: 8, name: 'Silicona'}, {thicknessMm: 10, name: 'Silicona'}],
   },
 }];
@@ -244,7 +252,7 @@ function projectRecipe(data, {series, code, silicone, profiles, glazing, hardwar
     id, seriesId, ...recipe,
     profiles: profiles.map(({code, ...line}) => ({productId: find({code}, seriesId), ...line})),
     glazing: {...glazing, byThickness: glazing.byThickness.map(({name, ...line}) => ({productId: find({name}), purpose: null, ...line}))},
-    hardware: hardware.map(({code, name, ...line}) => ({productId: find({code, name}), quantity: null, meters: null, ...line})),
+    hardware: hardware.map(({code, name, ...line}) => ({productId: find({code, name}), quantity: null, per: 'WINDOW', meters: null, ...line})),
     siliconeProductId: find({name: silicone}),
   };
 }

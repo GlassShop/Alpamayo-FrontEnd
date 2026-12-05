@@ -12163,20 +12163,35 @@
     {
       "id": 1,
       "seriesId": 6,
-      "leaves": 2,
+      "leafCounts": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
       "kind": "WINDOW",
-      "name": "Ventana corrediza 2 hojas",
+      "name": "Ventana corrediza",
       "glass": {
-        "panes": 2,
+        "panes": 1,
+        "per": "LEAF",
         "width": {
-          "perWidth": 0.5,
+          "perWidth": 1,
           "perHeight": 0,
-          "plusMm": -65
+          "plusMm": -70,
+          "perLeafHeight": 0,
+          "perJointMm": 10,
+          "splitByLeaves": true
         },
         "height": {
           "perWidth": 0,
           "perHeight": 1,
-          "plusMm": -127
+          "plusMm": -127,
+          "perLeafHeight": 0,
+          "perJointMm": 0,
+          "splitByLeaves": false
         },
         "thicknessesMm": [
           4,
@@ -12188,10 +12203,14 @@
         {
           "productId": 32,
           "pieces": 1,
+          "per": "WINDOW",
           "length": {
             "perWidth": 1,
             "perHeight": 0,
-            "plusMm": -16
+            "plusMm": -16,
+            "perLeafHeight": 0,
+            "perJointMm": 0,
+            "splitByLeaves": false
           },
           "cut": "90°",
           "purpose": "Riel de arriba del marco"
@@ -12199,10 +12218,14 @@
         {
           "productId": 33,
           "pieces": 1,
+          "per": "WINDOW",
           "length": {
             "perWidth": 1,
             "perHeight": 0,
-            "plusMm": -16
+            "plusMm": -16,
+            "perLeafHeight": 0,
+            "perJointMm": 0,
+            "splitByLeaves": false
           },
           "cut": "90°",
           "purpose": "Riel de abajo del marco"
@@ -12210,32 +12233,44 @@
         {
           "productId": 38,
           "pieces": 2,
+          "per": "WINDOW",
           "length": {
             "perWidth": 0,
             "perHeight": 1,
-            "plusMm": 0
+            "plusMm": 0,
+            "perLeafHeight": 0,
+            "perJointMm": 0,
+            "splitByLeaves": false
           },
           "cut": "90°",
           "purpose": "Los dos costados del marco"
         },
         {
           "productId": 34,
-          "pieces": 2,
+          "pieces": 1,
+          "per": "LEAF",
           "length": {
-            "perWidth": 0.5,
+            "perWidth": 1,
             "perHeight": 0,
-            "plusMm": 5
+            "plusMm": 0,
+            "perLeafHeight": 0,
+            "perJointMm": 10,
+            "splitByLeaves": true
           },
           "cut": "90°",
           "purpose": "Parte de arriba de cada hoja"
         },
         {
           "productId": 35,
-          "pieces": 2,
+          "pieces": 1,
+          "per": "LEAF",
           "length": {
-            "perWidth": 0.5,
+            "perWidth": 1,
             "perHeight": 0,
-            "plusMm": 3
+            "plusMm": 0,
+            "perLeafHeight": 0,
+            "perJointMm": 6,
+            "splitByLeaves": true
           },
           "cut": "90°",
           "purpose": "Parte de abajo de cada hoja"
@@ -12243,31 +12278,42 @@
         {
           "productId": 36,
           "pieces": 2,
+          "per": "WINDOW",
           "length": {
             "perWidth": 0,
             "perHeight": 1,
-            "plusMm": -34
+            "plusMm": -34,
+            "perLeafHeight": 0,
+            "perJointMm": 0,
+            "splitByLeaves": false
           },
           "cut": "90°",
-          "purpose": "Costado de cada hoja que cierra contra la jamba"
+          "purpose": "Costado de las hojas que cierran contra las jambas"
         },
         {
           "productId": 37,
           "pieces": 2,
+          "per": "JOINT",
           "length": {
             "perWidth": 0,
             "perHeight": 1,
-            "plusMm": -34
+            "plusMm": -34,
+            "perLeafHeight": 0,
+            "perJointMm": 0,
+            "splitByLeaves": false
           },
           "cut": "90°",
-          "purpose": "Donde se cruzan las dos hojas"
+          "purpose": "Donde se encuentran dos hojas: uno en cada hoja"
         }
       ],
       "glazing": {
         "meters": {
           "perWidth": 2,
-          "perHeight": 4,
-          "plusMm": 0
+          "perHeight": 0,
+          "plusMm": 0,
+          "perLeafHeight": 2,
+          "perJointMm": 0,
+          "splitByLeaves": false
         },
         "purpose": "Sujeta el vidrio en cada hoja",
         "byThickness": [
@@ -12292,42 +12338,51 @@
         {
           "productId": 494,
           "quantity": null,
+          "per": "WINDOW",
           "meters": {
             "perWidth": 4,
-            "perHeight": 6,
-            "plusMm": 0
+            "perHeight": 0,
+            "plusMm": 0,
+            "perLeafHeight": 3,
+            "perJointMm": 0,
+            "splitByLeaves": false
           },
           "purpose": "Sella las hojas contra el marco y entre ellas"
         },
         {
           "productId": 508,
-          "quantity": 4,
+          "quantity": 2,
+          "per": "SLIDING_LEAF",
           "meters": null,
-          "purpose": "Guían las hojas en el riel: 2 por hoja"
+          "purpose": "Guían las hojas que corren: 2 por hoja corrediza"
         },
         {
           "productId": 335,
-          "quantity": 4,
+          "quantity": 2,
+          "per": "SLIDING_LEAF",
           "meters": null,
-          "purpose": "Ruedas de las hojas: 2 por hoja"
+          "purpose": "Ruedas de las hojas que corren: 2 por hoja corrediza"
         },
         {
           "productId": 509,
-          "quantity": 2,
+          "quantity": 1,
+          "per": "SLIDING_LEAF",
           "meters": null,
-          "purpose": "Cierre de cada hoja"
+          "purpose": "Cierre de cada hoja corrediza"
         },
         {
           "productId": 528,
           "quantity": 8,
+          "per": "WINDOW",
           "meters": null,
           "purpose": "Armado del marco"
         },
         {
           "productId": 529,
-          "quantity": 8,
+          "quantity": 4,
+          "per": "LEAF",
           "meters": null,
-          "purpose": "Armado de las hojas"
+          "purpose": "Armado de las hojas: 4 por hoja"
         }
       ],
       "siliconeProductId": 290
@@ -12335,20 +12390,35 @@
     {
       "id": 2,
       "seriesId": 6,
-      "leaves": 2,
+      "leafCounts": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
       "kind": "MAMPARA",
-      "name": "Mampara corrediza 2 hojas",
+      "name": "Mampara corrediza",
       "glass": {
-        "panes": 2,
+        "panes": 1,
+        "per": "LEAF",
         "width": {
-          "perWidth": 0.5,
+          "perWidth": 1,
           "perHeight": 0,
-          "plusMm": -65
+          "plusMm": -70,
+          "perLeafHeight": 0,
+          "perJointMm": 10,
+          "splitByLeaves": true
         },
         "height": {
           "perWidth": 0,
           "perHeight": 1,
-          "plusMm": -127
+          "plusMm": -127,
+          "perLeafHeight": 0,
+          "perJointMm": 0,
+          "splitByLeaves": false
         },
         "thicknessesMm": [
           8,
@@ -12359,10 +12429,14 @@
         {
           "productId": 32,
           "pieces": 1,
+          "per": "WINDOW",
           "length": {
             "perWidth": 1,
             "perHeight": 0,
-            "plusMm": -16
+            "plusMm": -16,
+            "perLeafHeight": 0,
+            "perJointMm": 0,
+            "splitByLeaves": false
           },
           "cut": "90°",
           "purpose": "Riel de arriba del marco"
@@ -12370,10 +12444,14 @@
         {
           "productId": 33,
           "pieces": 1,
+          "per": "WINDOW",
           "length": {
             "perWidth": 1,
             "perHeight": 0,
-            "plusMm": -16
+            "plusMm": -16,
+            "perLeafHeight": 0,
+            "perJointMm": 0,
+            "splitByLeaves": false
           },
           "cut": "90°",
           "purpose": "Riel de abajo del marco"
@@ -12381,32 +12459,44 @@
         {
           "productId": 38,
           "pieces": 2,
+          "per": "WINDOW",
           "length": {
             "perWidth": 0,
             "perHeight": 1,
-            "plusMm": 0
+            "plusMm": 0,
+            "perLeafHeight": 0,
+            "perJointMm": 0,
+            "splitByLeaves": false
           },
           "cut": "90°",
           "purpose": "Los dos costados del marco"
         },
         {
           "productId": 34,
-          "pieces": 2,
+          "pieces": 1,
+          "per": "LEAF",
           "length": {
-            "perWidth": 0.5,
+            "perWidth": 1,
             "perHeight": 0,
-            "plusMm": 5
+            "plusMm": 0,
+            "perLeafHeight": 0,
+            "perJointMm": 10,
+            "splitByLeaves": true
           },
           "cut": "90°",
           "purpose": "Parte de arriba de cada hoja"
         },
         {
           "productId": 35,
-          "pieces": 2,
+          "pieces": 1,
+          "per": "LEAF",
           "length": {
-            "perWidth": 0.5,
+            "perWidth": 1,
             "perHeight": 0,
-            "plusMm": 3
+            "plusMm": 0,
+            "perLeafHeight": 0,
+            "perJointMm": 6,
+            "splitByLeaves": true
           },
           "cut": "90°",
           "purpose": "Parte de abajo de cada hoja"
@@ -12414,31 +12504,42 @@
         {
           "productId": 36,
           "pieces": 2,
+          "per": "WINDOW",
           "length": {
             "perWidth": 0,
             "perHeight": 1,
-            "plusMm": -34
+            "plusMm": -34,
+            "perLeafHeight": 0,
+            "perJointMm": 0,
+            "splitByLeaves": false
           },
           "cut": "90°",
-          "purpose": "Costado de cada hoja que cierra contra la jamba"
+          "purpose": "Costado de las hojas que cierran contra las jambas"
         },
         {
           "productId": 37,
           "pieces": 2,
+          "per": "JOINT",
           "length": {
             "perWidth": 0,
             "perHeight": 1,
-            "plusMm": -34
+            "plusMm": -34,
+            "perLeafHeight": 0,
+            "perJointMm": 0,
+            "splitByLeaves": false
           },
           "cut": "90°",
-          "purpose": "Donde se cruzan las dos hojas"
+          "purpose": "Donde se encuentran dos hojas: uno en cada hoja"
         }
       ],
       "glazing": {
         "meters": {
           "perWidth": 2,
-          "perHeight": 4,
-          "plusMm": 0
+          "perHeight": 0,
+          "plusMm": 0,
+          "perLeafHeight": 2,
+          "perJointMm": 0,
+          "splitByLeaves": false
         },
         "purpose": "Con vidrio de 8 mm o más no va burlete: el vidrio se pega con silicona en todas las hojas",
         "byThickness": [
@@ -12458,42 +12559,51 @@
         {
           "productId": 494,
           "quantity": null,
+          "per": "WINDOW",
           "meters": {
             "perWidth": 4,
-            "perHeight": 6,
-            "plusMm": 0
+            "perHeight": 0,
+            "plusMm": 0,
+            "perLeafHeight": 3,
+            "perJointMm": 0,
+            "splitByLeaves": false
           },
           "purpose": "Sella las hojas contra el marco y entre ellas"
         },
         {
           "productId": 508,
-          "quantity": 4,
+          "quantity": 2,
+          "per": "SLIDING_LEAF",
           "meters": null,
-          "purpose": "Guían las hojas en el riel: 2 por hoja"
+          "purpose": "Guían las hojas que corren: 2 por hoja corrediza"
         },
         {
           "productId": 335,
-          "quantity": 4,
+          "quantity": 2,
+          "per": "SLIDING_LEAF",
           "meters": null,
-          "purpose": "Ruedas de las hojas: 2 por hoja"
+          "purpose": "Ruedas de las hojas que corren: 2 por hoja corrediza"
         },
         {
           "productId": 509,
-          "quantity": 2,
+          "quantity": 1,
+          "per": "SLIDING_LEAF",
           "meters": null,
-          "purpose": "Cierre de cada hoja"
+          "purpose": "Cierre de cada hoja corrediza"
         },
         {
           "productId": 528,
           "quantity": 8,
+          "per": "WINDOW",
           "meters": null,
           "purpose": "Armado del marco"
         },
         {
           "productId": 529,
-          "quantity": 8,
+          "quantity": 4,
+          "per": "LEAF",
           "meters": null,
-          "purpose": "Armado de las hojas"
+          "purpose": "Armado de las hojas: 4 por hoja"
         }
       ],
       "siliconeProductId": 290
