@@ -82,7 +82,8 @@
         "BAR": "bar",
         "UNIT": "piece",
         "SHEET": "sheet",
-        "ROLL": "roll"
+        "ROLL": "roll",
+        "TUBE": "tube"
       },
       "weight-class": {
         "LIGHT": "Light",
@@ -110,7 +111,7 @@
         "duplicate": "That product is already in the catalog.",
         "invalid-sheet": "Choose the glass and type the width and height in whole centimetres.",
         "duplicate-sheet": "That sheet (glass and size) is already in the catalog.",
-        "invalid-roll": "The metres of the roll must be greater than zero."
+        "invalid-roll": "The metres of the roll or the tube must be greater than zero."
       },
       "size": "Size",
       "glass-type": "Glass type",
@@ -120,7 +121,7 @@
       "new-sheet-hint": "One sheet per glass type and size. It shows “No price” until the CEO sets its price per sheet; its stock is that glass and size in Inventory.",
       "help-sheet": "Public price per whole sheet, IGV included, for each glass and size. Glass cut to measure is quoted per ft².",
       "help-edit-sheet": "Type the price per whole sheet, IGV included. It is saved when you leave the cell.",
-      "roll": {
+      "ROLL": {
         "by-roll": "Sold by the roll",
         "by-roll-hint": "Pile, gaskets and the like: the CEO sets the price of the roll and how many metres it has.",
         "meters": "Metres per roll",
@@ -129,6 +130,12 @@
         "no-meters": "Metres per roll missing",
         "price-label": "Price of the roll",
         "meters-label": "Metres in the roll"
+      },
+      "TUBE": {
+        "price-label": "Price of the tube",
+        "meters-label": "Metres one tube seals",
+        "meters-short": "One tube seals {{ meters }} m",
+        "no-meters": "Metres one tube seals missing"
       }
     },
     "glass": "Glass",
@@ -365,7 +372,8 @@
       "editing": "Editing {{number}}",
       "items": "{{count}} item(s)",
       "label": "Quote in progress: {{count}} item(s), S/ {{total}}. Open to finish it."
-    }
+    },
+    "projects": "Projects"
   },
   "users": {
     "title": "Users",
@@ -863,7 +871,8 @@
       "SHEET": "sheets",
       "BAR": "bars",
       "UNIT": "pcs",
-      "ROLL": "rolls"
+      "ROLL": "rolls",
+      "TUBE": "tubes"
     },
     "item": {
       "label": "Item",
@@ -1047,5 +1056,110 @@
     "change-tooltip": "Change against the previous purchase",
     "margin-tooltip": "Public price: S/ {{ price }}",
     "margin-tooltip-glass": "Public price: S/ {{ price }} per sq ft"
+  },
+  "projects": {
+    "title": "Projects",
+    "subtitle": "Type the opening: the recipe of the series gives the cuts, the materials and the price.",
+    "empty": "Type the width and the height of the opening to see the price, the materials and the cut list.",
+    "form": {
+      "title": "Measures",
+      "model": "Model",
+      "width": "Width B (mm)",
+      "height": "Height A (mm)",
+      "units": {
+        "WINDOW": "Number of windows",
+        "MAMPARA": "Number of mamparas",
+        "DOOR": "Number of doors"
+      },
+      "glass": "Glass",
+      "choose-glass": "Choose the glass",
+      "glass-hint": "This series takes {{ thicknesses }} mm glass.",
+      "silicone": "Needs silicone (gaps in the wall)",
+      "tubes": "Tubes of silicone",
+      "silicone-hint": "Only when the opening has gaps of 2 mm to 1 cm to fill when installing.",
+      "new": "New project",
+      "no-models": "No models"
+    },
+    "problem": {
+      "invalid-measures": "Width and height must be greater than zero.",
+      "invalid-units": "The quantity must be a whole number from 1.",
+      "too-small": "It is too small for this series: a cut or the glass would be zero or less.",
+      "no-glass": "Choose the glass to see the price.",
+      "glass-not-allowed": "This series does not take glass of that thickness.",
+      "invalid-silicone": "The tubes of silicone must be a whole number from 0."
+    },
+    "total": {
+      "all": {
+        "WINDOW": "Total for {{ units }} windows",
+        "MAMPARA": "Total for {{ units }} mamparas",
+        "DOOR": "Total for {{ units }} doors"
+      },
+      "materials": "Materials",
+      "risk": "Risk ({{ percent }} %)",
+      "labor": "Labour ({{ percent }} %)",
+      "profit": "Profit ({{ percent }} %)",
+      "total": "Total",
+      "missing": "{{ count }} material(s) without price are not in the total. The CEO must price them in the Catalog.",
+      "per-unit": {
+        "WINDOW": "Price per window",
+        "MAMPARA": "Price per mampara",
+        "DOOR": "Price per door"
+      }
+    },
+    "materials": {
+      "title": "Materials",
+      "material": "Material",
+      "quantity": "Quantity",
+      "why": "What for",
+      "price": "Price",
+      "total": "Total",
+      "cut-meters": "{{ meters }} m + {{ waste }} %",
+      "to-seal": "to seal {{ meters }} m",
+      "glass-why": "{{ panes }} pane(s) of {{ width }} × {{ height }} mm; each side rounded up to 5 cm",
+      "silicone-why": "Gaps between the window and the wall, ticked by the seller",
+      "note": "Aluminium: metres cut + {{ waste }} % waste, at bar price ÷ 5.95 m. Pile and gaskets by the metre of the roll; silicone by whole tubes."
+    },
+    "quantity": {
+      "M": "{{ quantity }} m",
+      "FT2": "{{ quantity }} ft²",
+      "UNIT": "{{ quantity }} pcs",
+      "TUBE": "{{ quantity }} tube(s)",
+      "TUBE-unknown": "{{ meters }} m (metres per tube missing)"
+    },
+    "cuts": {
+      "title": "Cut list",
+      "profile": "Profile",
+      "pieces": "Pieces",
+      "length": "Length",
+      "formula": "Formula",
+      "angle": "Cut",
+      "glass": "Glass panes"
+    },
+    "surcharges": {
+      "title": "Project surcharges",
+      "hint": "Only the CEO changes them. They apply to every project.",
+      "riskPercent": "Risk",
+      "laborPercent": "Labour",
+      "profitPercent": "Profit",
+      "wastePercent": "Aluminium waste"
+    },
+    "error": {
+      "load": "The project recipes could not be loaded.",
+      "save": "The surcharges could not be saved.",
+      "invalid-percent": "Each percentage must be between 0 and 100."
+    },
+    "crumbs": "Project path",
+    "kind": {
+      "WINDOW": "Window",
+      "MAMPARA": "Mampara",
+      "DOOR": "Door"
+    },
+    "start": {
+      "series-subtitle": "Choose the series to quote with.",
+      "kind-subtitle": "What will you quote with this series?",
+      "no-recipes": "No recipes yet",
+      "no-recipe": "No recipe yet",
+      "back": "Choose another type"
+    }
   }
 }

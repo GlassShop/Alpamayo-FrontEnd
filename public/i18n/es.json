@@ -82,7 +82,8 @@
         "BAR": "varilla",
         "UNIT": "unidad",
         "SHEET": "plancha",
-        "ROLL": "rollo"
+        "ROLL": "rollo",
+        "TUBE": "tubo"
       },
       "weight-class": {
         "LIGHT": "Ligero",
@@ -110,7 +111,7 @@
         "duplicate": "Ese producto ya está en el catálogo.",
         "invalid-sheet": "Elige el vidrio y escribe el ancho y el alto en centímetros enteros.",
         "duplicate-sheet": "Esa plancha (vidrio y medida) ya está en el catálogo.",
-        "invalid-roll": "Los metros del rollo deben ser mayores que cero."
+        "invalid-roll": "Los metros del rollo o del tubo deben ser mayores que cero."
       },
       "size": "Medida",
       "glass-type": "Tipo de vidrio",
@@ -120,7 +121,7 @@
       "new-sheet-hint": "Una plancha por tipo de vidrio y medida. Queda «Sin precio» hasta que el CEO le ponga su precio por plancha; su stock es el de ese vidrio y medida en Inventario.",
       "help-sheet": "Precio público por plancha entera, IGV incluido, para cada vidrio y medida. El vidrio cortado a medida se cotiza por pie².",
       "help-edit-sheet": "Escribe el precio por plancha entera, IGV incluido. Se guarda al salir de la celda.",
-      "roll": {
+      "ROLL": {
         "by-roll": "Se vende por rollo",
         "by-roll-hint": "Felpas, burletes y similares: el CEO pone el precio del rollo y cuántos metros trae.",
         "meters": "Metros del rollo",
@@ -129,6 +130,12 @@
         "no-meters": "Faltan los metros del rollo",
         "price-label": "Precio del rollo",
         "meters-label": "Metros que trae el rollo"
+      },
+      "TUBE": {
+        "price-label": "Precio del tubo",
+        "meters-label": "Metros que sella un tubo",
+        "meters-short": "Un tubo sella {{ meters }} m",
+        "no-meters": "Falta cuántos metros sella un tubo"
       }
     },
     "glass": "Vidrio",
@@ -365,7 +372,8 @@
       "editing": "Editando {{number}}",
       "items": "{{count}} ítem(s)",
       "label": "Cotización en curso: {{count}} ítem(s), S/ {{total}}. Abrir para terminarla."
-    }
+    },
+    "projects": "Proyectos"
   },
   "users": {
     "title": "Usuarios",
@@ -863,7 +871,8 @@
       "SHEET": "planchas",
       "BAR": "varillas",
       "UNIT": "unid.",
-      "ROLL": "rollos"
+      "ROLL": "rollos",
+      "TUBE": "tubos"
     },
     "item": {
       "label": "Artículo",
@@ -1047,5 +1056,110 @@
     "change-tooltip": "Cambio frente a la compra anterior",
     "margin-tooltip": "Precio público: S/ {{ price }}",
     "margin-tooltip-glass": "Precio público: S/ {{ price }} por pie²"
+  },
+  "projects": {
+    "title": "Proyectos",
+    "subtitle": "Escribe las medidas del vano: la receta de la serie da los cortes, los materiales y el precio.",
+    "empty": "Escribe el ancho y el alto del vano para ver el precio, los materiales y la lista de corte.",
+    "form": {
+      "title": "Medidas",
+      "model": "Modelo",
+      "width": "Ancho B (mm)",
+      "height": "Alto A (mm)",
+      "units": {
+        "WINDOW": "Cantidad de ventanas",
+        "MAMPARA": "Cantidad de mamparas",
+        "DOOR": "Cantidad de puertas"
+      },
+      "glass": "Vidrio",
+      "choose-glass": "Elige el vidrio",
+      "glass-hint": "Esta serie lleva vidrio de {{ thicknesses }} mm.",
+      "silicone": "Lleva silicona (huecos en la pared)",
+      "tubes": "Tubos de silicona",
+      "silicone-hint": "Solo cuando el vano tiene huecos de 2 mm a 1 cm que hay que tapar al instalar.",
+      "new": "Nuevo proyecto",
+      "no-models": "Sin modelos"
+    },
+    "problem": {
+      "invalid-measures": "El ancho y el alto deben ser mayores que cero.",
+      "invalid-units": "La cantidad debe ser un número entero desde 1.",
+      "too-small": "Es demasiado pequeño para esta serie: algún corte o el vidrio queda en cero o menos.",
+      "no-glass": "Elige el vidrio para ver el precio.",
+      "glass-not-allowed": "Esta serie no lleva vidrio de ese espesor.",
+      "invalid-silicone": "Los tubos de silicona deben ser un número entero desde 0."
+    },
+    "total": {
+      "all": {
+        "WINDOW": "Total de {{ units }} ventanas",
+        "MAMPARA": "Total de {{ units }} mamparas",
+        "DOOR": "Total de {{ units }} puertas"
+      },
+      "materials": "Materiales",
+      "risk": "Riesgo ({{ percent }} %)",
+      "labor": "Mano de obra ({{ percent }} %)",
+      "profit": "Utilidad ({{ percent }} %)",
+      "total": "Total",
+      "missing": "{{ count }} material(es) sin precio no están en el total. El CEO debe ponerles precio en el Catálogo.",
+      "per-unit": {
+        "WINDOW": "Precio por ventana",
+        "MAMPARA": "Precio por mampara",
+        "DOOR": "Precio por puerta"
+      }
+    },
+    "materials": {
+      "title": "Materiales",
+      "material": "Material",
+      "quantity": "Cantidad",
+      "why": "Para qué",
+      "price": "Precio",
+      "total": "Total",
+      "cut-meters": "{{ meters }} m + {{ waste }} %",
+      "to-seal": "para sellar {{ meters }} m",
+      "glass-why": "{{ panes }} paño(s) de {{ width }} × {{ height }} mm; cada lado se redondea a 5 cm",
+      "silicone-why": "Huecos entre la ventana y la pared, marcado por la vendedora",
+      "note": "Aluminio: metros cortados + {{ waste }} % de desperdicio, a precio de varilla ÷ 5.95 m. Felpa y burlete por metro del rollo; silicona por tubos enteros."
+    },
+    "quantity": {
+      "M": "{{ quantity }} m",
+      "FT2": "{{ quantity }} pie²",
+      "UNIT": "{{ quantity }} unid.",
+      "TUBE": "{{ quantity }} tubo(s)",
+      "TUBE-unknown": "{{ meters }} m (falta cuánto sella un tubo)"
+    },
+    "cuts": {
+      "title": "Lista de corte",
+      "profile": "Perfil",
+      "pieces": "Piezas",
+      "length": "Medida",
+      "formula": "Fórmula",
+      "angle": "Corte",
+      "glass": "Paños de vidrio"
+    },
+    "surcharges": {
+      "title": "Recargos de proyectos",
+      "hint": "Solo el CEO los cambia. Valen para todos los proyectos.",
+      "riskPercent": "Riesgo",
+      "laborPercent": "Mano de obra",
+      "profitPercent": "Utilidad",
+      "wastePercent": "Desperdicio de aluminio"
+    },
+    "error": {
+      "load": "No se pudieron cargar las recetas de proyectos.",
+      "save": "No se pudieron guardar los recargos.",
+      "invalid-percent": "Cada porcentaje debe estar entre 0 y 100."
+    },
+    "crumbs": "Ruta del proyecto",
+    "kind": {
+      "WINDOW": "Ventana",
+      "MAMPARA": "Mampara",
+      "DOOR": "Puerta"
+    },
+    "start": {
+      "series-subtitle": "Elige la serie con la que vas a cotizar.",
+      "kind-subtitle": "¿Qué vas a cotizar con esta serie?",
+      "no-recipes": "Sin recetas todavía",
+      "no-recipe": "Aún no tiene receta",
+      "back": "Elegir otro tipo"
+    }
   }
 }
