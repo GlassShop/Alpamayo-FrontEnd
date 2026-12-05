@@ -1,0 +1,350 @@
+# Proyectos: qué materiales lleva cada modelo
+
+Documento para revisar **antes de programar**. Sale de las fórmulas del Excel `Vidrieria-Alpamayo-1.xlsm` (hoja oculta **DATA - SERIES**), corregidas donde el Excel tiene errores. Cada corrección o duda está marcada con **⚠️**: hay que confirmarla.
+
+Parte 1: **ventanas** (corredizas, proyectantes y practicables). Ventana sistema, mamparas y puertas van en la parte 2.
+
+---
+
+## 1. Reglas que valen para todos los modelos
+
+### Lo que pone la vendedora
+| Dato | Símbolo | Ejemplo |
+| --- | --- | --- |
+| Ancho de la ventana (cm) | **A** | 200 |
+| Alto de la ventana (cm) | **H** | 220 |
+| Cantidad de ventanas iguales | **Q** | 1 |
+| Número de hojas en total | **Ht** | 2 |
+| Hojas que se mueven (corredizas o proyectantes) | **Hm** | 2 |
+| Tipo de vidrio | — | Incoloro 6 mm |
+| Opciones del modelo (cierre, insulado…) | — | Cierre embutir |
+
+El sistema calcula solo el **ancho de cada hoja**: **Wh = A ÷ Ht**.
+
+Todas las cantidades de abajo son **por ventana**; al final se multiplican por **Q**.
+
+### De dónde sale cada precio (todo lo fija el CEO en el Catálogo)
+| Material | Cómo se cobra |
+| --- | --- |
+| **Perfil de aluminio** | Por **metro lineal**: precio público de la varilla ÷ **5.95 m** × metros que lleva |
+| **Accesorio por unidad** (garrucha, escuadra, manija…) | Precio público × unidades |
+| **Accesorio por metro** (felpa, burlete, silicona) | Precio público del metro × metros |
+| **Vidrio** | Pie² × precio público por pie² del **vidrio que elija el cliente** |
+
+> ⚠️ El Excel cobra el vidrio a **S/ 10 el pie² fijo** para cualquier vidrio. Propongo usar el precio del vidrio elegido, igual que en Cotizar.
+
+### Recargos (los ajusta el CEO)
+**Total = materiales + 10 % riesgo + 10 % mano de obra + 15 % utilidad = materiales × 1.35**
+
+- **Riesgo:** imprevistos al ir a la obra o al instalar.
+- **Mano de obra:** el trabajo del técnico.
+- **Utilidad:** la ganancia de la vidriería.
+
+### Medidas
+- El Excel redondea ancho y alto **al múltiplo de 5 más cercano** (213 → 215, 212 → 210).
+- ⚠️ El cotizador de vidrios redondea **siempre hacia arriba** (212 → 215). Propongo usar la misma regla en los dos, **hacia arriba**.
+- ⚠️ El vidrio se calcula con la **medida completa de la ventana** (A × H), sin descontar el marco. Así está en el Excel; conviene confirmarlo.
+
+---
+
+## 1.1 Corredizas: cuántas hojas y cuáles son fijas
+
+> Esta sección ya sigue los **planos del proveedor** (EDÚ, *Catálogo de Aluminio*): **B = ancho** y **A = alto** del vano, en **mm**. Lo que está más abajo sale del Excel y se irá rehaciendo con los planos.
+
+Una ventana o mampara corrediza puede tener **2, 3 o 4 hojas**, y cada hoja puede ser **fija (F)** o **corrediza (C)**. La vendedora elige primero cuántas hojas y luego marca cuáles son fijas.
+
+Las hojas se nombran **de izquierda a derecha, mirando desde adentro**. Ejemplo: **F/F/F/C** = 4 hojas; las 3 de la izquierda fijas y solo la de la derecha corre.
+
+### Todas las combinaciones posibles
+
+Toda combinación necesita **al menos una hoja corrediza**; si todas son fijas ya no es corrediza, es un **paño fijo** (otro producto). Con **2 rieles** las hojas se alternan de riel, así que cada hoja corrediza siempre puede pasar por delante o por detrás de su vecina.
+
+Las marcadas con ★ son las que dibuja el plano (Hermeti-K: C/C, F/C, F/C/C/F y C/C/C). Las que están en la misma fila con "↔" son **la misma ventana vista al revés**: llevan los mismos materiales; solo cambia de qué lado queda la hoja que corre.
+
+**2 hojas: 3 combinaciones**
+
+| Combinación | Corredizas | Fijas | Igual a |
+| --- | --- | --- | --- |
+| ★ C/C | 2 | 0 | — |
+| ★ F/C | 1 | 1 | ↔ C/F |
+| C/F | 1 | 1 | ↔ F/C |
+
+**3 hojas: 7 combinaciones**
+
+| Combinación | Corredizas | Fijas | Igual a |
+| --- | --- | --- | --- |
+| ★ C/C/C | 3 | 0 | — |
+| F/C/C | 2 | 1 | ↔ C/C/F |
+| C/C/F | 2 | 1 | ↔ F/C/C |
+| C/F/C | 2 | 1 | — (las dos de los costados corren hacia el centro) |
+| F/C/F | 1 | 2 | — (corre solo la del centro) |
+| F/F/C | 1 | 2 | ↔ C/F/F |
+| C/F/F | 1 | 2 | ↔ F/F/C |
+
+**4 hojas: 15 combinaciones**
+
+| Combinación | Corredizas | Fijas | Igual a |
+| --- | --- | --- | --- |
+| C/C/C/C | 4 | 0 | — |
+| F/C/C/C | 3 | 1 | ↔ C/C/C/F |
+| C/F/C/C | 3 | 1 | ↔ C/C/F/C |
+| C/C/F/C | 3 | 1 | ↔ C/F/C/C |
+| C/C/C/F | 3 | 1 | ↔ F/C/C/C |
+| ★ F/C/C/F | 2 | 2 | — (corren las dos del centro) |
+| C/F/F/C | 2 | 2 | — (corren las dos de los costados) |
+| F/F/C/C | 2 | 2 | ↔ C/C/F/F |
+| C/C/F/F | 2 | 2 | ↔ F/F/C/C |
+| F/C/F/C | 2 | 2 | ↔ C/F/C/F |
+| C/F/C/F | 2 | 2 | ↔ F/C/F/C |
+| F/F/F/C | 1 | 3 | ↔ C/F/F/F |
+| C/F/F/F | 1 | 3 | ↔ F/F/F/C |
+| F/F/C/F | 1 | 3 | ↔ F/C/F/F |
+| F/C/F/F | 1 | 3 | ↔ F/F/C/F |
+
+En total son **25 combinaciones**. Sin contar las que son la misma vista al revés, quedan **15 distintas**: 2 de 2 hojas, 5 de 3 hojas y 8 de 4 hojas.
+
+### Cómo la elige la vendedora (propuesta)
+
+1. Elige **cuántas hojas**: 2, 3 o 4.
+2. Aparece un **dibujo con las hojas** de izquierda a derecha, todas corredizas al inicio. Toca una hoja para cambiarla entre **corrediza (→)** y **fija (F)**, como en los dibujos del plano.
+3. El sistema no deja marcar todas como fijas.
+
+### Qué cambia en los materiales (propuesta para confirmar)
+
+El plano solo trae las fórmulas de **2 hojas corredizas**. Para 3 y 4 hojas, y para las fijas, propongo estas reglas. Con 2 hojas C/C dan **exactamente** lo mismo que el plano. Se usan estas letras:
+
+- **n** = hojas en total.
+- **c** = hojas corredizas.
+- **f** = hojas fijas.
+- **e** = encuentros entre hojas: **n − 1**.
+
+Ejemplo: **Serie 25**, 4 hojas F/C/C/F, **B = 2400**, **A = 1200**.
+
+| Pieza | Plano (2 hojas) | Regla para n hojas | Ejemplo 4 hojas F/C/C/F |
+| --- | --- | --- | --- |
+| 2501 Doble riel superior | 1 × (B − 16) | Igual | 1 × 2384 |
+| 2502 Doble riel inferior | 1 × (B − 16) | Igual | 1 × 2384 |
+| 2509 Jamba | 2 × A | Igual | 2 × 1200 |
+| 2504 Cabezal | 2 × (B/2 + 5) | n × (B + 10·e) ÷ n | 4 × 607.5 |
+| 2505 Zócalo | 2 × (B/2 + 3) | n × (B + 6·e) ÷ n | 4 × 604.5 |
+| 2510 Parante (lado de la hoja contra la jamba) | 2 × (A − 34) | Igual: solo hay 2, uno en cada costado | 2 × 1166 |
+| 2507 Traslapo (donde se cruzan dos hojas) | 2 × (A − 34) | 2·e × (A − 34) | 6 × 1166 |
+| Vidrio | 2 × (B/2 − 65) × (A − 127) | n paños de (cabezal − 70) × (A − 127) | 4 × 537.5 × 1073 |
+| Burlete del vidrio | 4A + 2B | 2·n·A + 2B | 14.4 m |
+| Felpa Systral | 6A + 4B | 3·n·A + 4B | 24 m |
+| Garrucha serie 25 | 4 | 2 × c | 4 |
+| Guía sup/inf 04 | 4 | 2 × c | 4 |
+| Cierre automático MR625 | 2 | 1 × c | 2 |
+| Tornillo flat 8x1" (marco) | 8 | Igual | 8 |
+| Tornillo pan 8x1" (hojas) | 8 | 4 × n | 16 |
+
+Por qué cada regla:
+
+- **Cabezal y zócalo:** con 2 hojas, las hojas suman B + 10 mm; ese "+10" es lo que se montan en el encuentro. Con más hojas hay más encuentros, así que cada uno suma lo mismo. El zócalo usa +6 por la misma razón (B/2 + 3).
+- **Vidrio:** en el plano, el paño mide 70 mm menos que el cabezal (B/2 + 5 − 70 = B/2 − 65). Uso esa misma diferencia.
+- **Parante y traslapo:** cada hoja tiene 2 laterales. Los 2 que van contra las jambas son parante; todos los demás van en un encuentro y son traslapo.
+- **Garrucha, guía y cierre:** solo para las hojas que **corren**, como hacía el Excel (garrucha 2 × Hm, cierre 1 × Hm).
+
+### Preguntas sobre las hojas
+
+1. **Reglas de arriba:** ¿así cortan en el taller las de 3 y 4 hojas? Si usan otra medida (por ejemplo, otro descuento para el cabezal), la pongo.
+2. **¿Todas las hojas del mismo ancho?** ¿O a veces la fija es más ancha que la corrediza?
+3. **Hoja fija:** ¿lleva garruchas, guías o cierre? ¿Cómo se sujeta: con tornillos al riel, con un tope o con otro accesorio?
+4. **Dos fijas juntas** (C/F/F/C, F/F/C…): ¿entre dos fijas también va traslapo, o un perfil distinto (por ejemplo, el **adaptador de hoja 2521**)?
+5. **3 o 4 hojas en la Serie 25:** ¿basta el **doble riel** o se necesita triple riel? En las Hermeti-K el plano usa **marco triple** (6005 y 8002) para C/C/C.
+6. **¿Las 25 combinaciones?** ¿Muestro todas o solo las que de verdad venden (por ejemplo, C/C, F/C, C/F, F/C/F, F/C/C/F, C/C/C)?
+7. **Paño fijo** (todas fijas): ¿también se cotiza en Proyectos? Si es así, sería otro tipo aparte.
+
+---
+
+## 2. Ventanas corredizas
+
+### 2.1 Serie 25
+
+Ejemplo del Excel para comprobar: **A 200, H 220, Q 1, Ht 2, Hm 2**. Da materiales S/ 1,033.98 + 35 % = **S/ 1,395.87** (con el vidrio a S/ 10 el pie²).
+
+**Aluminio** (metros = cm ÷ 100)
+| Código | Perfil | Cuánto | Por qué |
+| --- | --- | --- | --- |
+| 2501 | Doble riel superior | A | Va arriba, de lado a lado |
+| 2502 | Doble riel inferior | A | Va abajo, de lado a lado |
+| 2504 | Cabezal corrediza | A | Parte superior de las hojas |
+| 2505 | Zócalo | A | Parte inferior de las hojas |
+| 2507 | Traslape | H × Hm | Donde se cruzan las hojas que corren |
+| 2509 | Jamba | H × 2 | Los dos costados del marco |
+| 2510 | Cabezal lateral (en el Catálogo: "Parante") | H × 1.5 × Ht | ⚠️ ¿Por qué 1.5 por hoja? Una hoja tiene 2 laterales; habría que confirmar si no es H × 2 × Ht menos los traslapes |
+
+**Accesorios**
+| Accesorio | Cuánto | Por qué |
+| --- | --- | --- |
+| Burlete U-25 | 2A + 2·H·Ht (cm) | Sella el vidrio en cada hoja |
+| Garrucha regulable 25 | 2 × Hm | 2 ruedas por hoja que corre |
+| Guía plástica | 2 × Hm | Guía arriba de cada hoja que corre |
+| Felpa Systral | 4A + 3·H·Ht (cm) | Cierra el paso de aire y polvo |
+| Cierre embutir 25-20 | 1 × Hm | Seguro de cada hoja que corre |
+| Tornillos | (A + H) ÷ 100 + 8 × Ht | ⚠️ Fórmula distinta a las otras series (allí es (A + H) ÷ 100 × 4 + 7 × Hm) |
+| Tarugos | (A + H) ÷ 100 | ⚠️ En las otras series es × 4 |
+| Silicona | 2A + 2H (cm) | Sellado del marco a la pared |
+
+> ⚠️ **Error del Excel:** las garruchas, las guías y los cierres **no se multiplican por la cantidad Q**. Si cotizas 3 ventanas iguales, cobra garruchas para una sola. Lo corrijo.
+
+### 2.2 Serie 20
+Igual a la 25, con sus códigos y **sin el perfil lateral 2510**.
+
+| Código | Perfil | Cuánto |
+| --- | --- | --- |
+| 2001 | Doble riel superior | A |
+| 2002 | Doble riel inferior | A |
+| 2004 | Cabezal corrediza | A |
+| 2005 | Zócalo | A |
+| 2011 | Traslape | H × Hm |
+| 2009 | Jamba | H × 2 |
+
+**Accesorios:** burlete U-20 (2A + 2·H·Ht), garrucha 20 (2 × Hm), guía 20 (2 × Hm), felpa F10 (4A + 3·H·Ht), tornillos, tarugos y silicona como en la Serie 25.
+
+**Opciones:** cierre embutir 25-20 (1 × Hm) y/o cierre caracol 20 (1 × Hm).
+
+> ⚠️ En la 25 el cierre va siempre; en la 20 es opcional. ¿Es así?
+
+### 2.3 Serie 80 (Hermetik)
+| Código | Perfil | Cuánto | Cuándo |
+| --- | --- | --- | --- |
+| 8001 | Marco doble corredizo | 2A + 2H | Si Hm ≤ 2 |
+| 8002 | Marco triple corredizo | 2A + 2H | Si Hm ≥ 3 (necesita un tercer riel) |
+| 8003 | Traslape | H × Ht × 1.5 | ⚠️ En la 25 y la 20 el traslape es H × Hm |
+| 8005 | Marco de vidrio (hoja) | 2A + 2·H·Ht | Contorno de cada hoja |
+| 8004 | Adaptador | ⚠️ sin fórmula en el Excel | ¿Cuándo se usa? |
+| 8006 | Marco insulado | ⚠️ "FALTA" en el Excel | ¿Reemplaza al 8005 cuando el vidrio es insulado? |
+
+**Accesorios**
+| Accesorio | Cuánto |
+| --- | --- |
+| Burlete cuña EPDM 3 mm | 4A + 4·H·Ht (cm) |
+| Garrucha regulable 802 | 2 × Hm |
+| Escuadra de precisión | 4 por ventana |
+| Escuadra de alineamiento | 8 × Ht |
+| Felpa Hermeti-K con barrera | 4·A·Ht + 4·H·Ht (cm) |
+| Escuadra de ensamble Monticelli | 4 × Ht |
+| Guía plástica Hermeti-K | 2 × Hm |
+| Tornillos | (A + H) ÷ 100 × 4 + 7 × Hm |
+| Tarugos | (A + H) ÷ 100 × 4 |
+| Silicona | 2A + 2H (cm) |
+
+**Opciones de cierre** (una, por cada hoja que corre): multipunto Roto, multipunto con llave 1.8 m, o cierre embutir Giesse.
+
+> ⚠️ **Error del Excel:** en los tarugos el paréntesis está mal (`A/100 + H/100*4`). Lo corrijo a `(A + H) ÷ 100 × 4`.
+
+### 2.4 Serie 62 (Hermetik)
+Misma estructura que la 80.
+
+| Código | Perfil | Cuánto |
+| --- | --- | --- |
+| 6001 | Marco doble corredizo | 2A + 2H |
+| 6002 | Traslape de hoja | H × Ht × 1.5 |
+| 6003 | Marco de hoja monolítico | 2A + 2·H·Ht |
+| 6004 | Marco de hoja insulado | ⚠️ "FALTA" en el Excel (¿con vidrio insulado, en vez del 6003?) |
+
+**Accesorios:** los mismos de la Serie 80, salvo la felpa: **4·A·Ht + 3·H·Ht**. **Opciones de cierre:** multipunto Roto o cierre embutir.
+
+> ⚠️ **Errores del Excel:**
+> - Una columna dice "8004P" pero toma el precio del **doble riel 2502 de la Serie 25**. Lo quito.
+> - Los accesorios son los de la Serie 80. ¿Son los mismos de verdad, o la 62 lleva otros (otra garrucha, otra felpa)?
+
+---
+
+## 3. Ventanas proyectantes
+
+Aquí **Hm** = hojas que se abren (proyectantes) y **Ht** = paños en total.
+
+### 3.1 Serie 42 (Hermetik) y Serie 3831
+Las dos tienen la misma receta con distintos códigos.
+
+| Serie 42 | Serie 3831 | Perfil | Cuánto | Por qué |
+| --- | --- | --- | --- | --- |
+| 4209 | 173 | Marco | 2A + 2H | Contorno de la ventana |
+| 4202 | 176 | Marco de hoja (nave) | 2·Wh·Hm + 2·H·Hm | Contorno de cada hoja que abre |
+| 4203 | 177 | Junquillo | 2A + 2·H·Ht | Sujeta el vidrio de cada paño |
+| 4204 | 292 | Divisor | (Ht − 1) × H | Separa los paños entre sí |
+| 4225 | 416 | Nave | ⚠️ "DEPENDE", sin fórmula | ¿Cuándo va? |
+| 4206 | 172 | Junquillo insulado / marco | ⚠️ "FALTA" | ¿Con vidrio insulado? |
+
+**Accesorios**
+| Accesorio | Cuánto |
+| --- | --- |
+| Burlete doble contacto | Sin hojas que abren: (4A + 4H) × Ht. Con hojas: 4A + 8·H·Hm (cm) |
+| Manija para proyectante | 1 × Hm |
+| Brazo proyectante (par) | 1 × Hm, según el alto: **hasta 60 cm → brazo 40 cm**; **hasta 100 cm → 60 cm**; **200 cm o más → 95 cm** |
+| Tarugos | (A + H) ÷ 100 × 4 |
+| Tornillos | (A + H) ÷ 100 × 4 + 4 × Ht + 4 × Hm |
+| Silicona | 2A + 2H (cm) |
+
+> ⚠️ **Errores del Excel:**
+> - **Los brazos no cubren las hojas de 100 a 200 cm de alto:** el Excel no pone ningún brazo. ¿Qué brazo va ahí? ¿El de 95 cm?
+> - **Silicona:** paréntesis mal puesto (`2A + 2H × precio`). Lo corrijo.
+> - **Manijas y brazos no se multiplican por la cantidad Q.** Lo corrijo.
+> - **La hoja tiene una columna "Puentes" que no se usa en ningún cálculo.** Una nota del Excel dice: "Cuando el alto sobrepasa 125, obligatoriamente debe llevar puente". ¿Qué perfil es el puente y cuánto lleva?
+
+---
+
+## 4. Ventanas practicables (VLP46) y puerta plegadiza (VLE47)
+
+Hoy no existen las Series 46 y 47 en el Catálogo. En el Excel, el total de la VLP46 da **#REF!** y los precios de la VLE47 están en **0**: **no funcionan**.
+
+### 4.1 VLP46: seis tipos
+Batiente, oscilante u oscilobatiente, cada uno **normal** (junquillo para vidrio de 6–8 mm) o **insulado** (junquillo hasta 22 mm).
+
+| Código | Perfil | Cuánto | Cuándo |
+| --- | --- | --- | --- |
+| 4601 | Marco ventana | 2A + 2H | Siempre |
+| 4603 | Hoja apertura interior | 2A + 2·H·Ht | Siempre |
+| 4708 | Junquillo vidrio 6–8 mm | 2A + 2·H·Ht | Tipos normales |
+| 4709 | Junquillo insulado hasta 22 mm | 2A + 2·H·Ht | Tipos insulados |
+| 4605 | Travesaño | A | Opcional |
+| 4609 | Inversor | H × (hojas ÷ 2, redondeado abajo) | Donde se juntan dos hojas |
+
+**Accesorios:** escuadras de marco y hoja, burletes EPDM, pletina, tapas de inversor y manija van **siempre**. Además, según el tipo:
+- **Batiente:** kit de cierre y pasador de 2.ª hoja.
+- **Oscilante:** su manija y su seguro.
+- **Oscilobatiente:** kit de bisagras y manija (S/ 550), y el **compás según el ancho de la hoja** (38–55 cm, 55–90 cm, 90–120 cm o más de 120 cm).
+
+Son unos 20 accesorios; el detalle lo armo cuando confirmemos los precios.
+
+### 4.2 VLE47: puerta plegadiza
+- **Perfiles:** marco de puerta, zócalo, hoja, junquillos, rieles superior e inferior y el inversor 4609 entre hojas.
+- **Accesorios:** bisagras plegables (marco-hoja y hoja-inversor), garruchas plegables (normal, hoja final e inversor final), picaporte con contraseguro, escuadras, tapas y burletes.
+- En el Excel hay columnas marcadas como "DUDE": pendientes de definir.
+
+> ⚠️ **Para VLP46 y VLE47 necesito:**
+> - Crear las **Series 46 y 47** en el Catálogo, con sus perfiles.
+> - Que el CEO ponga los precios.
+> - Confirmar las columnas "DUDE".
+
+---
+
+## 5. Lo que falta en el Catálogo
+
+Solo **67 de 478** productos tienen precio. Sin precio, un proyecto no se puede calcular. Faltan:
+
+1. **Precios** de los perfiles de las Series 20, 42 y 80 (ya existen, sin precio).
+2. **Accesorios de proyecto que no existen:**
+   - Felpas (Systral, F10, Hermeti-K).
+   - Burletes (U-20, U-25, cuña EPDM, doble contacto).
+   - Escuadras (precisión, alineamiento, ensamble).
+   - Guías plásticas.
+   - Cierres (embutir, multipunto, caracol).
+   - Tarugos.
+3. **Series 46 y 47** con sus perfiles y accesorios.
+4. **Venta por metro:** felpas, burletes y silicona se compran por rollo o tubo, pero en un proyecto se cobran por metro. En el Catálogo debería figurar el **precio por metro** (como hace el Excel: rollo de 250 m a S/ 160 → S/ 0.64 el metro).
+
+---
+
+## 6. Preguntas para decidir
+
+1. **Vidrio:** ¿precio del vidrio elegido (propuesta) o fijo como en el Excel?
+2. **Redondeo:** ¿hacia arriba a 5 cm, igual que Cotizar?
+3. **Serie 25:** ¿el perfil 2510 lleva H × 1.5 por hoja? ¿Por qué 1.5?
+4. **Traslape:** ¿H × Hm (Series 25 y 20) o H × Ht × 1.5 (Series 80 y 62)? ¿Son de verdad distintos?
+5. **Serie 62:** ¿lleva los mismos accesorios que la 80?
+6. **Proyectantes:** ¿qué brazo va con hojas de 100 a 200 cm de alto? ¿Qué perfil es el **puente** y desde qué alto?
+7. **Perfiles "FALTA" o "DEPENDE"** (8004, 8006, 6004, 4225, 4206, 416, 172): ¿cuándo se usa cada uno?
+8. **Recargos:** ¿un solo 10/10/15 para todos los modelos, o el CEO puede poner otro por modelo? Por ejemplo, una mampara alta tiene más riesgo que una ventana chica.
