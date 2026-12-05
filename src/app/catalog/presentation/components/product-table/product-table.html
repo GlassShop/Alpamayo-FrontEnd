@@ -58,8 +58,18 @@
                   <input class="al-input pt-input" type="number" min="0.01" step="0.01" inputmode="decimal"
                          [value]="product.publicPrice?.toFixed(2) ?? ''"
                          [placeholder]="'catalog.prices.unset' | translate"
-                         [attr.aria-label]="product.name + ' — ' + ('catalog.products.public-price' | translate)"
+                         [attr.aria-label]="product.name + ' — ' + ((product.saleUnit === 'ROLL' ? 'catalog.products.roll.price-label' : 'catalog.products.public-price') | translate)"
                          (change)="onPriceCommit(product, $event)" (keydown.enter)="$any($event.target).blur()"/>
+                  @if (product.saleUnit === 'ROLL') {
+                    <span class="pt-unit">/ {{ 'catalog.products.unit.ROLL' | translate }}</span>
+                    <label class="pt-roll">
+                      <input class="al-input pt-input pt-meters" type="number" min="0.01" step="0.01" inputmode="decimal"
+                             [value]="product.rollMeters ?? ''" placeholder="m"
+                             [attr.aria-label]="product.name + ' — ' + ('catalog.products.roll.meters-label' | translate)"
+                             (change)="onRollMetersCommit(product, $event)" (keydown.enter)="$any($event.target).blur()"/>
+                      <span class="pt-unit">m</span>
+                    </label>
+                  }
                   @if (history.hasHistory(product.id)) {
                     <button type="button" class="al-icon-btn" (click)="showHistory(product.id)"
                             [matTooltip]="'catalog.history.see' | translate"
@@ -70,8 +80,19 @@
                 </div>
               } @else if (product.publicPrice !== null) {
                 S/ {{ product.publicPrice | number:'1.2-2' }}
+                @if (product.saleUnit === 'ROLL') { <span class="pt-unit">/ {{ 'catalog.products.unit.ROLL' | translate }}</span> }
               } @else {
                 <span class="al-muted">{{ 'catalog.prices.unset' | translate }}</span>
+              }
+              @if (product.saleUnit === 'ROLL') {
+                <span class="pt-roll-note">
+                  @if (product.rollMeters !== null) {
+                    {{ 'catalog.products.roll.meters-short' | translate: {meters: (product.rollMeters | number:'1.0-2')} }}
+                    @if (perMeter(product); as price) { · {{ 'catalog.products.roll.per-meter' | translate: {price: (price | number:'1.2-4')} }} }
+                  } @else {
+                    <span class="pt-roll-missing">{{ 'catalog.products.roll.no-meters' | translate }}</span>
+                  }
+                </span>
               }
             </td>
             @if (canAdd()) {

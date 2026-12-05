@@ -30,8 +30,8 @@ function fakeCatalog() {
 /** Fake product catalog: one aluminium bar and one accessory. */
 function fakeProducts() {
   const products = signal<Product[]>([
-    {id: 10, category: 'ALUMINUM_SERIES', code: '6001', name: 'Marco doble corredizo', seriesId: 1, brand: '', weightClass: null, glassTypeId: null, widthCm: null, heightCm: null, publicPrice: 85},
-    {id: 11, category: 'ACCESSORY', code: '', name: 'Garrucha', brand: 'Parma', seriesId: null, weightClass: null, glassTypeId: null, widthCm: null, heightCm: null, publicPrice: null},
+    {id: 10, category: 'ALUMINUM_SERIES', code: '6001', name: 'Marco doble corredizo', seriesId: 1, brand: '', weightClass: null, glassTypeId: null, widthCm: null, heightCm: null, saleUnit: 'BAR', rollMeters: null, publicPrice: 85},
+    {id: 11, category: 'ACCESSORY', code: '', name: 'Garrucha', brand: 'Parma', seriesId: null, weightClass: null, glassTypeId: null, widthCm: null, heightCm: null, saleUnit: 'UNIT', rollMeters: null, publicPrice: null},
   ]);
   return {products, product: (id: number) => products().find(p => p.id === id)};
 }

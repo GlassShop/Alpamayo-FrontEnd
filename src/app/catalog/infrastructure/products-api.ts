@@ -53,6 +53,12 @@ export class ProductsApi extends BaseApi {
       .pipe(map(r => this.assembler.toEntityFromResource(r)));
   }
 
+  /** Sets how many metres one roll has (CEO); the price per metre follows from it. */
+  setRollMeters(product: Product, rollMeters: number): Observable<Product> {
+    return this.http.patch<ProductResource>(`${this.productsUrl}/${product.id}`, {rollMeters})
+      .pipe(map(r => this.assembler.toEntityFromResource(r)));
+  }
+
   /** GET /product-price-history (CEO only), newest first. */
   getPriceHistory(): Observable<ProductPriceChange[]> {
     return this.http.get<ProductPriceChangeResource[]>(this.historyUrl).pipe(map(list => list.map(toProductPriceChange)));

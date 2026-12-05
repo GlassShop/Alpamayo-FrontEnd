@@ -40,6 +40,7 @@ export class NewProductForm {
     name: new FormControl('', {nonNullable: true, validators: [Validators.required]}),
     seriesId: new FormControl<number | null>(null),
     brand: new FormControl('', {nonNullable: true}),
+    byRoll: new FormControl(false, {nonNullable: true}),
     weightClass: new FormControl<WeightClass>('LIGHT', {nonNullable: true}),
     glassTypeId: new FormControl<number | null>(null),
     widthCm: new FormControl<number | null>(null),
@@ -77,8 +78,9 @@ export class NewProductForm {
     }
     this.products.createProduct({
       category: this.category(), code: value.code, name: value.name,
-      seriesId: value.seriesId === null ? null : Number(value.seriesId), brand: value.brand, weightClass: value.weightClass
+      seriesId: value.seriesId === null ? null : Number(value.seriesId), brand: value.brand, weightClass: value.weightClass,
+      byRoll: this.hasBrand() && value.byRoll
     });
-    this.form.reset({code: '', name: '', seriesId: value.seriesId, brand: '', weightClass: 'LIGHT', glassTypeId: value.glassTypeId});
+    this.form.reset({code: '', name: '', seriesId: value.seriesId, brand: '', byRoll: value.byRoll, weightClass: 'LIGHT', glassTypeId: value.glassTypeId});
   }
 }

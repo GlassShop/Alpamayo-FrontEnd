@@ -2,7 +2,7 @@ import {computed, inject, Injectable, signal} from '@angular/core';
 import {forkJoin, Observable, tap} from 'rxjs';
 import {ProductsApi} from '../infrastructure/products-api';
 import {Series} from '../domain/model/series.entity';
-import {Product, ProductCategory, WeightClass} from '../domain/model/product.entity';
+import {Product, ProductCategory, SALE_UNIT, WeightClass} from '../domain/model/product.entity';
 
 /** Data typed to add a product to the sale catalog (without price). */
 export interface NewProduct {
@@ -12,6 +12,8 @@ export interface NewProduct {
   seriesId: number | null;
   brand: string;
   weightClass: WeightClass | null;
+  /** Only for accessories: bought and priced by the roll (pile, gaskets); the CEO sets the price of the roll and its metres. */
+  byRoll?: boolean;
   /** Only for a whole glass sheet: its glass type and size. */
   glassTypeId?: number | null;
   widthCm?: number | null;
@@ -106,6 +108,19 @@ export class ProductsStore {
     });
   }
 
+  /** Sets the metres of one roll of a product sold by the roll (CEO only). */
+  setRollMeters(productId: number, rollMeters: number): void {
+    const existing = this.product(productId);
+    if (!existing || existing.saleUnit !== 'ROLL') return;
+    if (!Number.isFinite(rollMeters) || rollMeters <= 0) {
+      this.errorSignal.set('catalog.products.error.invalid-roll');
+      return;
+    }
+    if (existing.rollMeters === rollMeters) return;
+    this.save(this.api.setRollMeters(existing, rollMeters), saved =>
+      this.productsSignal.update(list => list.map(p => p.id === saved.id ? saved : p)));
+  }
+
   /** Adds a product without price; the CEO prices it afterwards. */
   createProduct(input: NewProduct): void {
     if (input.category === 'GLASS_SHEET') { this.createSheet(input); return; }
@@ -125,10 +140,12 @@ export class ProductsStore {
       this.errorSignal.set('catalog.products.error.duplicate');
       return;
     }
+    const byRoll = input.category === 'ACCESSORY' && !!input.byRoll;
     this.save(this.api.createProduct({
       id: 0, category: input.category, code, name, seriesId, brand,
       weightClass: input.category === 'ALUMINUM_TRADITIONAL' ? input.weightClass : null,
-      glassTypeId: null, widthCm: null, heightCm: null, publicPrice: null
+      glassTypeId: null, widthCm: null, heightCm: null,
+      saleUnit: byRoll ? 'ROLL' : SALE_UNIT[input.category], rollMeters: null, publicPrice: null
     }), saved => this.productsSignal.update(list => [...list, saved]));
   }
 
@@ -149,7 +166,7 @@ export class ProductsStore {
     }
     this.save(this.api.createProduct({
       id: 0, category: 'GLASS_SHEET', code: '', name, seriesId: null, brand: '', weightClass: null,
-      glassTypeId, widthCm, heightCm, publicPrice: null
+      glassTypeId, widthCm, heightCm, saleUnit: 'SHEET', rollMeters: null, publicPrice: null
     }), saved => this.productsSignal.update(list => [...list, saved]));
   }
 

@@ -1,5 +1,5 @@
 import {BaseResource, BaseResponse} from '../../shared/infrastructure/base-response';
-import {ProductCategory, WeightClass} from '../domain/model/product.entity';
+import {ProductCategory, SaleUnit, WeightClass} from '../domain/model/product.entity';
 
 export interface SeriesResource extends BaseResource {
   name: string;
@@ -16,6 +16,9 @@ export interface ProductResource extends BaseResource {
   glassTypeId?: number | null;
   widthCm?: number | null;
   heightCm?: number | null;
+  /** Stored only when it differs from the category's unit (ROLL). */
+  saleUnit?: SaleUnit | null;
+  rollMeters?: number | null;
   publicPrice?: number | null;
 }
 export interface ProductsResponse extends BaseResponse { products: ProductResource[]; }

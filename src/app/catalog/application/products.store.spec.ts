@@ -15,6 +15,7 @@ const products = [
   {id: 11, category: 'ALUMINUM_SERIES', code: '6001', name: 'Marco doble corredizo', seriesId: 3, publicPrice: 190},
   {id: 12, category: 'ALUMINUM_SERIES', code: '8001', name: 'Marco doble corredizo', seriesId: 1, publicPrice: null},
   {id: 20, category: 'ACCESSORY', name: 'Bisagra 3" x 3"', brand: 'Parma', publicPrice: null},
+  {id: 21, category: 'ACCESSORY', name: 'Felpa F-10 China', saleUnit: 'ROLL', rollMeters: null, publicPrice: 160},
 ];
 
 describe('ProductsStore', () => {
@@ -42,6 +43,35 @@ describe('ProductsStore', () => {
     expect(accessory).toMatchObject({code: '', seriesId: null, weightClass: null, brand: 'Parma', publicPrice: null});
   });
 
+  it('takes the unit of the category unless the product is sold by the roll', () => {
+    loadProducts();
+    expect(store.product(11)).toMatchObject({saleUnit: 'BAR', rollMeters: null});
+    expect(store.product(20)).toMatchObject({saleUnit: 'UNIT', rollMeters: null});
+    expect(store.product(21)).toMatchObject({saleUnit: 'ROLL', rollMeters: null});
+  });
+
+  it('sets the metres of a roll with PATCH, and only for products sold by the roll', () => {
+    loadProducts();
+    store.setRollMeters(20, 100);
+    store.setRollMeters(21, 0);
+    expect(store.error()).toBe('catalog.products.error.invalid-roll');
+    store.setRollMeters(21, 250);
+    const req = http.expectOne(`${PRODUCTS}/21`);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({rollMeters: 250});
+    req.flush({...products[4], rollMeters: 250});
+    expect(store.product(21)?.rollMeters).toBe(250);
+  });
+
+  it('adds an accessory sold by the roll, without price nor metres', () => {
+    loadProducts();
+    store.createProduct({category: 'ACCESSORY', code: '', name: 'Burlete cuña EPDM', seriesId: null, brand: '', weightClass: null, byRoll: true});
+    const req = http.expectOne(PRODUCTS);
+    expect(req.request.body).toMatchObject({category: 'ACCESSORY', name: 'Burlete cuña EPDM', saleUnit: 'ROLL', rollMeters: null, publicPrice: null});
+    req.flush({id: 22, ...req.request.body});
+    expect(store.product(22)?.saleUnit).toBe('ROLL');
+  });
+
   it('reports a failed load', () => {
     store.load();
     http.expectOne(SERIES).flush({}, {status: 500, statusText: 'Error'});
@@ -53,7 +83,7 @@ describe('ProductsStore', () => {
     loadProducts();
     expect(store.byCategory('ALUMINUM_SERIES').map(p => p.code)).toEqual(['6001', '6002', '8001']);
     expect(store.missingPrices('ALUMINUM_SERIES')).toBe(1);
-    expect(store.missingPrices('ACCESSORY')).toBe(1);
+    expect(store.missingPrices('ACCESSORY')).toBe(1); // the roll already has its price
   });
 
   it('sets a public price with PATCH and the reason for the history', () => {
@@ -89,8 +119,8 @@ describe('ProductsStore', () => {
     const req = http.expectOne(PRODUCTS);
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({category: 'ACCESSORY', code: '', name: 'Pestillo', seriesId: null, brand: 'Alemar', weightClass: null, glassTypeId: null, widthCm: null, heightCm: null, publicPrice: null});
-    req.flush({id: 21, ...req.request.body});
-    expect(store.byCategory('ACCESSORY').length).toBe(2);
+    req.flush({id: 23, ...req.request.body});
+    expect(store.byCategory('ACCESSORY').length).toBe(3);
   });
 
   it('adds a whole glass sheet by glass type and size, and refuses the same sheet twice', () => {

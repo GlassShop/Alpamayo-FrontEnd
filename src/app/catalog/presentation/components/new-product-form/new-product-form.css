@@ -6,3 +6,4 @@
 .np-add { flex-shrink: 0; }
 .np-hint { margin: 0; font-size: .8rem; }
 @media (max-width: 640px) { .np-short { flex: 1 1 100% !important; } .np-add { width: 100%; } }
+.np-check { display: inline-flex; align-items: center; gap: 6px; height: 40px; font-size: .85rem; white-space: nowrap; cursor: pointer; }

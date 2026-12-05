@@ -5,7 +5,7 @@ import {MatTooltipModule} from '@angular/material/tooltip';
 import {TranslatePipe} from '@ngx-translate/core';
 import {ProductsStore} from '../../../application/products.store';
 import {ProductPriceHistoryStore} from '../../../application/product-price-history.store';
-import {Product, ProductCategory, SALE_UNIT, sheetSize} from '../../../domain/model/product.entity';
+import {pricePerMeter, Product, ProductCategory, SALE_UNIT, sheetSize} from '../../../domain/model/product.entity';
 import {QUOTE_CART} from '../../../application/quote-cart';
 import {IamStore} from '../../../../iam/application/iam.store';
 
@@ -92,6 +92,20 @@ export class ProductTable {
     const value = Math.round(field.valueAsNumber * 100) / 100;
     if (value === product.publicPrice) return;
     this.products.setPublicPrice(product.id, value, this.reason() || undefined);
+    if (!(value > 0)) restore();
+  }
+
+  /** Price of one metre of a product sold by the roll, or null until the roll has price and metres. */
+  perMeter(product: Product): number | null { return pricePerMeter(product); }
+
+  /** Saves the metres of a roll when the CEO leaves the cell or presses Enter, only if they changed. */
+  onRollMetersCommit(product: Product, event: Event): void {
+    const field = event.target as HTMLInputElement;
+    const restore = () => field.value = product.rollMeters === null ? '' : String(product.rollMeters);
+    if (field.value === '') { restore(); return; }
+    const value = Math.round(field.valueAsNumber * 100) / 100;
+    if (value === product.rollMeters) return;
+    this.products.setRollMeters(product.id, value);
     if (!(value > 0)) restore();
   }
 

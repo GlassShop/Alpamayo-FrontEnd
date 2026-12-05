@@ -31,6 +31,8 @@
         @if (hasBrand()) {
           <label class="al-field np-short"><span class="al-label">{{ 'catalog.products.brand' | translate }} ({{ 'agenda.optional' | translate }})</span>
             <input class="al-input" formControlName="brand" placeholder="Parma"/></label>
+          <label class="np-check" [title]="'catalog.products.roll.by-roll-hint' | translate">
+            <input type="checkbox" formControlName="byRoll"/>{{ 'catalog.products.roll.by-roll' | translate }}</label>
         }
         @if (hasWeight()) {
           <label class="al-field np-short"><span class="al-label">{{ 'catalog.products.weight' | translate }}</span>

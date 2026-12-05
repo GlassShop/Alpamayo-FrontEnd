@@ -14,10 +14,14 @@ export type WeightClass = 'LIGHT' | 'SEMI_HEAVY' | 'HEAVY';
 
 export const WEIGHT_CLASSES: readonly WeightClass[] = ['LIGHT', 'SEMI_HEAVY', 'HEAVY'];
 
-/** What one unit of the public price is: a whole bar, a piece or a whole sheet. */
-export type SaleUnit = 'BAR' | 'UNIT' | 'SHEET';
+/** What one unit of the public price is: a whole bar, a piece, a whole sheet or a whole roll. */
+export type SaleUnit = 'BAR' | 'UNIT' | 'SHEET' | 'ROLL';
 
-/** Aluminium is sold by the bar, accessories by the piece, glass, acrylics and panels by the sheet. */
+/**
+ * Usual unit of each category: aluminium is sold by the bar, accessories by the
+ * piece, glass, acrylics and panels by the sheet. Some accessories (pile weather
+ * strips, gaskets) are sold by the ROLL instead: see {@link Product.saleUnit}.
+ */
 export const SALE_UNIT: Readonly<Record<ProductCategory, SaleUnit>> = {
   GLASS_SHEET: 'SHEET',
   ALUMINUM_SERIES: 'BAR',
@@ -50,8 +54,22 @@ export interface Product extends BaseEntity {
   /** Only for GLASS_SHEET: size of the whole sheet. */
   widthCm: number | null;
   heightCm: number | null;
-  /** Price per bar, piece or sheet, IGV included; null until the CEO sets it. */
+  /** What the public price is for: the category's unit, or ROLL for accessories bought by the roll. */
+  saleUnit: SaleUnit;
+  /** Only for ROLL: metres in one roll, set by the CEO with the price of the roll; null until set. */
+  rollMeters: number | null;
+  /** Price per bar, piece, sheet or roll, IGV included; null until the CEO sets it. */
   publicPrice: number | null;
+}
+
+/**
+ * Price of one metre of a product sold by the roll (price of the roll ÷ metres
+ * in it), e.g. a roll of 250 m at S/ 160 → S/ 0.64; null until both are set.
+ * Projects charge pile and gaskets by the metre.
+ */
+export function pricePerMeter(product: Pick<Product, 'saleUnit' | 'rollMeters' | 'publicPrice'>): number | null {
+  if (product.saleUnit !== 'ROLL' || product.publicPrice === null || !product.rollMeters) return null;
+  return product.publicPrice / product.rollMeters;
 }
 
 /** "6001 Marco doble corredizo", "Bisagra 3" x 3" · Parma" or "Templado 8 mm incoloro · 330 × 214 cm". */

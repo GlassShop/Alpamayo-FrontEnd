@@ -12,6 +12,12 @@
 .pt-price { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pt-cell { display: inline-flex; align-items: center; justify-content: flex-end; }
 .pt-input { width: 110px; text-align: right; background: var(--al-surface); }
+/* Sold by the roll: price of the roll, its metres and the resulting price per metre. */
+.pt-cell .pt-unit { margin: 0 6px 0 4px; font-size: .78rem; color: var(--al-text-muted); }
+.pt-roll { display: inline-flex; align-items: center; }
+.pt-meters { width: 72px; }
+.pt-roll-note { display: block; margin-top: 3px; font-size: .74rem; font-weight: 400; color: var(--al-text-muted); }
+.pt-roll-missing { color: var(--al-warning, #b45309); font-weight: 600; }
 .pt-gap { display: inline-block; width: 34px; flex-shrink: 0; }
 .pt-add-cell { width: 1%; white-space: nowrap; }
 .pt-add { height: 32px; padding: 0 10px; font-size: .78rem; }
