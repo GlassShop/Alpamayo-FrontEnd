@@ -8,6 +8,8 @@ import {QuotingStore} from '../../../application/quoting.store';
 import {CatalogStore} from '../../../../catalog/application/catalog.store';
 import {COMPANY_PROFILE} from '../../../../shared/domain/model/company-profile';
 import {QuoteActions} from '../../quote-actions';
+import {CURRENT_QUOTE_PATH} from '../../quote-cart.adapter';
+import {paymentCoverage} from '../../../domain/model/quote-payment.entity';
 
 /**
  * Printable quote for the customer. "Imprimir / Guardar PDF" uses the
@@ -30,6 +32,12 @@ export class QuotePrint implements OnInit {
   readonly company = COMPANY_PROFILE;
   readonly actions = inject(QuoteActions);
 
+  /** Advance plus payments, and the balance left. */
+  readonly coverage = computed(() => {
+    const quote = this.store.current();
+    return quote ? paymentCoverage(quote) : null;
+  });
+
   /** Last day the quote is valid. */
   readonly validUntil = computed(() => {
     const quote = this.store.current();
@@ -50,6 +58,6 @@ export class QuotePrint implements OnInit {
     const quote = this.store.current();
     if (!quote || !this.actions.canEdit(quote)) return;
     this.quoting.loadForEditing(quote);
-    this.router.navigate(['/cotizador']).then();
+    this.router.navigate([CURRENT_QUOTE_PATH]).then();
   }
 }

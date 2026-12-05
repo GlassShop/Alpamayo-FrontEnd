@@ -54,3 +54,5 @@ a.al-btn { text-decoration: none; }
   .qp-doc { border: none; padding: 0; }
   .qp-doc * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+.qp-proforma-note { margin: 24px 0 0; font-size: .85rem; color: var(--al-text-muted); }

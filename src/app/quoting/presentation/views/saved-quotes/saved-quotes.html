@@ -13,7 +13,11 @@
   </div>
 }
 
-<section class="al-card">
+<app-tab-bar class="sl-tabs" idPrefix="sl" [tabs]="tabs()" [active]="store.kindFilter()" (selected)="setKind($event)"
+             [label]="'quotes.kinds.tabs' | translate"/>
+<p class="sl-kind-hint">{{ ('quotes.kinds.list-hint.' + store.kindFilter()) | translate }}</p>
+
+<section class="al-card" role="tabpanel" id="sl-panel" [attr.aria-labelledby]="'sl-tab-' + store.kindFilter()">
   <div class="al-card-header sl-toolbar">
     <label class="sl-search">
       <mat-icon aria-hidden="true">search</mat-icon>
@@ -21,14 +25,16 @@
       <input class="al-input" type="search" [value]="store.search()" (input)="onSearch($event)"
              [placeholder]="'quotes.list.search' | translate"/>
     </label>
-    <label class="sl-seller">
-      <span class="al-label">{{ 'quotes.sale.state' | translate }}</span>
-      <select class="al-select" (change)="onStatus($event)">
-        @for (s of statuses; track s) {
-          <option [value]="s" [selected]="store.statusFilter() === s">{{ ('quotes.sale.filter.' + s) | translate }}</option>
-        }
-      </select>
-    </label>
+    @if (isContracts()) {
+      <label class="sl-seller">
+        <span class="al-label">{{ 'quotes.sale.state' | translate }}</span>
+        <select class="al-select" (change)="onStatus($event)">
+          @for (s of statuses; track s) {
+            <option [value]="s" [selected]="store.statusFilter() === s">{{ ('quotes.sale.filter.' + s) | translate }}</option>
+          }
+        </select>
+      </label>
+    }
     @if (iam.can('quotes.view-all')) {
       <label class="sl-seller">
         <span class="al-label">{{ 'quotes.seller' | translate }}</span>
@@ -49,76 +55,120 @@
       <table class="al-table">
         <thead>
           <tr>
-            <th>{{ 'quotes.number' | translate }}</th>
-            <th>{{ 'quotes.date' | translate }}</th>
+            <th>{{ 'quotes.list.col-quote' | translate }}</th>
             <th>{{ 'quotes.customer' | translate }}</th>
-            @if (iam.can('quotes.view-all')) { <th>{{ 'quotes.seller' | translate }}</th> }
             <th class="al-num">{{ 'quotes.total' | translate }}</th>
-            @if (iam.can('quotes.view-all')) { <th class="al-num">{{ 'quotes.list.discount' | translate }}</th> }
-            <th class="al-num">{{ 'quotes.advance' | translate }}</th>
-            <th class="al-num">{{ 'quotes.balance' | translate }}</th>
+            @if (isContracts()) {
+              <th class="al-num">{{ 'quotes.payments.paid' | translate }}</th>
+              <th>{{ 'quotes.payments.coverage' | translate }}</th>
+              <th class="al-num">{{ 'quotes.balance' | translate }}</th>
+            } @else if (store.kindFilter() === 'PROFORMA') {
+              <th>{{ 'quotes.kinds.valid-until' | translate }}</th>
+            } @else {
+              <th>{{ 'quotes.kinds.paid-with' | translate }}</th>
+            }
+            <th>{{ 'quotes.list.col-state' | translate }}</th>
             <th class="al-num"><span class="sr-only">{{ 'quoting.col-actions' | translate }}</span></th>
           </tr>
         </thead>
         <tbody>
-          @for (quote of store.quotes(); track quote.id) {
+          @for (row of rows(); track row.quote.id) {
             <tr>
               <td>
-                <a class="sl-number" [routerLink]="['/cotizaciones', quote.id]">{{ quote.number }}</a>
-                @if (quote.status === 'SOLD') { <span class="al-pill al-pill--success sl-state">{{ 'quotes.sale.sold' | translate }}</span> }
+                <a class="sl-number" [routerLink]="['/cotizaciones', row.quote.id]">{{ row.quote.number }}</a>
+                @if (row.quote.fromProforma; as from) { <span class="sl-from">{{ 'quotes.kinds.from' | translate: {number: from.number} }}</span> }
+                <span class="sl-meta">{{ row.quote.createdAt | date:'dd/MM/yyyy HH:mm' }}@if (iam.can('quotes.view-all')) { · {{ row.quote.seller.fullName }} }</span>
               </td>
-              <td>{{ quote.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
               <td>
-                <span class="sl-customer">{{ quote.customer.name }}</span>
-                <span class="al-muted sl-doc">{{ quote.customer.docType }} {{ quote.customer.docNumber }}</span>
+                @if (row.quote.customer.name) {
+                  <span class="sl-customer">{{ row.quote.customer.name }}</span>
+                } @else {
+                  <span class="sl-customer sl-customer--none">{{ 'quotes.kinds.no-customer' | translate }}</span>
+                }
+                @if (row.quote.customer.docNumber) { <span class="sl-meta">{{ row.quote.customer.docType }} {{ row.quote.customer.docNumber }}</span> }
+                @else if (row.quote.customer.phone) { <span class="sl-meta">{{ row.quote.customer.phone }}</span> }
               </td>
-              @if (iam.can('quotes.view-all')) { <td>{{ quote.seller.fullName }}</td> }
-              <td class="al-num">S/ {{ quote.total | number:'1.2-2' }}</td>
-              @if (iam.can('quotes.view-all')) {
-                <td class="al-num">
-                  @if (discount(quote); as off) { <span class="sl-discount" [matTooltip]="'quotes.list.discount-hint' | translate">− S/ {{ off | number:'1.2-2' }}</span> }
-                  @else { <span class="al-muted">—</span> }
+              <td class="al-num">
+                <strong class="sl-money">S/ {{ row.quote.total | number:'1.2-2' }}</strong>
+                @if (iam.can('quotes.view-all')) {
+                  @if (discount(row.quote); as off) { <span class="sl-discount" [matTooltip]="'quotes.list.discount-hint' | translate">− S/ {{ off | number:'1.2-2' }}</span> }
+                }
+              </td>
+              @if (isContracts()) {
+              <td class="al-num"><span class="sl-money sl-paid">S/ {{ row.coverage.paid | number:'1.2-2' }}</span></td>
+              <td>
+                <div class="sl-coverage" [attr.data-state]="row.coverage.state">
+                  <span class="sl-bar" role="meter" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="row.coverage.percent"
+                        [attr.aria-label]="('quotes.payments.coverage' | translate) + ' ' + row.quote.number">
+                    <span class="sl-bar-fill" [style.width.%]="row.coverage.percent"></span>
+                  </span>
+                  <span class="sl-percent">{{ row.coverage.percent }}%</span>
+                </div>
+              </td>
+              <td class="al-num">
+                <span class="sl-money" [class.sl-due]="row.coverage.balance > 0">S/ {{ row.coverage.balance | number:'1.2-2' }}</span>
+              </td>
+              } @else if (store.kindFilter() === 'PROFORMA') {
+                <td><span class="sl-money">{{ row.validUntil | date:'dd/MM/yyyy' }}</span></td>
+              } @else {
+                <td>
+                  @if (row.quote.paymentMethod) { <span class="sl-customer">{{ 'quotes.payment.' + row.quote.paymentMethod | translate }}</span> }
+                  <span class="sl-meta">{{ row.quote.sale?.siteName ?? row.quote.cancelledSales.at(-1)?.siteName }}</span>
                 </td>
               }
-              <td class="al-num">S/ {{ quote.advance | number:'1.2-2' }}</td>
-              <td class="al-num">
-                @if (quote.balance > 0) { <strong>S/ {{ quote.balance | number:'1.2-2' }}</strong> }
-                @else { <span class="al-pill al-pill--success">{{ 'quotes.list.paid' | translate }}</span> }
+              <td>
+                <span class="sl-status" [attr.data-state]="row.state">{{ 'quotes.list.state.' + row.state | translate }}</span>
+                @if (row.quote.convertedTo; as to) {
+                  <a class="sl-to" [routerLink]="['/cotizaciones', to.id]">{{ 'quotes.kinds.to' | translate: {number: to.number} }}</a>
+                }
               </td>
               <td class="al-num sl-actions">
-                <a class="al-icon-btn" [routerLink]="['/cotizaciones', quote.id]"
-                   [matTooltip]="'quotes.print' | translate" [attr.aria-label]="('quotes.print' | translate) + ' ' + quote.number">
+                @if (actions.canConvert(row.quote)) {
+                  <button class="al-icon-btn sl-convert" (click)="actions.convert(row.quote)"
+                          [matTooltip]="'quotes.kinds.convert' | translate" [attr.aria-label]="('quotes.kinds.convert' | translate) + ' ' + row.quote.number">
+                    <mat-icon>handshake</mat-icon>
+                  </button>
+                }
+                @if (actions.hasPayments(row.quote)) {
+                  <button class="al-icon-btn sl-pay" [class.sl-pay--due]="actions.canAddPayment(row.quote)" (click)="actions.payments(row.quote)"
+                          [matTooltip]="(actions.canAddPayment(row.quote) ? 'quotes.payments.record' : 'quotes.payments.see') | translate"
+                          [attr.aria-label]="('quotes.payments.see' | translate) + ' ' + row.quote.number">
+                    <mat-icon>payments</mat-icon>
+                  </button>
+                }
+                <a class="al-icon-btn" [routerLink]="['/cotizaciones', row.quote.id]"
+                   [matTooltip]="'quotes.print' | translate" [attr.aria-label]="('quotes.print' | translate) + ' ' + row.quote.number">
                   <mat-icon>print</mat-icon>
                 </a>
-                @if (actions.canEdit(quote)) {
-                  <button class="al-icon-btn" (click)="edit(quote)"
-                          [matTooltip]="'quotes.list.edit' | translate" [attr.aria-label]="('quotes.list.edit' | translate) + ' ' + quote.number">
+                @if (actions.canEdit(row.quote)) {
+                  <button class="al-icon-btn" (click)="edit(row.quote)"
+                          [matTooltip]="'quotes.list.edit' | translate" [attr.aria-label]="('quotes.list.edit' | translate) + ' ' + row.quote.number">
                     <mat-icon>edit</mat-icon>
                   </button>
                 }
-                @if (actions.canSell(quote)) {
-                  <button class="al-icon-btn" (click)="actions.sell(quote)"
-                          [matTooltip]="'quotes.sale.mark' | translate" [attr.aria-label]="('quotes.sale.mark' | translate) + ' ' + quote.number">
+                @if (actions.canSell(row.quote)) {
+                  <button class="al-icon-btn" (click)="actions.sell(row.quote)"
+                          [matTooltip]="'quotes.sale.mark' | translate" [attr.aria-label]="('quotes.sale.mark' | translate) + ' ' + row.quote.number">
                     <mat-icon>point_of_sale</mat-icon>
                   </button>
                 }
-                @if (actions.canCancelSale(quote)) {
-                  <button class="al-icon-btn al-icon-btn--danger" (click)="actions.cancelSale(quote)"
-                          [matTooltip]="'quotes.sale.cancel' | translate" [attr.aria-label]="('quotes.sale.cancel' | translate) + ' ' + quote.number">
+                @if (actions.canCancelSale(row.quote)) {
+                  <button class="al-icon-btn al-icon-btn--danger" (click)="actions.cancelSale(row.quote)"
+                          [matTooltip]="'quotes.sale.cancel' | translate" [attr.aria-label]="('quotes.sale.cancel' | translate) + ' ' + row.quote.number">
                     <mat-icon>undo</mat-icon>
                   </button>
                 }
-                @if (iam.can('agenda')) {
-                  <a class="al-icon-btn" routerLink="/agenda" [queryParams]="{cotizacion: quote.id}"
-                     [matTooltip]="'agenda.schedule-visit' | translate" [attr.aria-label]="('agenda.schedule-visit' | translate) + ' ' + quote.number">
+                @if (iam.can('agenda') && row.quote.kind !== 'SALE') {
+                  <a class="al-icon-btn" routerLink="/agenda" [queryParams]="{cotizacion: row.quote.id}"
+                     [matTooltip]="'agenda.schedule-visit' | translate" [attr.aria-label]="('agenda.schedule-visit' | translate) + ' ' + row.quote.number">
                     <mat-icon>event</mat-icon>
                   </a>
                 }
               </td>
             </tr>
           } @empty {
-            <tr><td [attr.colspan]="iam.can('quotes.view-all') ? 9 : 7" class="sl-empty">
-              {{ (store.search() ? 'quotes.list.no-results' : 'quotes.list.empty') | translate }}
+            <tr><td [attr.colspan]="isContracts() ? 8 : 6" class="sl-empty">
+              {{ (store.search() ? 'quotes.list.no-results' : 'quotes.kinds.empty.' + store.kindFilter()) | translate }}
             </td></tr>
           }
         </tbody>
