@@ -51,25 +51,26 @@ Todas las cantidades de abajo son **por ventana**; al final se multiplican por *
 
 > Esta sección ya sigue los **planos del proveedor** (EDÚ, *Catálogo de Aluminio*): **B = ancho** y **A = alto** del vano, en **mm**. Lo que está más abajo sale del Excel y se irá rehaciendo con los planos.
 
-Una ventana o mampara corrediza puede tener **2, 3 o 4 hojas**, y cada hoja puede ser **fija (F)** o **corrediza (C)**. La vendedora elige primero cuántas hojas y luego marca cuáles son fijas.
+Una ventana o mampara corrediza puede tener **de 2 a 8 hojas**, y cada hoja puede ser **fija (F)** o **corrediza (C)**. La vendedora escribe cuántas hojas y luego marca cuáles son fijas. Abajo están todas las combinaciones de 2, 3 y 4 hojas como ejemplo; con más hojas las reglas son las mismas.
 
 Las hojas se nombran **de izquierda a derecha, mirando desde adentro**. Ejemplo: **F/F/F/C** = 4 hojas; las 3 de la izquierda fijas y solo la de la derecha corre.
 
 ### Todas las combinaciones posibles
 
-Toda combinación necesita **al menos una hoja corrediza**; si todas son fijas ya no es corrediza, es un **paño fijo** (otro producto). Con **2 rieles** las hojas se alternan de riel, así que cada hoja corrediza siempre puede pasar por delante o por detrás de su vecina.
+También se puede hacer **con todas las hojas fijas** si el cliente lo pide (F/F, F/F/F, F/F/F/F): se arma igual, solo que ninguna hoja lleva garruchas, guías ni cierre. Siempre es **doble riel** (2501/2502); el triple riel es de otras series. Con **2 rieles** las hojas se alternan de riel, así que cada hoja corrediza siempre puede pasar por delante o por detrás de su vecina.
 
 Las marcadas con ★ son las que dibuja el plano (Hermeti-K: C/C, F/C, F/C/C/F y C/C/C). Las que están en la misma fila con "↔" son **la misma ventana vista al revés**: llevan los mismos materiales; solo cambia de qué lado queda la hoja que corre.
 
-**2 hojas: 3 combinaciones**
+**2 hojas: 4 combinaciones**
 
 | Combinación | Corredizas | Fijas | Igual a |
 | --- | --- | --- | --- |
 | ★ C/C | 2 | 0 | — |
 | ★ F/C | 1 | 1 | ↔ C/F |
 | C/F | 1 | 1 | ↔ F/C |
+| F/F | 0 | 2 | — (todas fijas) |
 
-**3 hojas: 7 combinaciones**
+**3 hojas: 8 combinaciones**
 
 | Combinación | Corredizas | Fijas | Igual a |
 | --- | --- | --- | --- |
@@ -80,8 +81,9 @@ Las marcadas con ★ son las que dibuja el plano (Hermeti-K: C/C, F/C, F/C/C/F y
 | F/C/F | 1 | 2 | — (corre solo la del centro) |
 | F/F/C | 1 | 2 | ↔ C/F/F |
 | C/F/F | 1 | 2 | ↔ F/F/C |
+| F/F/F | 0 | 3 | — (todas fijas) |
 
-**4 hojas: 15 combinaciones**
+**4 hojas: 16 combinaciones**
 
 | Combinación | Corredizas | Fijas | Igual a |
 | --- | --- | --- | --- |
@@ -100,18 +102,18 @@ Las marcadas con ★ son las que dibuja el plano (Hermeti-K: C/C, F/C, F/C/C/F y
 | C/F/F/F | 1 | 3 | ↔ F/F/F/C |
 | F/F/C/F | 1 | 3 | ↔ F/C/F/F |
 | F/C/F/F | 1 | 3 | ↔ F/F/C/F |
+| F/F/F/F | 0 | 4 | — (todas fijas) |
 
-En total son **25 combinaciones**. Sin contar las que son la misma vista al revés, quedan **15 distintas**: 2 de 2 hojas, 5 de 3 hojas y 8 de 4 hojas.
+Con 2, 3 y 4 hojas son **28 combinaciones**. Cada hoja más duplica las posibilidades (**2 elevado al número de hojas**): 32 con 5 hojas, 64 con 6, 128 con 7 y 256 con 8; de 2 a 8 hojas son **508** en total. La vendedora puede elegir cualquiera. De 2 a 4 hojas, sin contar las que son la misma vista al revés, quedan **19 distintas**: 3 de 2 hojas, 6 de 3 hojas y 10 de 4 hojas.
 
 ### Cómo la elige la vendedora (propuesta)
 
-1. Elige **cuántas hojas**: 2, 3 o 4.
+1. Escribe **cuántas hojas** (de 2 a 8) o usa los botones − y +.
 2. Aparece un **dibujo con las hojas** de izquierda a derecha, todas corredizas al inicio. Toca una hoja para cambiarla entre **corrediza (→)** y **fija (F)**, como en los dibujos del plano.
-3. El sistema no deja marcar todas como fijas.
 
-### Qué cambia en los materiales (propuesta para confirmar)
+### Qué cambia en los materiales (confirmado el 5 dic 2026)
 
-El plano solo trae las fórmulas de **2 hojas corredizas**. Para 3 y 4 hojas, y para las fijas, propongo estas reglas. Con 2 hojas C/C dan **exactamente** lo mismo que el plano. Se usan estas letras:
+El plano solo trae las fórmulas de **2 hojas corredizas**. Para 3 y 4 hojas, y para las fijas, se usan estas reglas. Con 2 hojas C/C dan **exactamente** lo mismo que el plano. Se usan estas letras:
 
 - **n** = hojas en total.
 - **c** = hojas corredizas.
@@ -145,15 +147,15 @@ Por qué cada regla:
 - **Parante y traslapo:** cada hoja tiene 2 laterales. Los 2 que van contra las jambas son parante; todos los demás van en un encuentro y son traslapo.
 - **Garrucha, guía y cierre:** solo para las hojas que **corren**, como hacía el Excel (garrucha 2 × Hm, cierre 1 × Hm).
 
-### Preguntas sobre las hojas
+### Decisiones sobre las hojas (5 dic 2026)
 
-1. **Reglas de arriba:** ¿así cortan en el taller las de 3 y 4 hojas? Si usan otra medida (por ejemplo, otro descuento para el cabezal), la pongo.
-2. **¿Todas las hojas del mismo ancho?** ¿O a veces la fija es más ancha que la corrediza?
-3. **Hoja fija:** ¿lleva garruchas, guías o cierre? ¿Cómo se sujeta: con tornillos al riel, con un tope o con otro accesorio?
-4. **Dos fijas juntas** (C/F/F/C, F/F/C…): ¿entre dos fijas también va traslapo, o un perfil distinto (por ejemplo, el **adaptador de hoja 2521**)?
-5. **3 o 4 hojas en la Serie 25:** ¿basta el **doble riel** o se necesita triple riel? En las Hermeti-K el plano usa **marco triple** (6005 y 8002) para C/C/C.
-6. **¿Las 25 combinaciones?** ¿Muestro todas o solo las que de verdad venden (por ejemplo, C/C, F/C, C/F, F/C/F, F/C/C/F, C/C/C)?
-7. **Paño fijo** (todas fijas): ¿también se cotiza en Proyectos? Si es así, sería otro tipo aparte.
+1. **Cortes de 3 y 4 hojas:** se usan las reglas de la tabla de arriba.
+2. **Ancho:** todas las hojas son **del mismo ancho**.
+3. **Hoja fija:** **no lleva garruchas, guías ni cierre**. Se sostiene con su cabezal, zócalo, parante o traslapo y sus tornillos; no lleva nada extra.
+4. **Dos fijas juntas:** entre ellas también va **traslapo 2507**.
+5. **Rieles:** la Serie 25 es siempre **doble riel**; el triple riel es de otras series.
+6. **Combinaciones:** la vendedora puede elegir cualquiera, incluida la de todas fijas si el cliente la pide.
+7. **Número de hojas:** lo pone la vendedora, **de 2 a 8**; las reglas de arriba sirven para cualquier número de hojas.
 
 ---
 
