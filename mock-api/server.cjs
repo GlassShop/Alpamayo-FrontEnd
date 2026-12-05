@@ -117,6 +117,7 @@ const PROJECT_PRODUCTS = [
     ['', 'Felpa Hermeti-k con barrera'],
     ['03BU00008', 'Burlete negro p/3mm'],
     ['03BU00007', 'Burlete negro p/4mm'],
+    ['', 'Burlete p/6mm'],
     ['', 'Burlete cuña negro p/4mm (Serie 35)'],
     ['', 'Burlete base negro (Serie 3831)'],
     ['03BU00004', 'Burlete cuña p/4mm (Serie 3831)'],
@@ -172,6 +173,80 @@ function addProjectCatalog(data, nextIn) {
       && (product.code ? lower(p.code) === lower(product.code) : !lower(p.code) && lower(p.name) === lower(product.name)));
     if (!exists) data.products.push({id: nextIn(data.products), ...product});
   }
+  // Silicone is sold by the tube; the CEO sets how many metres one tube seals.
+  for (const p of data.products) {
+    if (p.category === 'ACCESSORY' && lower(p.name) === 'silicona' && !p.saleUnit) Object.assign(p, {saleUnit: 'TUBE', rollMeters: null});
+  }
+  // Recipes live here until the CEO can edit them in the app: rebuilt on every start.
+  data.recipes = PROJECT_RECIPES.map((recipe, i) => projectRecipe(data, recipe, i + 1));
+  data['project-settings'] ??= {riskPercent: 10, laborPercent: 10, profitPercent: 15, wastePercent: 5};
+}
+
+/**
+ * Recipes of the projects, from the formula tables of the supplier's plans
+ * (B = width, A = height, in mm). Each measure is perWidth × B + perHeight × A
+ * + plusMm. Products are named by series and code, or by name.
+ */
+const B = (perWidth, plusMm = 0) => ({perWidth, perHeight: 0, plusMm});
+const A = (perHeight, plusMm = 0) => ({perWidth: 0, perHeight, plusMm});
+const AB = (perHeight, perWidth) => ({perWidth, perHeight, plusMm: 0});
+// Serie 25: the same profiles, cuts and hardware make a window (4, 5.5 or 6 mm glass held
+// by gaskets) or a mampara (8 mm glass and thicker, held by silicone).
+const SERIE_25_SLIDING = {
+  series: 'Serie 25', leaves: 2,
+  profiles: [
+    {code: '2501', pieces: 1, length: B(1, -16), cut: '90°', purpose: 'Riel de arriba del marco'},
+    {code: '2502', pieces: 1, length: B(1, -16), cut: '90°', purpose: 'Riel de abajo del marco'},
+    {code: '2509', pieces: 2, length: A(1), cut: '90°', purpose: 'Los dos costados del marco'},
+    {code: '2504', pieces: 2, length: B(0.5, 5), cut: '90°', purpose: 'Parte de arriba de cada hoja'},
+    {code: '2505', pieces: 2, length: B(0.5, 3), cut: '90°', purpose: 'Parte de abajo de cada hoja'},
+    {code: '2510', pieces: 2, length: A(1, -34), cut: '90°', purpose: 'Costado de cada hoja que cierra contra la jamba'},
+    {code: '2507', pieces: 2, length: A(1, -34), cut: '90°', purpose: 'Donde se cruzan las dos hojas'},
+  ],
+  hardware: [
+    {name: 'Felpa Systral China', meters: AB(6, 4), purpose: 'Sella las hojas contra el marco y entre ellas'},
+    {code: '03TA00035', quantity: 4, purpose: 'Guían las hojas en el riel: 2 por hoja'},
+    {name: 'Garrucha serie 25', quantity: 4, purpose: 'Ruedas de las hojas: 2 por hoja'},
+    {name: 'Cierre automático MR625', quantity: 2, purpose: 'Cierre de cada hoja'},
+    {code: 'TOR8x1"CPPH', quantity: 8, purpose: 'Armado del marco'},
+    {code: 'TOR8x1"CBPH', quantity: 8, purpose: 'Armado de las hojas'},
+  ],
+  silicone: 'Silicona',
+};
+const glassPanes = (thicknessesMm) => ({panes: 2, width: B(0.5, -65), height: A(1, -127), thicknessesMm});
+const SILICONE_GLAZING = 'Con vidrio de 8 mm o más no va burlete: el vidrio se pega con silicona en todas las hojas';
+const PROJECT_RECIPES = [{
+  ...SERIE_25_SLIDING, kind: 'WINDOW', name: 'Ventana corrediza 2 hojas',
+  glass: glassPanes([4, 5.5, 6]),
+  glazing: {
+    meters: AB(4, 2), purpose: 'Sujeta el vidrio en cada hoja',
+    byThickness: [
+      {thicknessMm: 4, name: 'Burlete negro p/4mm'},
+      {thicknessMm: 5.5, name: 'Burlete p/6mm'},
+      {thicknessMm: 6, name: 'Burlete p/6mm'},
+    ],
+  },
+}, {
+  ...SERIE_25_SLIDING, kind: 'MAMPARA', name: 'Mampara corrediza 2 hojas',
+  glass: glassPanes([8, 10]),
+  glazing: {
+    meters: AB(4, 2), purpose: SILICONE_GLAZING,
+    byThickness: [{thicknessMm: 8, name: 'Silicona'}, {thicknessMm: 10, name: 'Silicona'}],
+  },
+}];
+
+function projectRecipe(data, {series, code, silicone, profiles, glazing, hardware, ...recipe}, id) {
+  const lower = (v) => String(v ?? '').trim().toLowerCase();
+  const seriesId = data.series.find(s => lower(s.name) === lower(series))?.id ?? null;
+  const find = ({code, name}, inSeries = null) => data.products.find(p => (inSeries === null || p.seriesId === inSeries)
+    && (code ? lower(p.code) === lower(code) : lower(p.name) === lower(name)))?.id ?? null;
+  return {
+    id, seriesId, ...recipe,
+    profiles: profiles.map(({code, ...line}) => ({productId: find({code}, seriesId), ...line})),
+    glazing: {...glazing, byThickness: glazing.byThickness.map(({name, ...line}) => ({productId: find({name}), purpose: null, ...line}))},
+    hardware: hardware.map(({code, name, ...line}) => ({productId: find({code, name}), quantity: null, meters: null, ...line})),
+    siliconeProductId: find({name: silicone}),
+  };
 }
 applyInventorySeed(DB_FILE);
 
@@ -261,7 +336,9 @@ server.use((req, res, next) => {
     /^\/purchases\/\d+\/costs/.test(req.path) ||
     req.path.startsWith('/cost-settings') ||
     // Everyone reads the maximum discount (sellers need it); only the CEO sets it.
-    (writes && req.path.startsWith('/sale-settings'));
+    (writes && req.path.startsWith('/sale-settings')) ||
+    // Everyone quotes projects with the recipes and the surcharges; only the CEO changes them.
+    (writes && (req.path.startsWith('/recipes') || req.path.startsWith('/project-settings')));
   if (ceoOnly && !isCeo) return res.status(403).json({code: 'forbidden'});
   next();
 });
@@ -463,9 +540,9 @@ server.all('/products/:id', (req, res, next) => {
   const existing = db.get('products').find({id: Number(req.params.id)}).value();
   if (!existing) return res.status(404).json({code: 'not-found'});
   const {publicPrice, rollMeters, changeReason} = req.body ?? {};
-  // Products sold by the roll also take the metres of one roll (the price per metre follows from them).
+  // Rolls take the metres of one roll (the price per metre follows from them); tubes, the metres one tube seals.
   if (rollMeters !== undefined) {
-    if (existing.saleUnit !== 'ROLL' || !isPositiveNumber(rollMeters)) return res.status(400).json({code: 'invalid-roll'});
+    if (!['ROLL', 'TUBE'].includes(existing.saleUnit) || !isPositiveNumber(rollMeters)) return res.status(400).json({code: 'invalid-roll'});
     if (publicPrice === undefined) {
       const updated = {...existing, rollMeters: round2(rollMeters)};
       db.get('products').find({id: existing.id}).assign(updated).write();
@@ -745,6 +822,19 @@ server.put('/sale-settings', (req, res) => {
   res.json({maxDiscountPercent: value});
 });
 server.all('/sale-settings', (req, res) => res.status(405).json({code: 'not-allowed'}));
+
+// Surcharges of the projects on the materials (risk, labour, profit) and the aluminium waste, in %.
+const PROJECT_PERCENTS = ['riskPercent', 'laborPercent', 'profitPercent', 'wastePercent'];
+server.get('/project-settings', (req, res) => res.json(db.get('project-settings').value()));
+server.put('/project-settings', (req, res) => {
+  const body = req.body ?? {};
+  const valid = PROJECT_PERCENTS.every(key => typeof body[key] === 'number' && body[key] >= 0 && body[key] <= 100);
+  if (!valid) return res.status(400).json({code: 'invalid-percent'});
+  const settings = Object.fromEntries(PROJECT_PERCENTS.map(key => [key, round2(body[key])]));
+  db.set('project-settings', settings).write();
+  res.json(settings);
+});
+server.all('/project-settings', (req, res) => res.status(405).json({code: 'not-allowed'}));
 
 // ── quotes ───────────────────────────────────────────────────────────────
 // Sellers and warehouse staff see only their own quotes; the CEO sees all.
