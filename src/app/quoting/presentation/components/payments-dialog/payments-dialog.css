@@ -1,0 +1,58 @@
+:host { display: flex; flex-direction: column; max-height: 90dvh; }
+.pd-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 16px 0 24px; }
+.pd-title { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0 !important; font-size: 1.2rem; font-weight: 800; }
+.pd-title mat-icon { color: var(--al-primary); }
+.pd-sub { margin: 4px 0 0; font-size: .84rem; color: var(--al-text-muted); }
+.pd-body { display: flex; flex-direction: column; gap: 16px; padding-top: 16px !important; padding-bottom: 24px !important; }
+
+/* ── coverage ── */
+.pd-coverage { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: var(--al-surface-muted); border: 1px solid var(--al-divider); border-radius: 6px; }
+.pd-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.pd-figures div { display: flex; flex-direction: column; gap: 2px; }
+.pd-figures dt { font-size: .7rem; letter-spacing: .05em; text-transform: uppercase; color: var(--al-text-muted); }
+.pd-figures dd { margin: 0; font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pd-paid dd { color: var(--al-success); }
+.pd-balance dd { color: var(--al-primary); }
+.pd-balance--zero dd { color: var(--al-text-muted); }
+.pd-bar { height: 8px; border-radius: 4px; background: var(--al-divider); overflow: hidden; }
+.pd-bar-fill { display: block; height: 100%; border-radius: 4px; background: var(--al-warning); transition: width .3s ease; }
+.pd-bar-fill[data-state="PARTIAL"] { background: #2563eb; }
+.pd-bar-fill[data-state="PAID"] { background: var(--al-success); }
+.pd-percent { align-self: flex-end; font-size: .76rem; font-weight: 700; color: var(--al-warning); }
+.pd-percent[data-state="PARTIAL"] { color: #2563eb; }
+.pd-percent[data-state="PAID"] { color: var(--al-success); }
+@media (prefers-reduced-motion: reduce) { .pd-bar-fill { transition: none; } }
+
+.pd-alert { margin: 0; }
+.pd-h3 { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--al-text); }
+
+/* ── new payment ── */
+.pd-form { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--al-border); border-radius: 6px; }
+.pd-row { display: flex; gap: 12px; }
+.pd-amount { flex: 0 0 180px !important; }
+.pd-money { position: relative; display: block; }
+.pd-money > span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: .8rem; color: var(--al-text-muted); }
+.pd-money .al-input { width: 100%; padding-left: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pd-submit { align-self: flex-end; }
+.pd-done { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .88rem; font-weight: 600; color: var(--al-success); }
+
+/* ── history ── */
+.pd-history { list-style: none; margin: 0; padding: 0; border: 1px solid var(--al-divider); border-radius: 6px; }
+.pd-item { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 10px 14px; }
+.pd-item + .pd-item { border-top: 1px solid var(--al-divider); }
+.pd-item-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pd-item-amount { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--al-success); }
+.pd-item-meta { font-size: .76rem; color: var(--al-text-muted); }
+.pd-item--advance .pd-item-amount { color: var(--al-text); }
+.pd-item--cancelled .pd-item-amount { color: var(--al-text-muted); text-decoration: line-through; }
+.pd-item-cancel { font-size: .74rem; font-weight: 600; color: var(--al-primary-strong); }
+.pd-cancel-btn { height: 30px; padding: 0 10px; font-size: .76rem; }
+.pd-cancel-form { flex: 1 1 100%; display: flex; flex-direction: column; gap: 8px; }
+.pd-cancel-form textarea { height: auto; padding: 8px 12px; resize: vertical; font: inherit; }
+.pd-cancel-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+@media (max-width: 560px) {
+  .pd-row { flex-direction: column; }
+  .pd-amount { flex: 1 1 auto !important; }
+  .pd-figures dd { font-size: .95rem; }
+}

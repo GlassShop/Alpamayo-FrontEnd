@@ -1,0 +1,111 @@
+@if (quote(); as q) {
+  <header class="pd-header">
+    <div>
+      <h2 mat-dialog-title class="pd-title"><mat-icon>payments</mat-icon>{{ 'quotes.payments.title' | translate: {number: q.number} }}</h2>
+      <p class="pd-sub">{{ q.customer.name }} · {{ q.customer.docType }} {{ q.customer.docNumber }}</p>
+    </div>
+    <button type="button" class="al-icon-btn" (click)="dialogRef.close()" [attr.aria-label]="'common.close' | translate"><mat-icon>close</mat-icon></button>
+  </header>
+
+  <mat-dialog-content class="pd-body">
+    @if (coverage(); as c) {
+      <!-- Payment coverage, as in the Figma "Fila de cobranza" -->
+      <div class="pd-coverage">
+        <dl class="pd-figures">
+          <div><dt>{{ 'quotes.total' | translate }}</dt><dd>S/ {{ q.total | number:'1.2-2' }}</dd></div>
+          <div class="pd-paid"><dt>{{ 'quotes.payments.paid' | translate }}</dt><dd>S/ {{ c.paid | number:'1.2-2' }}</dd></div>
+          <div class="pd-balance" [class.pd-balance--zero]="c.balance === 0"><dt>{{ 'quotes.balance' | translate }}</dt><dd>S/ {{ c.balance | number:'1.2-2' }}</dd></div>
+        </dl>
+        <div class="pd-bar" role="meter" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="c.percent"
+             [attr.aria-label]="'quotes.payments.coverage' | translate">
+          <span class="pd-bar-fill" [attr.data-state]="c.state" [style.width.%]="c.percent"></span>
+        </div>
+        <span class="pd-percent" [attr.data-state]="c.state">{{ 'quotes.payments.covered' | translate: {percent: c.percent} }}</span>
+      </div>
+
+      @if (recorded(); as amount) {
+        <div class="al-alert al-alert--success pd-alert" role="status">
+          <mat-icon>check_circle</mat-icon><span>{{ 'quotes.payments.recorded' | translate: {amount: (amount | number:'1.2-2')} }}</span>
+        </div>
+      }
+      @if (store.error(); as error) {
+        <div class="al-alert al-alert--error pd-alert" role="alert"><mat-icon>error_outline</mat-icon><span>{{ 'quotes.error.' + error | translate }}</span></div>
+      }
+
+      <!-- New payment -->
+      @if (actions.canAddPayment(q)) {
+        <form class="pd-form" novalidate (submit)="$event.preventDefault(); record()">
+          <h3 class="pd-h3">{{ 'quotes.payments.new' | translate }}</h3>
+          <div class="pd-row">
+            <label class="al-field pd-amount">
+              <span class="al-label">{{ 'quotes.payments.amount' | translate }}</span>
+              <span class="pd-money">
+                <span>S/</span>
+                <input class="al-input" id="pay-amount" type="number" min="0.01" step="0.01" inputmode="decimal"
+                       [max]="c.balance" [value]="amount() ?? ''" (input)="onAmount($event)"/>
+              </span>
+            </label>
+            <label class="al-field">
+              <span class="al-label">{{ 'quotes.payments.method' | translate }}</span>
+              <select class="al-select" (change)="onMethod($event)">
+                <option value="" disabled [selected]="!method()">{{ 'quotes.payments.choose-method' | translate }}</option>
+                @for (m of methods; track m) { <option [value]="m" [selected]="method() === m">{{ 'quotes.payment.' + m | translate }}</option> }
+              </select>
+            </label>
+          </div>
+          <label class="al-field">
+            <span class="al-label">{{ 'quotes.payments.note' | translate }}</span>
+            <input class="al-input" maxlength="120" [value]="note()" (input)="onNote($event)" [placeholder]="'quotes.payments.note-example' | translate"/>
+          </label>
+          @if (submitted()) {
+            @if (amountProblem(); as problem) { <span class="al-error-text">{{ 'quotes.error.' + problem | translate }}</span> }
+            @else if (!method()) { <span class="al-error-text">{{ 'quotes.payments.method-required' | translate }}</span> }
+          }
+          <button type="submit" class="al-btn al-btn--primary pd-submit" [disabled]="store.saving()">
+            <mat-icon>add_card</mat-icon>{{ 'quotes.payments.record' | translate }}
+          </button>
+        </form>
+      } @else if (c.state === 'PAID') {
+        <p class="pd-done"><mat-icon>verified</mat-icon>{{ 'quotes.payments.fully-paid' | translate }}</p>
+      }
+
+      <!-- History -->
+      <h3 class="pd-h3">{{ 'quotes.payments.history' | translate }}</h3>
+      <ul class="pd-history" role="list">
+        @for (p of payments(); track p.id) {
+          <li class="pd-item" [class.pd-item--cancelled]="p.cancelled">
+            <div class="pd-item-main">
+              <span class="pd-item-amount">S/ {{ p.amount | number:'1.2-2' }}</span>
+              <span class="pd-item-meta">
+                {{ 'quotes.payment.' + p.method | translate }} · {{ p.at | date:'dd/MM/yyyy HH:mm' }} · {{ p.by.fullName }}
+                @if (p.note) { · {{ p.note }} }
+              </span>
+              @if (p.cancelled; as c) {
+                <span class="pd-item-cancel">{{ 'quotes.payments.cancelled' | translate: {name: c.by.fullName, reason: c.reason} }}</span>
+              }
+            </div>
+            @if (!p.cancelled && actions.canCancelPayment() && cancelling() !== p.id) {
+              <button type="button" class="al-btn al-btn--secondary pd-cancel-btn" (click)="startCancel(p)">{{ 'quotes.payments.annul' | translate }}</button>
+            }
+            @if (cancelling() === p.id) {
+              <div class="pd-cancel-form">
+                <textarea class="al-input" rows="2" [attr.maxlength]="maxReason" [value]="reason()" (input)="onReason($event)"
+                          [placeholder]="'quotes.payments.reason' | translate" [attr.aria-label]="'quotes.payments.reason' | translate"></textarea>
+                <div class="pd-cancel-actions">
+                  <button type="button" class="al-btn al-btn--secondary" (click)="cancelling.set(null)">{{ 'common.cancel' | translate }}</button>
+                  <button type="button" class="al-btn al-btn--primary" (click)="confirmCancel()" [disabled]="!reason().trim() || store.saving()">{{ 'quotes.payments.annul' | translate }}</button>
+                </div>
+              </div>
+            }
+          </li>
+        }
+        <li class="pd-item pd-item--advance">
+          <div class="pd-item-main">
+            <span class="pd-item-amount">S/ {{ q.advance | number:'1.2-2' }}</span>
+            <span class="pd-item-meta">{{ 'quotes.payments.advance' | translate }} · {{ 'quotes.payment.' + q.paymentMethod | translate }} · {{ q.createdAt | date:'dd/MM/yyyy HH:mm' }} · {{ q.seller.fullName }}</span>
+          </div>
+        </li>
+      </ul>
+    }
+  </mat-dialog-content>
+}
