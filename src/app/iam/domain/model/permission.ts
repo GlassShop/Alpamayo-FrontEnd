@@ -12,7 +12,7 @@ export type Permission =
   | 'prices.manage'       // set prices and create price lists
   | 'users.manage'        // create accounts, change roles, reset passwords
   | 'quotes.view-all'     // see, edit and sell every seller's saved quotes
-  | 'sales.cancel'        // annul a sale: the stock goes back and the quote is reopened
+  | 'sales.cancel'        // annul a sale: the stock goes back and the quote is reopened; annul a wrong payment
   | 'agenda'              // see the agenda and schedule technical visits
   | 'visits.edit-all'     // change visits scheduled by other users
   | 'technicians.manage'  // register and edit technicians

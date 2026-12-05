@@ -2,11 +2,26 @@ import {MeasureUnit} from './measure-unit';
 import {DocType} from './document-id';
 import {Currency, PaymentMethod} from './payment-method';
 import {SaleUnit} from '../../../catalog/domain/model/product.entity';
+import {QuotePayment} from './quote-payment.entity';
 
+/**
+ * The three documents a quote can become:
+ * - SALE (venta): simple goods sold at once — paid in full, the stock leaves one site;
+ * - PROFORMA: what a project would cost, every customer field optional; it can become a contract;
+ * - CONTRACT (contrato): the customer commits; every field required, paid with advance and payments.
+ */
+export type QuoteKind = 'SALE' | 'PROFORMA' | 'CONTRACT';
+
+export const QUOTE_KINDS: readonly QuoteKind[] = ['SALE', 'PROFORMA', 'CONTRACT'];
+
+/**
+ * Who the document is for. A contract always has the document and the name;
+ * a sale or a proforma may have none of them (its code identifies it).
+ */
 export interface QuoteCustomer {
-  docType: DocType;
-  docNumber: string;
-  name: string;
+  docType?: DocType;
+  docNumber?: string;
+  name?: string;
   phone?: string;
   address?: string;
 }
@@ -55,17 +70,27 @@ export interface SavedExtraLine {
   total: number;
 }
 
-/** Everything the seller fills in when saving. */
+/** Everything the seller fills in when saving. A proforma has no payment method and no terms. */
 export interface QuoteDetails {
   customer: QuoteCustomer;
-  paymentMethod: PaymentMethod;
+  paymentMethod: PaymentMethod | null;
   advance: number;
   termsAccepted: boolean;
   notes?: string;
 }
 
-/** OPEN: still a proposal, it can be edited. SOLD: the goods left the shop; it cannot be edited. */
-export type QuoteStatus = 'OPEN' | 'SOLD';
+/**
+ * OPEN: a proforma, or a contract not sold yet (it can be edited while it has no payments).
+ * SOLD: the goods left the shop. ANNULLED: a sale the CEO annulled (the stock went back).
+ * CONVERTED: a proforma that became a contract.
+ */
+export type QuoteStatus = 'OPEN' | 'SOLD' | 'ANNULLED' | 'CONVERTED';
+
+/** Another document this one is linked to. */
+export interface QuoteLink {
+  id: number;
+  number: string;
+}
 
 /** Units of one inventory item that left with the sale, for one product line of the quote. */
 export interface SaleLine {
@@ -97,7 +122,9 @@ export interface CancelledSale extends QuoteSale {
  */
 export interface SavedQuote extends QuoteDetails {
   id: number;
-  /** "COT-000001", assigned by the server. */
+  /** Contracts saved before the three kinds existed are CONTRACT. */
+  kind: QuoteKind;
+  /** "VEN-000001", "PRO-000001" or "CON-000001" ("COT-…" for older contracts), assigned by the server. */
   number: string;
   createdAt: string;
   updatedAt: string;
@@ -111,7 +138,7 @@ export interface SavedQuote extends QuoteDetails {
   total: number;
   subtotal: number;
   igv: number;
-  /** total − advance. */
+  /** total − advance − payments that count. */
   balance: number;
   /** OPEN in quotes saved before sales existed. */
   status: QuoteStatus;
@@ -119,11 +146,22 @@ export interface SavedQuote extends QuoteDetails {
   sale: QuoteSale | null;
   /** Sales annulled by the CEO, oldest first. */
   cancelledSales: CancelledSale[];
+  /** Payments after the advance, oldest first (annulled ones included, marked). */
+  payments: QuotePayment[];
+  /** A contract made from a proforma. */
+  fromProforma?: QuoteLink;
+  /** A proforma that became this contract. */
+  convertedTo?: QuoteLink;
 }
 
 /** Body sent to create or update a quote (the server assigns id, number, seller, dates and the sale state). */
 export type QuoteDraftSnapshot = Omit<SavedQuote,
-  'id' | 'number' | 'createdAt' | 'updatedAt' | 'seller' | 'status' | 'sale' | 'cancelledSales'>;
+  'id' | 'number' | 'createdAt' | 'updatedAt' | 'seller' | 'status' | 'sale' | 'cancelledSales' | 'payments' | 'fromProforma' | 'convertedTo'>;
+
+/** "Constructora Ñandú", or the document number, or empty when the customer was not given. */
+export function customerLabel(customer: QuoteCustomer | null | undefined): string {
+  return customer?.name?.trim() || (customer?.docNumber ? `${customer.docType ?? ''} ${customer.docNumber}`.trim() : '');
+}
 
 /**
  * Amount taken off the catalog prices, in soles (0 when nothing was lowered).
