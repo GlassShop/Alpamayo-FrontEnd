@@ -875,8 +875,10 @@ function contractProblem({customer, paymentMethod, termsAccepted}) {
 }
 
 function quoteProblem(body, user) {
-  const {kind = 'CONTRACT', customer, paymentMethod, priceList, lines = [], products = [], extras = [], total, advance} = body ?? {};
+  const {kind = 'CONTRACT', customer, paymentMethod, priceList, lines = [], products = [], projects = [], extras = [], total, advance} = body ?? {};
   if (!QUOTE_KINDS.includes(kind)) return 'invalid-kind';
+  // A project is built to measure: it goes in a proforma or a contract, never in a counter sale.
+  if (kind === 'SALE' && projects.length) return 'projects-not-sold';
   if (kind === 'CONTRACT') {
     const problem = contractProblem(body);
     if (problem) return problem;
@@ -884,7 +886,7 @@ function quoteProblem(body, user) {
     return 'invalid-customer';
   }
   if (kind === 'SALE' && !PAYMENT_METHODS.includes(paymentMethod)) return 'invalid-payment';
-  if (lines.length + products.length + extras.length === 0) return 'empty';
+  if (lines.length + products.length + projects.length + extras.length === 0) return 'empty';
   for (const line of lines) {
     const price = db.get('prices').find({glassTypeId: line.glassTypeId, priceListId: priceList?.id}).value();
     const catalogPrice = line.catalogPricePerSqFt ?? line.pricePerSqFt;
@@ -899,21 +901,27 @@ function quoteProblem(body, user) {
     if (line.saleUnit !== (product.saleUnit ?? SALE_UNITS[product.category]) || round2(line.unitPrice * line.quantity) !== round2(line.total)) return 'totals-mismatch';
     if (!allowedPrice(line.catalogUnitPrice, line.unitPrice, user)) return 'discount-too-high';
   }
+  // The price of a project comes from its recipe and the CEO's surcharges; the real backend must recompute it.
+  for (const project of projects) {
+    if (!String(project.description ?? '').trim() || !project.sheet || !Array.isArray(project.sheet.cuts)) return 'invalid-project';
+    if (!Number.isInteger(project.quantity) || project.quantity < 1 || !isPositiveNumber(project.unitPrice)) return 'invalid-project';
+    if (round2(project.unitPrice * project.quantity) !== round2(project.total)) return 'totals-mismatch';
+  }
   for (const extra of extras) {
     if (!String(extra.description ?? '').trim() || round2(extra.quantity * extra.unitPrice) !== round2(extra.total)) return 'totals-mismatch';
   }
-  const sum = round2([...lines, ...products, ...extras].reduce((acc, l) => acc + l.total, 0));
+  const sum = round2([...lines, ...products, ...projects, ...extras].reduce((acc, l) => acc + l.total, 0));
   if (sum !== round2(total)) return 'totals-mismatch';
   if (kind === 'CONTRACT' && !(advance >= 0 && advance <= total)) return 'invalid-advance';
   return null;
 }
 
 function quoteFields(body) {
-  const {kind = 'CONTRACT', customer, paymentMethod, priceList, currency, lines = [], products = [], extras = [], total, subtotal, igv, advance, termsAccepted, notes} = body;
+  const {kind = 'CONTRACT', customer, paymentMethod, priceList, currency, lines = [], products = [], projects = [], extras = [], total, subtotal, igv, advance, termsAccepted, notes} = body;
   // A sale is paid in full; a proforma is not paid.
   const paid = kind === 'SALE' ? round2(total) : kind === 'PROFORMA' ? 0 : round2(advance);
   return {kind, customer: customer ?? {}, paymentMethod: kind === 'PROFORMA' ? null : paymentMethod, priceList, currency: currency ?? 'PEN',
-    lines, products, extras, total: round2(total), subtotal: round2(subtotal), igv: round2(igv), advance: paid,
+    lines, products, projects, extras, total: round2(total), subtotal: round2(subtotal), igv: round2(igv), advance: paid,
     balance: round2(total - paid), termsAccepted: kind === 'CONTRACT' ? termsAccepted : false, ...(notes ? {notes} : {})};
 }
 
