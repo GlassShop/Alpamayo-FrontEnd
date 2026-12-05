@@ -10,6 +10,16 @@
         <mat-icon>{{ collapsed() ? 'menu' : 'menu_open' }}</mat-icon>
       </button>
       <span class="top-bar-spacer"></span>
+      @if (showWork() && work; as w) {
+        <a class="top-bar-work" [routerLink]="w.link" [attr.aria-label]="'nav.work.label' | translate: {count: w.count(), total: (w.total() | number:'1.2-2')}">
+          <mat-icon aria-hidden="true">receipt_long</mat-icon>
+          <span class="top-bar-work-text">
+            <small>{{ (w.editingNumber() ? 'nav.work.editing' : 'nav.work.title') | translate: {number: w.editingNumber()} }}</small>
+            <strong>{{ 'nav.work.items' | translate: {count: w.count()} }} · S/ {{ w.total() | number:'1.2-2' }}</strong>
+          </span>
+          <mat-icon aria-hidden="true" class="top-bar-work-go">chevron_right</mat-icon>
+        </a>
+      }
       <button mat-icon-button class="top-bar-btn" (click)="openConfiguration()"
               matTooltip="Configuración" aria-label="Configuración">
         <mat-icon>settings</mat-icon>

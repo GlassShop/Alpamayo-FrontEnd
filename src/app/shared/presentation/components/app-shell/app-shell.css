@@ -18,6 +18,24 @@
 .top-bar-spacer { flex: 1; }
 .top-bar-btn { color: var(--al-text-muted) !important; }
 
+/* The quote in progress, like a shop cart: one click back to finish it. */
+.top-bar-work {
+  display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px 0 12px; text-decoration: none;
+  color: var(--al-primary-strong); background: var(--al-primary-soft);
+  border: 1px solid color-mix(in srgb, var(--al-primary) 30%, var(--al-surface)); border-radius: 6px;
+  transition: background-color .15s ease, border-color .15s ease;
+  animation: top-bar-work-in .2s ease-out;
+}
+.top-bar-work:hover { border-color: var(--al-primary); background: color-mix(in srgb, var(--al-primary) 12%, var(--al-surface)); }
+.top-bar-work:focus-visible { outline: 2px solid var(--al-primary); outline-offset: 2px; }
+.top-bar-work-text { display: flex; flex-direction: column; line-height: 1.15; }
+.top-bar-work-text small { font-size: .68rem; letter-spacing: .04em; text-transform: uppercase; color: var(--al-text-muted); }
+.top-bar-work-text strong { font-size: .86rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.top-bar-work-go { font-size: 20px; width: 20px; height: 20px; }
+@keyframes top-bar-work-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .top-bar-work { animation: none; transition: none; } }
+@media (max-width: 560px) { .top-bar-work-text small { display: none; } }
+
 .shell-content { flex: 1; overflow-y: auto; padding: 32px; box-sizing: border-box; background: var(--al-page); }
 
 @media (max-width: 768px) {
