@@ -5,7 +5,7 @@ import {MatIconModule} from '@angular/material/icon';
 import {TranslatePipe} from '@ngx-translate/core';
 import {ProductsStore} from '../../../../catalog/application/products.store';
 import {CATALOG_TAB_ICON} from '../../../../catalog/presentation/catalog-tabs';
-import {PRODUCT_CATEGORIES, Product, ProductCategory, productLabel, SALE_UNIT, sheetSize} from '../../../../catalog/domain/model/product.entity';
+import {PRODUCT_CATEGORIES, Product, ProductCategory, productLabel, sheetSize} from '../../../../catalog/domain/model/product.entity';
 import {InventoryStore} from '../../../../inventory/application/inventory.store';
 import {QuotingStore} from '../../../application/quoting.store';
 import {AddProductDialog, AddProductDialogData} from '../add-product-dialog/add-product-dialog';
@@ -101,7 +101,7 @@ export class ProductPicker implements OnInit {
       const label = productLabel(product);
       return {
         product, label, detail, icon: CATALOG_TAB_ICON[product.category],
-        unitKey: `catalog.products.unit.${SALE_UNIT[product.category]}`,
+        unitKey: `catalog.products.unit.${product.saleUnit}`,
         stock: stockOf(product), inQuote: inQuote.get(product.id) ?? 0,
         searchText: `${label} ${detail}`.toLowerCase(),
       };

@@ -2,7 +2,7 @@ import {computed, inject, Injectable} from '@angular/core';
 import {CatalogStore} from '../../catalog/application/catalog.store';
 import {ProductsStore} from '../../catalog/application/products.store';
 import {glassTypeLabel} from '../../catalog/domain/model/glass-type.entity';
-import {productLabel, SALE_UNIT, SaleUnit} from '../../catalog/domain/model/product.entity';
+import {productLabel, SaleUnit} from '../../catalog/domain/model/product.entity';
 import {CatalogTab} from '../../catalog/presentation/catalog-tabs';
 import {InventoryStore} from '../application/inventory.store';
 import {InventoryItem, itemSize} from '../domain/model/inventory-item.entity';
@@ -69,7 +69,7 @@ export class InventoryRows {
       });
       return {
         item, category, name: series ? `${name} · ${series}` : name, variant,
-        unit: product ? SALE_UNIT[product.category] : 'SHEET',
+        unit: product ? product.saleUnit : 'SHEET',
         stock, total: this.inventory.totalQuantity(item.id),
         toBuy: stock.some(s => s.status === 'OUT' || s.status === 'LOW'),
         inTransit: stock.some(s => s.inTransit),

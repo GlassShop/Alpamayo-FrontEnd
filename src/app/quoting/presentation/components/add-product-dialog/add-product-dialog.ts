@@ -4,7 +4,7 @@ import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/
 import {MatIconModule} from '@angular/material/icon';
 import {TranslatePipe} from '@ngx-translate/core';
 import {ProductsStore} from '../../../../catalog/application/products.store';
-import {productLabel, SALE_UNIT} from '../../../../catalog/domain/model/product.entity';
+import {productLabel} from '../../../../catalog/domain/model/product.entity';
 import {InventoryStore} from '../../../../inventory/application/inventory.store';
 import {QuotingStore} from '../../../application/quoting.store';
 import {stockItemsOf} from '../../../domain/services/product-stock';
@@ -50,7 +50,7 @@ export class AddProductDialog implements OnInit {
   });
   readonly unitKey = computed(() => {
     const product = this.product();
-    return product ? `catalog.products.unit.${SALE_UNIT[product.category]}` : '';
+    return product ? `catalog.products.unit.${product.saleUnit}` : '';
   });
 
   /** Inventory items of this product (one per colour, or per colour and size for sheets; a glass sheet is its glass item). */

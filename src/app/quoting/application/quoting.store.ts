@@ -3,7 +3,7 @@ import {CatalogStore} from '../../catalog/application/catalog.store';
 import {ProductsStore} from '../../catalog/application/products.store';
 import {SaleSettingsStore} from '../../catalog/application/sale-settings.store';
 import {GlassType, glassTypeLabel} from '../../catalog/domain/model/glass-type.entity';
-import {Product, productLabel, SALE_UNIT, SaleUnit} from '../../catalog/domain/model/product.entity';
+import {Product, productLabel, SaleUnit} from '../../catalog/domain/model/product.entity';
 import {IamStore} from '../../iam/application/iam.store';
 import {QuoteLine} from '../domain/model/quote-line.entity';
 import {QuoteExtra} from '../domain/model/quote-extra.entity';
@@ -572,7 +572,7 @@ export class QuotingStore {
     const catalogPrice = product?.publicPrice ?? null;
     const {price, allowed, ...priceInfo} = this.priceView(catalogPrice, line.adjustedPrice);
     const view: QuoteProductView = {
-      line, product, label: product ? productLabel(product) : '', saleUnit: product ? SALE_UNIT[product.category] : null,
+      line, product, label: product ? productLabel(product) : '', saleUnit: product ? product.saleUnit : null,
       catalogPrice, unitPrice: price, ...priceInfo, total: null, issue: null,
     };
     if (!product) return {...view, issue: 'unknown-product'};
