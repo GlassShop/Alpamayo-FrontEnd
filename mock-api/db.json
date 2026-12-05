@@ -908,7 +908,7 @@
       "id": 1,
       "number": "COT-000001",
       "createdAt": "2026-11-18T20:03:41.712Z",
-      "updatedAt": "2026-11-18T20:04:34.313Z",
+      "updatedAt": "2026-12-04T22:26:27.269Z",
       "seller": {
         "id": 2,
         "fullName": "Vendedora Demo"
@@ -975,8 +975,675 @@
       "subtotal": 3718.47,
       "igv": 669.32,
       "advance": 3000,
-      "balance": 1387.79,
+      "balance": 387.79,
+      "termsAccepted": true,
+      "payments": [
+        {
+          "id": 1,
+          "amount": 1000,
+          "method": "CARD",
+          "at": "2026-12-04T22:26:27.269Z",
+          "by": {
+            "id": 2,
+            "fullName": "Vendedora Demo"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "number": "COT-000002",
+      "createdAt": "2026-11-20T13:06:02.436Z",
+      "updatedAt": "2026-11-20T13:06:02.436Z",
+      "seller": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "customer": {
+        "docType": "DNI",
+        "docNumber": "12345678",
+        "name": "Jhon Doe",
+        "phone": "123456789",
+        "address": "jr. lucar y torre"
+      },
+      "paymentMethod": "YAPE",
+      "priceList": {
+        "id": 1,
+        "name": "Pública"
+      },
+      "currency": "PEN",
+      "lines": [
+        {
+          "glassTypeId": 32,
+          "description": "Reflejante 6 mm azul chillón",
+          "width": 234,
+          "height": 432,
+          "unit": "cm",
+          "billedWidthCm": 235,
+          "billedHeightCm": 435,
+          "quantity": 8,
+          "squareFeet": 908.67,
+          "pricePerSqFt": 6,
+          "catalogPricePerSqFt": 6,
+          "unitPrice": 681.5,
+          "total": 5452
+        }
+      ],
+      "products": [
+        {
+          "productId": 417,
+          "description": "Acrílico arabezco 1.5 mm · 180 × 120 cm",
+          "color": "Transparente",
+          "saleUnit": "SHEET",
+          "quantity": 6,
+          "catalogUnitPrice": 130,
+          "unitPrice": 130,
+          "total": 780
+        },
+        {
+          "productId": 271,
+          "description": "2535 Perfiles varios",
+          "color": "Mate",
+          "saleUnit": "BAR",
+          "quantity": 5,
+          "catalogUnitPrice": 13,
+          "unitPrice": 13,
+          "total": 65
+        }
+      ],
+      "extras": [],
+      "total": 6297,
+      "subtotal": 5336.44,
+      "igv": 960.56,
+      "advance": 6000,
+      "balance": 297,
       "termsAccepted": true
+    },
+    {
+      "id": 3,
+      "number": "COT-000003",
+      "createdAt": "2026-12-04T19:19:38.534Z",
+      "updatedAt": "2026-12-04T19:19:38.534Z",
+      "seller": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "customer": {
+        "docType": "DNI",
+        "docNumber": "12345678",
+        "name": "Jhon Doe",
+        "phone": "123456789",
+        "address": "jr. lucar y torre"
+      },
+      "paymentMethod": "YAPE",
+      "priceList": {
+        "id": 1,
+        "name": "Pública"
+      },
+      "currency": "PEN",
+      "lines": [
+        {
+          "glassTypeId": 4,
+          "description": "Catedral arabesco 3 mm incoloro",
+          "width": 212,
+          "height": 123,
+          "unit": "cm",
+          "billedWidthCm": 215,
+          "billedHeightCm": 125,
+          "quantity": 1,
+          "squareFeet": 29.86,
+          "pricePerSqFt": 3,
+          "catalogPricePerSqFt": 3,
+          "unitPrice": 89.58,
+          "total": 89.58
+        },
+        {
+          "glassTypeId": 19,
+          "description": "Vidrio semidoble 3 mm incoloro",
+          "width": 124,
+          "height": 124,
+          "unit": "cm",
+          "billedWidthCm": 125,
+          "billedHeightCm": 125,
+          "quantity": 3,
+          "squareFeet": 52.08,
+          "pricePerSqFt": 3.8,
+          "catalogPricePerSqFt": 3.8,
+          "unitPrice": 65.97,
+          "total": 197.92
+        }
+      ],
+      "products": [
+        {
+          "productId": 36,
+          "description": "2510 Parante",
+          "color": "Negro",
+          "saleUnit": "BAR",
+          "quantity": 1,
+          "catalogUnitPrice": 78,
+          "unitPrice": 78,
+          "total": 78
+        },
+        {
+          "productId": 39,
+          "description": "2521 Adaptador de hoja",
+          "color": "Negro",
+          "saleUnit": "BAR",
+          "quantity": 1,
+          "catalogUnitPrice": 45,
+          "unitPrice": 45,
+          "total": 45
+        }
+      ],
+      "extras": [],
+      "total": 410.5,
+      "subtotal": 347.88,
+      "igv": 62.62,
+      "advance": 410.5,
+      "balance": 0,
+      "termsAccepted": true,
+      "status": "OPEN",
+      "sale": null,
+      "cancelledSales": []
+    },
+    {
+      "id": 4,
+      "number": "COT-000004",
+      "createdAt": "2026-12-04T21:13:13.981Z",
+      "updatedAt": "2026-12-04T21:13:28.146Z",
+      "seller": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "customer": {
+        "docType": "DNI",
+        "docNumber": "12345678",
+        "name": "Jhon Doe",
+        "phone": "123456789",
+        "address": "jr. lucar y torre"
+      },
+      "paymentMethod": "YAPE",
+      "priceList": {
+        "id": 1,
+        "name": "Pública"
+      },
+      "currency": "PEN",
+      "lines": [
+        {
+          "glassTypeId": 1,
+          "description": "Laminado 6 mm cielo",
+          "width": 213,
+          "height": 123,
+          "unit": "cm",
+          "billedWidthCm": 215,
+          "billedHeightCm": 125,
+          "quantity": 1,
+          "squareFeet": 29.86,
+          "pricePerSqFt": 8,
+          "catalogPricePerSqFt": 8,
+          "unitPrice": 238.89,
+          "total": 238.89
+        }
+      ],
+      "products": [],
+      "extras": [],
+      "total": 238.89,
+      "subtotal": 202.45,
+      "igv": 36.44,
+      "advance": 200,
+      "balance": 38.89,
+      "termsAccepted": true,
+      "notes": "reparacion",
+      "status": "OPEN",
+      "sale": null,
+      "cancelledSales": []
+    },
+    {
+      "id": 5,
+      "number": "COT-000005",
+      "createdAt": "2026-12-04T21:33:56.775Z",
+      "updatedAt": "2026-12-04T21:33:56.775Z",
+      "seller": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "customer": {
+        "docType": "DNI",
+        "docNumber": "23456789",
+        "name": "Doe",
+        "phone": "123345567"
+      },
+      "paymentMethod": "CARD",
+      "priceList": {
+        "id": 1,
+        "name": "Pública"
+      },
+      "currency": "PEN",
+      "lines": [
+        {
+          "glassTypeId": 1,
+          "description": "Laminado 6 mm cielo",
+          "width": 123,
+          "height": 107,
+          "unit": "cm",
+          "billedWidthCm": 125,
+          "billedHeightCm": 110,
+          "quantity": 1,
+          "squareFeet": 15.28,
+          "pricePerSqFt": 8,
+          "catalogPricePerSqFt": 8,
+          "unitPrice": 122.22,
+          "total": 122.22
+        }
+      ],
+      "products": [],
+      "extras": [],
+      "total": 122.22,
+      "subtotal": 103.58,
+      "igv": 18.64,
+      "advance": 122.22,
+      "balance": 0,
+      "termsAccepted": true,
+      "status": "OPEN",
+      "sale": null,
+      "cancelledSales": []
+    },
+    {
+      "id": 6,
+      "number": "COT-000006",
+      "createdAt": "2026-12-04T21:44:30.311Z",
+      "updatedAt": "2026-12-04T21:48:17.981Z",
+      "seller": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "customer": {
+        "docType": "DNI",
+        "docNumber": "23456789",
+        "name": "Doe",
+        "phone": "123345567"
+      },
+      "paymentMethod": "CARD",
+      "priceList": {
+        "id": 1,
+        "name": "Pública"
+      },
+      "currency": "PEN",
+      "lines": [
+        {
+          "glassTypeId": 1,
+          "description": "Laminado 6 mm cielo",
+          "width": 234,
+          "height": 123,
+          "unit": "cm",
+          "billedWidthCm": 235,
+          "billedHeightCm": 125,
+          "quantity": 1,
+          "squareFeet": 32.64,
+          "pricePerSqFt": 8,
+          "catalogPricePerSqFt": 8,
+          "unitPrice": 261.11,
+          "total": 261.11
+        }
+      ],
+      "products": [
+        {
+          "productId": 414,
+          "description": "Acrílico burbuja 1.5 mm · 180 × 120 cm",
+          "color": "Transparente",
+          "saleUnit": "SHEET",
+          "quantity": 4,
+          "catalogUnitPrice": 130,
+          "unitPrice": 150,
+          "total": 600
+        },
+        {
+          "productId": 421,
+          "description": "Acrílico lechoso 1.5 mm · 180 × 120 cm",
+          "color": "Lechoso",
+          "saleUnit": "SHEET",
+          "quantity": 3,
+          "catalogUnitPrice": 130,
+          "unitPrice": 130,
+          "total": 390
+        }
+      ],
+      "extras": [],
+      "total": 1251.11,
+      "subtotal": 1060.26,
+      "igv": 190.85,
+      "advance": 900,
+      "balance": 351.11,
+      "termsAccepted": true,
+      "status": "OPEN",
+      "sale": null,
+      "cancelledSales": []
+    },
+    {
+      "id": 7,
+      "number": "COT-000007",
+      "createdAt": "2026-12-04T21:56:21.353Z",
+      "updatedAt": "2026-12-04T21:56:25.548Z",
+      "seller": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "customer": {
+        "docType": "DNI",
+        "docNumber": "23456789",
+        "name": "Doe",
+        "phone": "123345567"
+      },
+      "paymentMethod": "PLIN",
+      "priceList": {
+        "id": 1,
+        "name": "Pública"
+      },
+      "currency": "PEN",
+      "lines": [],
+      "products": [
+        {
+          "productId": 417,
+          "description": "Acrílico arabezco 1.5 mm · 180 × 120 cm",
+          "color": "Transparente",
+          "saleUnit": "SHEET",
+          "quantity": 1,
+          "catalogUnitPrice": 130,
+          "unitPrice": 130,
+          "total": 130
+        }
+      ],
+      "extras": [],
+      "total": 130,
+      "subtotal": 110.17,
+      "igv": 19.83,
+      "advance": 130,
+      "balance": 0,
+      "termsAccepted": true,
+      "status": "OPEN",
+      "sale": null,
+      "cancelledSales": []
+    },
+    {
+      "id": 8,
+      "number": "PRO-000001",
+      "createdAt": "2026-12-04T23:24:16.189Z",
+      "updatedAt": "2026-12-04T23:24:50.420Z",
+      "seller": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "kind": "PROFORMA",
+      "customer": {},
+      "paymentMethod": null,
+      "priceList": {
+        "id": 1,
+        "name": "Pública"
+      },
+      "currency": "PEN",
+      "lines": [
+        {
+          "glassTypeId": 1,
+          "description": "Laminado 6 mm cielo",
+          "width": 123,
+          "height": 123,
+          "unit": "cm",
+          "billedWidthCm": 125,
+          "billedHeightCm": 125,
+          "quantity": 1,
+          "squareFeet": 17.36,
+          "pricePerSqFt": 8,
+          "catalogPricePerSqFt": 8,
+          "unitPrice": 138.89,
+          "total": 138.89
+        }
+      ],
+      "products": [],
+      "extras": [],
+      "total": 138.89,
+      "subtotal": 117.7,
+      "igv": 21.19,
+      "advance": 0,
+      "balance": 138.89,
+      "termsAccepted": false,
+      "status": "CONVERTED",
+      "sale": null,
+      "cancelledSales": [],
+      "payments": [],
+      "convertedTo": {
+        "id": 9,
+        "number": "CON-000001"
+      }
+    },
+    {
+      "id": 9,
+      "number": "CON-000001",
+      "createdAt": "2026-12-04T23:24:50.420Z",
+      "updatedAt": "2026-12-04T23:25:00.360Z",
+      "seller": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "kind": "CONTRACT",
+      "customer": {
+        "docType": "DNI",
+        "docNumber": "23456789",
+        "name": "Doe",
+        "phone": "123345567"
+      },
+      "paymentMethod": "CARD",
+      "priceList": {
+        "id": 1,
+        "name": "Pública"
+      },
+      "currency": "PEN",
+      "lines": [
+        {
+          "glassTypeId": 1,
+          "description": "Laminado 6 mm cielo",
+          "width": 123,
+          "height": 123,
+          "unit": "cm",
+          "billedWidthCm": 125,
+          "billedHeightCm": 125,
+          "quantity": 1,
+          "squareFeet": 17.36,
+          "pricePerSqFt": 8,
+          "catalogPricePerSqFt": 8,
+          "unitPrice": 138.89,
+          "total": 138.89
+        }
+      ],
+      "products": [],
+      "extras": [],
+      "total": 138.89,
+      "subtotal": 117.7,
+      "igv": 21.19,
+      "advance": 120,
+      "balance": 0,
+      "termsAccepted": true,
+      "status": "OPEN",
+      "sale": null,
+      "cancelledSales": [],
+      "payments": [
+        {
+          "id": 1,
+          "amount": 18.89,
+          "method": "YAPE",
+          "at": "2026-12-04T23:25:00.360Z",
+          "by": {
+            "id": 2,
+            "fullName": "Vendedora Demo"
+          }
+        }
+      ],
+      "fromProforma": {
+        "id": 8,
+        "number": "PRO-000001"
+      }
+    },
+    {
+      "id": 10,
+      "number": "VEN-000001",
+      "createdAt": "2026-12-04T23:27:47.565Z",
+      "updatedAt": "2026-12-04T23:27:47.565Z",
+      "seller": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "kind": "SALE",
+      "customer": {},
+      "paymentMethod": "CARD",
+      "priceList": {
+        "id": 1,
+        "name": "Pública"
+      },
+      "currency": "PEN",
+      "lines": [
+        {
+          "glassTypeId": 1,
+          "description": "Laminado 6 mm cielo",
+          "width": 234,
+          "height": 100,
+          "unit": "cm",
+          "billedWidthCm": 235,
+          "billedHeightCm": 100,
+          "quantity": 2,
+          "squareFeet": 52.22,
+          "pricePerSqFt": 8,
+          "catalogPricePerSqFt": 8,
+          "unitPrice": 208.89,
+          "total": 417.78
+        }
+      ],
+      "products": [],
+      "extras": [],
+      "total": 417.78,
+      "subtotal": 354.05,
+      "igv": 63.73,
+      "advance": 417.78,
+      "balance": 0,
+      "termsAccepted": false,
+      "status": "SOLD",
+      "sale": {
+        "siteId": 1,
+        "siteName": "Principal",
+        "at": "2026-12-04T23:27:47.565Z",
+        "by": {
+          "id": 2,
+          "fullName": "Vendedora Demo"
+        },
+        "lines": []
+      },
+      "cancelledSales": [],
+      "payments": []
+    },
+    {
+      "id": 11,
+      "number": "PRO-000002",
+      "createdAt": "2026-12-04T23:28:56.337Z",
+      "updatedAt": "2026-12-04T23:30:20.992Z",
+      "seller": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "kind": "PROFORMA",
+      "customer": {},
+      "paymentMethod": null,
+      "priceList": {
+        "id": 1,
+        "name": "Pública"
+      },
+      "currency": "PEN",
+      "lines": [
+        {
+          "glassTypeId": 1,
+          "description": "Laminado 6 mm cielo",
+          "width": 53,
+          "height": 234,
+          "unit": "cm",
+          "billedWidthCm": 55,
+          "billedHeightCm": 235,
+          "quantity": 4,
+          "squareFeet": 57.44,
+          "pricePerSqFt": 8,
+          "catalogPricePerSqFt": 8,
+          "unitPrice": 114.89,
+          "total": 459.56
+        }
+      ],
+      "products": [],
+      "extras": [],
+      "total": 459.56,
+      "subtotal": 389.46,
+      "igv": 70.1,
+      "advance": 0,
+      "balance": 459.56,
+      "termsAccepted": false,
+      "status": "CONVERTED",
+      "sale": null,
+      "cancelledSales": [],
+      "payments": [],
+      "convertedTo": {
+        "id": 12,
+        "number": "CON-000002"
+      }
+    },
+    {
+      "id": 12,
+      "number": "CON-000002",
+      "createdAt": "2026-12-04T23:30:20.992Z",
+      "updatedAt": "2026-12-04T23:30:20.992Z",
+      "seller": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "kind": "CONTRACT",
+      "customer": {
+        "docType": "DNI",
+        "docNumber": "23456789",
+        "name": "Doe",
+        "phone": "123345567"
+      },
+      "paymentMethod": "PLIN",
+      "priceList": {
+        "id": 1,
+        "name": "Pública"
+      },
+      "currency": "PEN",
+      "lines": [
+        {
+          "glassTypeId": 1,
+          "description": "Laminado 6 mm cielo",
+          "width": 53,
+          "height": 234,
+          "unit": "cm",
+          "billedWidthCm": 55,
+          "billedHeightCm": 235,
+          "quantity": 4,
+          "squareFeet": 57.44,
+          "pricePerSqFt": 8,
+          "catalogPricePerSqFt": 8,
+          "unitPrice": 114.89,
+          "total": 459.56
+        }
+      ],
+      "products": [],
+      "extras": [],
+      "total": 459.56,
+      "subtotal": 389.46,
+      "igv": 70.1,
+      "advance": 234.56,
+      "balance": 225,
+      "termsAccepted": true,
+      "status": "OPEN",
+      "sale": null,
+      "cancelledSales": [],
+      "payments": [],
+      "fromProforma": {
+        "id": 11,
+        "number": "PRO-000002"
+      }
     }
   ],
   "document-directory": [
@@ -1104,6 +1771,420 @@
         }
       ],
       "specs": "Instalar 12 ventanas del pabellón B"
+    },
+    {
+      "id": 3,
+      "date": "2026-12-01",
+      "time": "09:30",
+      "technicianId": 1,
+      "type": "MEASUREMENT",
+      "title": "Medición de ventanas sala",
+      "address": "Jr. José de San Martín 512",
+      "reference": "Frente a la panadería",
+      "specs": "3 ventanas corredizas, serie 25",
+      "customer": {
+        "name": "Rosa Huamán",
+        "phone": "943222333"
+      },
+      "status": "DONE",
+      "createdBy": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "createdAt": "2026-12-05T00:02:53.137Z",
+      "changes": [
+        {
+          "at": "2026-12-05T00:02:53.137Z",
+          "by": {
+            "id": 2,
+            "fullName": "Vendedora Demo"
+          },
+          "fields": [
+            "created"
+          ]
+        },
+        {
+          "at": "2026-12-05T00:02:53.140Z",
+          "by": {
+            "id": 2,
+            "fullName": "Vendedora Demo"
+          },
+          "fields": [
+            "status"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "date": "2026-12-02",
+      "time": "15:00",
+      "technicianId": 2,
+      "type": "INSTALLATION",
+      "title": "Instalación de mampara de baño",
+      "address": "Av. Centenario 1180",
+      "reference": "Edificio azul, 3er piso",
+      "specs": "Mampara templado 8 mm, 1.20 × 1.90 m",
+      "customer": {
+        "name": "Luis Torres",
+        "phone": "943444555"
+      },
+      "status": "DONE",
+      "createdBy": {
+        "id": 1,
+        "fullName": "Gerencia Alpamayo"
+      },
+      "createdAt": "2026-12-05T00:02:53.142Z",
+      "changes": [
+        {
+          "at": "2026-12-05T00:02:53.142Z",
+          "by": {
+            "id": 1,
+            "fullName": "Gerencia Alpamayo"
+          },
+          "fields": [
+            "created"
+          ]
+        },
+        {
+          "at": "2026-12-05T00:02:53.145Z",
+          "by": {
+            "id": 1,
+            "fullName": "Gerencia Alpamayo"
+          },
+          "fields": [
+            "status"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "date": "2026-12-03",
+      "time": "11:00",
+      "technicianId": 1,
+      "type": "REPAIR",
+      "title": "Cambio de vidrio roto",
+      "address": "Jr. Simón Bolívar 330",
+      "specs": "Vidrio crudo 4 mm, 0.80 × 1.00 m",
+      "customer": {
+        "name": "Bodega El Sol",
+        "phone": "943666777"
+      },
+      "status": "SCHEDULED",
+      "createdBy": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "createdAt": "2026-12-05T00:02:53.147Z",
+      "changes": [
+        {
+          "at": "2026-12-05T00:02:53.147Z",
+          "by": {
+            "id": 2,
+            "fullName": "Vendedora Demo"
+          },
+          "fields": [
+            "created"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "date": "2026-12-04",
+      "time": "10:00",
+      "technicianId": 2,
+      "type": "MEASUREMENT",
+      "title": "Medición de barandas",
+      "address": "Jr. 28 de Julio 455",
+      "reference": "Entrada por la puerta lateral",
+      "specs": "Barandas de vidrio para escalera, 2 tramos",
+      "customer": {
+        "name": "Colegio Santa Rosa",
+        "phone": "943888999"
+      },
+      "status": "SCHEDULED",
+      "createdBy": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "createdAt": "2026-12-05T00:02:53.148Z",
+      "changes": [
+        {
+          "at": "2026-12-05T00:02:53.148Z",
+          "by": {
+            "id": 2,
+            "fullName": "Vendedora Demo"
+          },
+          "fields": [
+            "created"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "date": "2026-12-04",
+      "time": "15:30",
+      "technicianId": 1,
+      "type": "INSTALLATION",
+      "title": "Instalación de ventanas",
+      "address": "Av. Luzuriaga 840",
+      "reference": "Al costado del banco",
+      "specs": "4 ventanas proyectantes, laminado 6 mm",
+      "quoteId": 2,
+      "customer": {
+        "name": "Jhon Doe",
+        "phone": "943111222"
+      },
+      "status": "SCHEDULED",
+      "createdBy": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "createdAt": "2026-12-05T00:02:53.150Z",
+      "changes": [
+        {
+          "at": "2026-12-05T00:02:53.150Z",
+          "by": {
+            "id": 2,
+            "fullName": "Vendedora Demo"
+          },
+          "fields": [
+            "created"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "date": "2026-12-05",
+      "time": "09:00",
+      "technicianId": 2,
+      "type": "INSTALLATION",
+      "title": "Fachada de vidrio templado",
+      "address": "Av. Raymondi 620",
+      "reference": "Obra en construcción, preguntar por el ingeniero",
+      "specs": "Paños fijos templado 10 mm",
+      "customer": {
+        "name": "Constructora Altiplano S.A.C.",
+        "phone": "943555000"
+      },
+      "status": "SCHEDULED",
+      "createdBy": {
+        "id": 1,
+        "fullName": "Gerencia Alpamayo"
+      },
+      "createdAt": "2026-12-05T00:02:53.152Z",
+      "changes": [
+        {
+          "at": "2026-12-05T00:02:53.152Z",
+          "by": {
+            "id": 1,
+            "fullName": "Gerencia Alpamayo"
+          },
+          "fields": [
+            "created"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "date": "2026-12-05",
+      "time": "16:00",
+      "technicianId": 1,
+      "type": "MEASUREMENT",
+      "title": "Medición de puerta corrediza",
+      "address": "Jr. Gamarra 215",
+      "specs": "Puerta corrediza 2 hojas, serie 62",
+      "customer": {
+        "name": "Ana Flores",
+        "phone": "943777111"
+      },
+      "status": "SCHEDULED",
+      "createdBy": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "createdAt": "2026-12-05T00:02:53.153Z",
+      "changes": [
+        {
+          "at": "2026-12-05T00:02:53.153Z",
+          "by": {
+            "id": 2,
+            "fullName": "Vendedora Demo"
+          },
+          "fields": [
+            "created"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "date": "2026-12-07",
+      "time": "08:30",
+      "technicianId": 1,
+      "type": "INSTALLATION",
+      "title": "Instalación de mampara",
+      "address": "Jr. Caceres 140",
+      "reference": "Casa de dos pisos, portón negro",
+      "specs": "Mampara de ducha, contrato firmado",
+      "quoteId": 9,
+      "customer": {
+        "name": "Doe",
+        "phone": "943111222"
+      },
+      "status": "SCHEDULED",
+      "createdBy": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "createdAt": "2026-12-05T00:02:53.155Z",
+      "changes": [
+        {
+          "at": "2026-12-05T00:02:53.155Z",
+          "by": {
+            "id": 2,
+            "fullName": "Vendedora Demo"
+          },
+          "fields": [
+            "created"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "date": "2026-12-08",
+      "time": "11:00",
+      "technicianId": 2,
+      "type": "INSTALLATION",
+      "title": "Espejos y repisas",
+      "address": "Av. Tarapacá 930",
+      "reference": "Recepción",
+      "specs": "4 espejos biselados 0.60 × 0.90 m",
+      "customer": {
+        "name": "Hotel Andino",
+        "phone": "943999000"
+      },
+      "status": "SCHEDULED",
+      "createdBy": {
+        "id": 1,
+        "fullName": "Gerencia Alpamayo"
+      },
+      "createdAt": "2026-12-05T00:02:53.157Z",
+      "changes": [
+        {
+          "at": "2026-12-05T00:02:53.157Z",
+          "by": {
+            "id": 1,
+            "fullName": "Gerencia Alpamayo"
+          },
+          "fields": [
+            "created"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "date": "2026-12-09",
+      "time": "14:00",
+      "technicianId": 1,
+      "type": "REPAIR",
+      "title": "Ajuste de ventana corrediza",
+      "address": "Jr. José de San Martín 512",
+      "specs": "Cambiar garruchas y felpa",
+      "customer": {
+        "name": "Rosa Huamán",
+        "phone": "943222333"
+      },
+      "status": "SCHEDULED",
+      "createdBy": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "createdAt": "2026-12-05T00:02:53.158Z",
+      "changes": [
+        {
+          "at": "2026-12-05T00:02:53.158Z",
+          "by": {
+            "id": 2,
+            "fullName": "Vendedora Demo"
+          },
+          "fields": [
+            "created"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "date": "2026-12-10",
+      "time": "10:30",
+      "technicianId": 2,
+      "type": "INSTALLATION",
+      "title": "Barandas de escalera",
+      "address": "Jr. 28 de Julio 455",
+      "reference": "Entrada por la puerta lateral",
+      "specs": "2 tramos con pasamanos de acero",
+      "customer": {
+        "name": "Colegio Santa Rosa",
+        "phone": "943888999"
+      },
+      "status": "SCHEDULED",
+      "createdBy": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "createdAt": "2026-12-05T00:02:53.159Z",
+      "changes": [
+        {
+          "at": "2026-12-05T00:02:53.159Z",
+          "by": {
+            "id": 2,
+            "fullName": "Vendedora Demo"
+          },
+          "fields": [
+            "created"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "date": "2026-12-12",
+      "time": "09:00",
+      "technicianId": 1,
+      "type": "OTHER",
+      "title": "Entrega de planchas en obra",
+      "address": "Av. Raymondi 620",
+      "specs": "Entregar 6 planchas 330 × 214",
+      "customer": {
+        "name": "Constructora Altiplano S.A.C.",
+        "phone": "943555000"
+      },
+      "status": "SCHEDULED",
+      "createdBy": {
+        "id": 1,
+        "fullName": "Gerencia Alpamayo"
+      },
+      "createdAt": "2026-12-05T00:02:53.161Z",
+      "changes": [
+        {
+          "at": "2026-12-05T00:02:53.161Z",
+          "by": {
+            "id": 1,
+            "fullName": "Gerencia Alpamayo"
+          },
+          "fields": [
+            "created"
+          ]
+        }
+      ]
     }
   ],
   "sites": [
@@ -4426,6 +5507,656 @@
       "category": "OTHER",
       "name": "Panel compuesto 6 mm · 500 × 150 cm",
       "publicPrice": 550
+    },
+    {
+      "id": 429,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Catedral arabesco 3 mm gris",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 3,
+      "widthCm": 200,
+      "heightCm": 165,
+      "publicPrice": null
+    },
+    {
+      "id": 430,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Catedral arabesco 3 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 4,
+      "widthCm": 200,
+      "heightCm": 165,
+      "publicPrice": null
+    },
+    {
+      "id": 431,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Catedral flora 3 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 5,
+      "widthCm": 200,
+      "heightCm": 150,
+      "publicPrice": null
+    },
+    {
+      "id": 432,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Catedral llovizna 3 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 6,
+      "widthCm": 200,
+      "heightCm": 150,
+      "publicPrice": null
+    },
+    {
+      "id": 433,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Catedral llovizna 3 mm bronce",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 7,
+      "widthCm": 183,
+      "heightCm": 122,
+      "publicPrice": null
+    },
+    {
+      "id": 434,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Catedral llovizna 5 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 8,
+      "widthCm": 244,
+      "heightCm": 183,
+      "publicPrice": null
+    },
+    {
+      "id": 435,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Catedral mariguana 3 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 9,
+      "widthCm": 200,
+      "heightCm": 170,
+      "publicPrice": null
+    },
+    {
+      "id": 436,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Catedral oceánico 3 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 10,
+      "widthCm": 200,
+      "heightCm": 170,
+      "publicPrice": null
+    },
+    {
+      "id": 437,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Catedral oceánico 3 mm verde",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 11,
+      "widthCm": 200,
+      "heightCm": 165,
+      "publicPrice": null
+    },
+    {
+      "id": 438,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Catedral arabesco 3 mm azul",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 12,
+      "widthCm": 183,
+      "heightCm": 122,
+      "publicPrice": null
+    },
+    {
+      "id": 439,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Catedral oceánico 3 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 10,
+      "widthCm": 200,
+      "heightCm": 150,
+      "publicPrice": null
+    },
+    {
+      "id": 440,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Catedral telar 3 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 13,
+      "widthCm": 200,
+      "heightCm": 165,
+      "publicPrice": null
+    },
+    {
+      "id": 441,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Espejo simple 2 mm plateado",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 14,
+      "widthCm": 220,
+      "heightCm": 160,
+      "publicPrice": null
+    },
+    {
+      "id": 442,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Espejo semidoble 3 mm plateado",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 15,
+      "widthCm": 244,
+      "heightCm": 183,
+      "publicPrice": null
+    },
+    {
+      "id": 443,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Vidrio 4 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 16,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 444,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Vidrio 5.5 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 17,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 445,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Vidrio 6 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 18,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 446,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Vidrio semidoble 3 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 19,
+      "widthCm": 244,
+      "heightCm": 183,
+      "publicPrice": null
+    },
+    {
+      "id": 447,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Vidrio simple 2 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 20,
+      "widthCm": 220,
+      "heightCm": 160,
+      "publicPrice": null
+    },
+    {
+      "id": 448,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Laminado 6 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 21,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 449,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Laminado arenado 6 mm",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 22,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 450,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Catedral arabesco 3 mm bronce",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 23,
+      "widthCm": 200,
+      "heightCm": 150,
+      "publicPrice": null
+    },
+    {
+      "id": 451,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Vidrio 8 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 24,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 452,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Vidrio 10 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 25,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 453,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Reflejante 4 mm light blue",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 26,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 454,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Reflejante 6 mm light blue",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 27,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 455,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Reflejante 8 mm light blue",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 28,
+      "widthCm": 366,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 456,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Reflejante 4 mm bronce",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 29,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 457,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Reflejante 6 mm bronce",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 30,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 458,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Reflejante 5.5 mm gris",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 31,
+      "widthCm": 333,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 459,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Reflejante 6 mm azul chillón",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 32,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 460,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Polarizado 4 mm bronce",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 33,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 461,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Polarizado 6 mm bronce",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 34,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 462,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Polarizado 8 mm bronce",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 35,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 463,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Polarizado 10 mm bronce",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 36,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 464,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Polarizado 4 mm gris",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 37,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 465,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Polarizado 6 mm gris",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 38,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 466,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Polarizado 8 mm gris",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 39,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 467,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Arenado 3 mm",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 40,
+      "widthCm": 244,
+      "heightCm": 183,
+      "publicPrice": null
+    },
+    {
+      "id": 468,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Arenado 4 mm",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 41,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 469,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Laminado arenado 8 mm",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 42,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 470,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Laminado 8 mm incoloro",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 43,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 471,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Laminado 6 mm gris",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 44,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 472,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Laminado 8 mm gris",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 45,
+      "widthCm": 331,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 473,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Laminado 8 mm bronce",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 46,
+      "widthCm": 331,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 474,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Laminado 6 mm bronce",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 47,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 475,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Laminado 6 mm cielo",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 1,
+      "widthCm": 331,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 476,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Arenado 6 mm",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 48,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 477,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Arenado 8 mm",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 49,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
+    },
+    {
+      "id": 478,
+      "category": "GLASS_SHEET",
+      "code": "",
+      "name": "Espejo doble 4 mm plateado",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": 2,
+      "widthCm": 330,
+      "heightCm": 214,
+      "publicPrice": null
     }
   ],
   "inventory-items": [
@@ -5281,8 +7012,15 @@
     },
     {
       "id": 171,
+      "glassTypeId": null,
       "productId": 54,
-      "color": "Mate"
+      "color": "Mate",
+      "sku": "",
+      "widthCm": null,
+      "heightCm": null,
+      "packKind": "BUNDLE",
+      "unitsPerPack": 10,
+      "minStock": null
     },
     {
       "id": 172,
@@ -9636,11 +11374,61 @@
       "quantity": 10,
       "inTransit": false,
       "notes": ""
+    },
+    {
+      "id": 276,
+      "itemId": 171,
+      "siteId": 1,
+      "quantity": 70,
+      "inTransit": false,
+      "notes": ""
     }
   ],
-  "stock-movements": [],
+  "stock-movements": [
+    {
+      "id": 1,
+      "itemId": 171,
+      "siteId": 1,
+      "kind": "PURCHASE",
+      "delta": 70,
+      "quantityAfter": 70,
+      "reason": "Compra a EDU",
+      "purchaseId": 1,
+      "at": "2026-11-20T12:26:07.545Z",
+      "by": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      }
+    }
+  ],
   "product-price-history": [],
-  "purchases": [],
+  "purchases": [
+    {
+      "id": 1,
+      "date": "2026-11-20",
+      "supplier": "EDU",
+      "siteId": 1,
+      "notes": "Guia de remision - u4142",
+      "status": "PENDING_COST",
+      "costs": null,
+      "costedBy": null,
+      "costedAt": null,
+      "createdBy": {
+        "id": 2,
+        "fullName": "Vendedora Demo"
+      },
+      "createdAt": "2026-11-20T12:26:07.545Z",
+      "lines": [
+        {
+          "itemId": 171,
+          "quantity": 70,
+          "packs": 7,
+          "unitPriceUsd": null,
+          "unitCost": null
+        }
+      ]
+    }
+  ],
   "cost-settings": {
     "minMarginPercent": null
   }
