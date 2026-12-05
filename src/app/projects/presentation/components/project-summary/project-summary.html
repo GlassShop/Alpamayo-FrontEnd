@@ -1,0 +1,36 @@
+<section class="al-card ps" aria-live="polite" [attr.aria-label]="'projects.summary.title' | translate">
+  <div class="al-card-header">
+    <h2 class="al-card-title"><mat-icon>analytics</mat-icon>{{ 'projects.summary.title' | translate }}</h2>
+    @if (units() > 1) { <span class="ps-chip">{{ ('projects.summary.for.' + kind()) | translate: {count: units()} }}</span> }
+  </div>
+
+  @let f = figures();
+  <div class="ps-metrics">
+    <div class="ps-metric ps-metric--primary">
+      <span class="ps-label">{{ 'projects.summary.glass' | translate }}</span>
+      <span class="ps-value">{{ f.areaM2 | number:'1.2-2' }} <small>m²</small></span>
+      <span class="ps-foot">{{ 'projects.summary.glass-foot' | translate: {feet: (f.squareFeet | number:'1.2-2'), panes: f.panes} }}</span>
+    </div>
+    <div class="ps-metric ps-metric--slate">
+      <span class="ps-label">{{ 'projects.summary.weight' | translate }}</span>
+      <span class="ps-value">{{ f.weightKg | number:'1.1-1' }} <small>kg</small></span>
+      <span class="ps-foot">{{ 'quoting.summary.weight-hint' | translate }}</span>
+    </div>
+    <div class="ps-metric ps-metric--warm">
+      <span class="ps-label">{{ 'projects.summary.aluminium' | translate }}</span>
+      <span class="ps-value">{{ f.bars }} <small>{{ 'projects.summary.bars' | translate }}</small></span>
+      <span class="ps-foot">{{ 'projects.summary.aluminium-foot' | translate: {meters: (f.meters | number:'1.0-2'), profiles: f.profiles} }}</span>
+    </div>
+    <div class="ps-total">
+      <dl class="ps-lines">
+        <div><dt>{{ ('projects.total.per-unit.' + kind()) | translate }}</dt><dd>S/ {{ result().unitTotal | number:'1.2-2' }}</dd></div>
+        <div><dt>{{ 'quoting.subtotal' | translate }}</dt><dd>S/ {{ money().subtotal | number:'1.2-2' }}</dd></div>
+        <div><dt>{{ 'projects.summary.igv' | translate }}</dt><dd>S/ {{ money().igv | number:'1.2-2' }}</dd></div>
+      </dl>
+      <span class="ps-label">{{ 'projects.summary.total' | translate }}</span>
+      <span class="ps-total-value">S/ {{ result().total | number:'1.2-2' }}</span>
+    </div>
+  </div>
+
+  <div class="ps-actions"><ng-content/></div>
+</section>

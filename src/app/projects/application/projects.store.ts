@@ -21,13 +21,21 @@ export interface ProjectDraft {
   extraSiliconeTubes: number;
 }
 
+/** How the seller types the measures: mostly in cm, sometimes in mm. They are kept in mm. */
+export type MeasureUnit = 'cm' | 'mm';
+
+/** A measure kept in mm, in the unit the seller types: 1505 mm → 150.5 cm. */
+export function measureIn(mm: number, unit: MeasureUnit): number {
+  return unit === 'cm' ? Math.round(mm * 100) / 1000 : mm;
+}
+
 /** Mirrors ("Espejo simple", "Espejo doble"...) are sold cut, never fitted in a window or a mampara. */
 const isMirror = (glass: GlassType) => /^espejo\b/i.test(glass.name.trim());
 
-const EMPTY_DRAFT: ProjectDraft = {recipeId: null, widthMm: null, heightMm: null, leaves: ['C', 'C'], units: 1, glassTypeId: null, extraSiliconeTubes: 0};
+const EMPTY_DRAFT: ProjectDraft = {recipeId: null, widthMm: null, heightMm: null, leaves: ['F', 'F'], units: 1, glassTypeId: null, extraSiliconeTubes: 0};
 
-/** All sliding leaves: what a new window starts with. */
-const sliding = (count: number): Leaf[] => Array.from({length: count}, () => 'C');
+/** All fixed leaves: what a new window starts with; the seller then marks the ones that slide. */
+const fixed = (count: number): Leaf[] => Array.from({length: count}, () => 'F');
 
 /**
  * Quotes a project (a window of a series) from its recipe: the seller types
@@ -48,6 +56,8 @@ export class ProjectsStore {
   private readonly recipesSignal = signal<Recipe[]>([]);
   private readonly settingsSignal = signal<ProjectSettings>({...DEFAULT_PROJECT_SETTINGS});
   private readonly draftSignal = signal<ProjectDraft>({...EMPTY_DRAFT});
+  private readonly measureUnitSignal = signal<MeasureUnit>('cm');
+  private readonly editingSignal = signal<number | null>(null);
   private readonly loadingSignal = signal(false);
   private readonly loadedSignal = signal(false);
   private readonly savingSignal = signal(false);
@@ -56,6 +66,10 @@ export class ProjectsStore {
   readonly recipes = this.recipesSignal.asReadonly();
   readonly settings = this.settingsSignal.asReadonly();
   readonly draft = this.draftSignal.asReadonly();
+  /** The unit the measures are typed in; cm unless the seller switches to mm. */
+  readonly measureUnit = this.measureUnitSignal.asReadonly();
+  /** Id of the listed project being corrected in the form, or null while quoting a new one. */
+  readonly editing = this.editingSignal.asReadonly();
   readonly loading = this.loadingSignal.asReadonly();
   readonly loaded = this.loadedSignal.asReadonly();
   readonly saving = this.savingSignal.asReadonly();
@@ -126,10 +140,10 @@ export class ProjectsStore {
     this.update({recipeId: recipes[0]?.id ?? null});
   }
 
-  /** Changes the number of leaves; the leaves kept stay as they were, new ones start sliding. */
+  /** Changes the number of leaves; the leaves kept stay as they were, new ones start fixed. */
   setLeafCount(count: number): void {
     if (!this.recipe()?.leafCounts.includes(count)) return;
-    this.draftSignal.update(d => ({...d, leaves: Array.from({length: count}, (_, i) => d.leaves[i] ?? 'C')}));
+    this.draftSignal.update(d => ({...d, leaves: Array.from({length: count}, (_, i) => d.leaves[i] ?? 'F')}));
   }
 
   /** Turns a leaf from sliding to fixed, or back. */
@@ -144,12 +158,22 @@ export class ProjectsStore {
     const glassId = this.draftSignal().glassTypeId;
     if (glassId !== null && !this.glassOptions().some(g => g.id === glassId)) this.draftSignal.update(d => ({...d, glassTypeId: null}));
     const counts = this.recipe()?.leafCounts ?? [];
-    if (counts.length && !counts.includes(this.draftSignal().leaves.length)) this.draftSignal.update(d => ({...d, leaves: sliding(counts[0])}));
+    if (counts.length && !counts.includes(this.draftSignal().leaves.length)) this.draftSignal.update(d => ({...d, leaves: fixed(counts[0])}));
   }
 
-  /** Starts a new project with the same model. */
+  /** Types the measures in cm or in mm; what was typed keeps its size. */
+  setMeasureUnit(unit: MeasureUnit): void { this.measureUnitSignal.set(unit); }
+
+  /** Starts a new project with the same model (and stops correcting a listed one). */
   reset(): void {
     this.draftSignal.update(d => ({...EMPTY_DRAFT, recipeId: d.recipeId}));
+    this.editingSignal.set(null);
+  }
+
+  /** Puts a listed project back in the form to correct it. */
+  startEditing(listId: number, draft: ProjectDraft): void {
+    this.draftSignal.set({...draft, leaves: [...draft.leaves]});
+    this.editingSignal.set(listId);
   }
 
   /** Sets the surcharges and the waste, each from 0 to 100 % (CEO only). */

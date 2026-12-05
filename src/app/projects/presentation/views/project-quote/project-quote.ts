@@ -1,33 +1,38 @@
 import {Component, computed, effect, inject, OnInit, signal, untracked} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
-import {ActivatedRoute, RouterLink} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {map} from 'rxjs';
 import {DecimalPipe} from '@angular/common';
 import {MatIconModule} from '@angular/material/icon';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ProjectsStore} from '../../../application/projects.store';
+import {measureIn, MeasureUnit, ProjectsStore} from '../../../application/projects.store';
 import {ProductsStore} from '../../../../catalog/application/products.store';
 import {CatalogStore} from '../../../../catalog/application/catalog.store';
 import {QuotingStore} from '../../../../quoting/application/quoting.store';
 import {CURRENT_QUOTE_PATH} from '../../../../quoting/presentation/quote-cart.adapter';
+import {QuoteProject} from '../../../../quoting/domain/model/quote-project.entity';
 import {toQuoteProject} from '../../project-line';
 import {IamStore} from '../../../../iam/application/iam.store';
 import {glassTypeLabel, GlassType} from '../../../../catalog/domain/model/glass-type.entity';
-import {kindFromSlug, leavesLabel} from '../../../domain/model/recipe.entity';
+import {kindFromSlug, Leaf, leavesLabel, RECIPE_KIND_SLUG, RecipeKind} from '../../../domain/model/recipe.entity';
 import {PROJECTS_PATH} from '../../projects-paths';
 import {ProjectSurcharges} from '../../components/project-surcharges/project-surcharges';
+import {ProjectList} from '../../components/project-list/project-list';
+import {ProjectSummary} from '../../components/project-summary/project-summary';
 
 /**
  * Project quoter (/proyectos/:seriesId/:kind, once the series and what to
  * build are chosen): the seller types the leaves, the opening (width B and
- * height A in mm), the quantity, the glass and, only when the wall has gaps,
+ * height A, in cm or in mm; kept in mm), the quantity, the glass and, only when the wall has gaps,
  * the tubes of silicone, and gets the price. Only the CEO sees the surcharges.
- * "Agregar a la cotización" puts it in the quote being built with its sheet
- * (cut list and materials), seen in Fichas once saved as a contract.
+ * "Agregar a la lista" lists it with its sheet (cut list and materials), as
+ * the glass quoter does with its pieces; once every project of the client is
+ * listed, they all go to the quote together. The sheets are seen in Fichas
+ * once the quote is saved as a contract.
  */
 @Component({
   selector: 'app-project-quote',
-  imports: [DecimalPipe, RouterLink, MatIconModule, TranslatePipe, ProjectSurcharges],
+  imports: [DecimalPipe, RouterLink, MatIconModule, TranslatePipe, ProjectSurcharges, ProjectList, ProjectSummary],
   templateUrl: './project-quote.html',
   styleUrl: './project-quote.css'
 })
@@ -37,9 +42,18 @@ export class ProjectQuote implements OnInit {
   private readonly catalog = inject(CatalogStore);
   private readonly quoting = inject(QuotingStore);
   private readonly translate = inject(TranslateService);
+  private readonly router = inject(Router);
   readonly currentQuotePath = CURRENT_QUOTE_PATH;
-  /** Description of the project just added to the quote, to confirm it. */
-  readonly justAdded = signal<string | null>(null);
+  /** Projects of the client listed so far, not yet in the quote. */
+  readonly list = this.quoting.projectList;
+  readonly listTotal = this.quoting.projectListTotal;
+  /** How many projects just went to the quote, to confirm it. */
+  readonly movedToQuote = signal<number | null>(null);
+  /** The listed project being corrected, while it is still in the list. */
+  readonly editing = computed(() => {
+    const id = this.store.editing();
+    return id === null ? null : this.list().find(p => p.id === id) ?? null;
+  });
   /** The CEO sees and sets the surcharges and the price of each material; sellers only quote. */
   readonly isCeo = inject(IamStore).can('prices.manage');
   readonly projectsPath = PROJECTS_PATH;
@@ -89,11 +103,20 @@ export class ProjectQuote implements OnInit {
     this.store.update({glassTypeId: value === '' ? null : Number(value)});
   }
 
+  readonly units: readonly MeasureUnit[] = ['cm', 'mm'];
+
+  /** A measure kept in mm, as the seller types it in the chosen unit. */
+  shown(mm: number | null): number | '' { return mm === null ? '' : measureIn(mm, this.store.measureUnit()); }
+
   /** Width, height, windows or tubes typed by the seller; an empty field leaves the measure unset. */
   onNumber(field: 'widthMm' | 'heightMm' | 'units' | 'extraSiliconeTubes', event: Event): void {
     const input = event.target as HTMLInputElement;
-    const value = input.value === '' ? null : input.valueAsNumber;
-    if (field === 'widthMm' || field === 'heightMm') this.store.update({[field]: value});
+    const value = input.value === '' || Number.isNaN(input.valueAsNumber) ? null : input.valueAsNumber;
+    if (field === 'widthMm' || field === 'heightMm') {
+      // 150.5 cm → 1505 mm.
+      const mm = value !== null && this.store.measureUnit() === 'cm' ? Math.round(value * 100) / 10 : value;
+      this.store.update({[field]: mm});
+    }
     else this.store.update({[field]: value ?? (field === 'units' ? 1 : 0)});
   }
 
@@ -109,8 +132,8 @@ export class ProjectQuote implements OnInit {
     this.store.update({extraSiliconeTubes: checked ? 1 : 0});
   }
 
-  /** Adds the project, with the price of one unit and its sheet, to the quote being built. */
-  addToQuote(): void {
+  /** Lists the project, with the price of one unit and its sheet, and clears the measures for the next one (same glass). */
+  addToList(): void {
     const recipe = this.store.recipe();
     const result = this.result();
     const glass = this.glass();
@@ -120,8 +143,43 @@ export class ProjectQuote implements OnInit {
       recipe, seriesName: this.seriesName(), leaves: draft.leaves, widthMm: draft.widthMm, heightMm: draft.heightMm,
       units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes, glass, result,
     }, id => this.products.product(id), (key, params) => this.translate.instant(key, params));
-    this.quoting.addProject(project);
-    this.justAdded.set(project.description);
+    const editing = this.editing();
+    if (editing) this.quoting.updateListedProject(editing.id, project);
+    else this.quoting.listProject(project);
+    this.movedToQuote.set(null);
+    this.store.reset();
+    this.store.update({glassTypeId: glass.id});
+    this.withSilicone.set(false);
+  }
+
+  /** Puts a listed project back in the form, on the page of its series and kind, to correct it. */
+  edit(item: QuoteProject): void {
+    const s = item.sheet;
+    this.store.startEditing(item.id, {
+      recipeId: s.recipeId, widthMm: s.widthMm, heightMm: s.heightMm, leaves: s.leaves.split('/') as Leaf[],
+      units: item.quantity, glassTypeId: s.glassTypeId, extraSiliconeTubes: s.extraSiliconeTubes,
+    });
+    this.withSilicone.set(s.extraSiliconeTubes > 0);
+    this.movedToQuote.set(null);
+    const slug = RECIPE_KIND_SLUG[s.kind as RecipeKind];
+    if (s.seriesId !== this.seriesId() || s.kind !== this.kind()) void this.router.navigate([this.projectsPath, s.seriesId, slug]);
+  }
+
+  cancelEdit(): void {
+    this.store.reset();
+    this.withSilicone.set(false);
+  }
+
+  removeFromList(id: number): void {
+    if (this.store.editing() === id) this.cancelEdit();
+    this.quoting.unlistProject(id);
+  }
+
+  /** Every listed project goes to the quote being built. */
+  addListToQuote(): void {
+    if (this.store.editing() !== null) this.cancelEdit();
+    const count = this.quoting.addProjectListToQuote();
+    if (count) this.movedToQuote.set(count);
   }
 
   newProject(): void {

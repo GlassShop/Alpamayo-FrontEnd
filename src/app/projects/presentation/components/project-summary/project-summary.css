@@ -1,0 +1,26 @@
+/* Same figures as the glass quoter's summary ("Resumen de materiales y costos"). */
+:host { display: block; }
+.ps-chip { font-size: .75rem; font-weight: 700; color: var(--al-primary-strong); background: var(--al-primary-soft); padding: 4px 10px; border-radius: var(--al-radius); }
+.ps-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; padding: 24px; }
+.ps-metric { display: flex; flex-direction: column; gap: 4px; padding: 4px 0 8px 20px; border-left: 4px solid; min-width: 0; }
+.ps-metric--primary { border-color: var(--al-primary); }
+.ps-metric--slate { border-color: var(--al-slate); }
+.ps-metric--warm { border-color: var(--al-warm); }
+.ps-label { font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; color: var(--al-text-muted); }
+.ps-value { font-size: 1.75rem; font-weight: 700; color: var(--al-text); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.ps-value small { font-size: 1rem; font-weight: 400; color: var(--al-text-muted); }
+.ps-foot { font-size: .75rem; color: var(--al-text-muted); }
+.ps-total { display: flex; flex-direction: column; gap: 4px; padding: 16px; min-width: 0;
+  background: var(--al-surface-muted); border: 1px solid var(--al-border); border-radius: var(--al-radius); }
+.ps-lines { margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--al-divider); display: grid; gap: 4px; font-size: .8125rem; }
+.ps-lines > div { display: flex; justify-content: space-between; gap: 12px; }
+.ps-lines dt { color: var(--al-text-muted); }
+.ps-lines dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ps-total .ps-label { text-align: right; }
+.ps-total-value { align-self: flex-end; white-space: nowrap; font-size: 2rem; font-weight: 800; letter-spacing: -.01em; color: var(--al-primary); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.ps-actions { padding: 0 24px 24px; }
+.ps-actions:empty { display: none; }
+@media (max-width: 560px) {
+  .ps-metrics { grid-template-columns: 1fr; gap: 20px; padding: 20px; }
+  .ps-total-value { font-size: 1.6rem; }
+}

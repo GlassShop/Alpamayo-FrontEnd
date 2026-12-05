@@ -13,16 +13,14 @@
 .pq-form .al-field { margin: 0; }
 .pq-form .al-hint { margin: 4px 0 0; }
 .pq-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pq-unit { display: flex; align-items: center; gap: 6px; }
+.pq-unit-label { margin-right: 4px; color: var(--al-text-muted); font-size: .8125rem; font-weight: 600; }
+.pq-unit-btn { min-width: 52px; padding: 0 12px; }
+.pq-unit-btn--on { border-color: var(--al-primary); background: var(--al-primary-soft); color: var(--al-primary); }
 .pq-units .al-input { max-width: 120px; }
 .pq-check { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
 .pq-form > .al-btn { align-self: flex-start; }
 
-.pq-total { padding: 20px; }
-.pq-total-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
-.pq-total-head > div { display: flex; flex-direction: column; gap: 2px; }
-.pq-price { font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.pq-total-all { text-align: right; }
-.pq-total-all strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .pq-missing { margin: 12px 0 0; }
 .pq-breakdown { margin: 16px 0 0; display: grid; gap: 6px; }
 .pq-breakdown > div { display: flex; justify-content: space-between; gap: 12px; }
@@ -59,3 +57,6 @@
 
 .pq-add { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
 .pq-add .al-hint { margin: 0; }
+.pq-editing { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 12px; border-radius: var(--al-radius);
+  background: var(--al-primary-soft); color: var(--al-primary); font-weight: 600; font-size: .875rem; }
+.pq-editing mat-icon { font-size: 18px; width: 18px; height: 18px; }

@@ -1,0 +1,16 @@
+/* Projects listed one by one before they go to the quote, like the glass cut list. */
+:host { display: block; }
+.pq-list { padding: 0 0 16px; }
+.pq-list-head { display: flex; align-items: center; gap: 8px; padding: 16px 20px 8px; }
+.pq-list-head .al-card-title { margin: 0; font-size: 1rem; }
+.pq-count { min-width: 24px; height: 24px; padding: 0 8px; border-radius: 12px; background: var(--al-primary); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; font-size: .8125rem; font-weight: 700; }
+.pq-list-name { display: block; font-weight: 600; }
+.pq-list-meta { display: block; color: var(--al-text-muted); font-size: .8125rem; }
+.pq-list-empty { text-align: center; color: var(--al-text-muted); padding: 20px; }
+.pq-list-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 16px 20px 0; }
+.pq-list-foot > div { display: flex; flex-direction: column; }
+.pq-list-total { font-size: 1.375rem; }
+.pq-list-hint { margin: 8px 20px 0; }
+.pq-list-actions { white-space: nowrap; }
+.pq-list-row--editing td { background: var(--al-primary-soft); }

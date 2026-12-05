@@ -1,0 +1,50 @@
+<section class="al-card pq-list" [attr.aria-label]="'projects.list.title' | translate">
+  <div class="pq-list-head">
+    <h2 class="al-card-title"><mat-icon>format_list_bulleted</mat-icon>{{ 'projects.list.title' | translate }}</h2>
+    @if (items().length) { <span class="pq-count">{{ items().length }}</span> }
+  </div>
+  <div class="al-table-wrapper">
+    <table class="al-table">
+      <thead>
+        <tr>
+          <th>{{ 'projects.list.project' | translate }}</th>
+          <th class="al-num">{{ 'projects.list.quantity' | translate }}</th>
+          <th class="al-num">{{ 'projects.list.total' | translate }}</th>
+          <th class="al-num"><span class="sr-only">{{ 'projects.list.actions' | translate }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of items(); track item.id) {
+          <tr [class.pq-list-row--editing]="editingId() === item.id">
+            <td>
+              <span class="pq-list-name">{{ item.sheet.recipeName }} · {{ item.sheet.seriesName }} · {{ item.sheet.leaves }}</span>
+              <span class="pq-list-meta">{{ shown(item.sheet.widthMm) }} × {{ shown(item.sheet.heightMm) }} {{ unit() }} · {{ item.sheet.glassName }}</span>
+            </td>
+            <td class="al-num">{{ item.quantity }}</td>
+            <td class="al-num"><strong>S/ {{ item.unitPrice * item.quantity | number:'1.2-2' }}</strong></td>
+            <td class="al-num pq-list-actions">
+              <button type="button" class="al-icon-btn" (click)="edit.emit(item)" [attr.aria-label]="'projects.list.edit' | translate"
+                      [attr.title]="'projects.list.edit' | translate"><mat-icon>edit</mat-icon></button>
+              <button type="button" class="al-icon-btn al-icon-btn--danger" (click)="remove.emit(item.id)"
+                      [attr.aria-label]="'projects.list.remove' | translate"><mat-icon>delete_outline</mat-icon></button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="pq-list-empty">{{ 'projects.list.empty' | translate }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (items().length) {
+    <div class="pq-list-foot">
+      <div>
+        <span class="al-muted">{{ 'projects.list.sum' | translate }}</span>
+        <strong class="pq-list-total">S/ {{ total() | number:'1.2-2' }}</strong>
+      </div>
+      <button type="button" class="al-btn al-btn--primary" (click)="toQuote.emit()">
+        <mat-icon>add_shopping_cart</mat-icon>{{ 'projects.list.to-quote' | translate: {count: items().length} }}
+      </button>
+    </div>
+    <p class="al-hint pq-list-hint">{{ 'projects.list.to-quote-hint' | translate }}</p>
+  }
+</section>

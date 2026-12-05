@@ -12,12 +12,12 @@
   </div>
 </header>
 
-@if (justAdded(); as description) {
+@if (movedToQuote(); as count) {
   <div class="al-alert al-alert--success" role="status">
     <mat-icon>check_circle</mat-icon>
-    <span>{{ 'projects.added' | translate: {description} }}</span>
+    <span>{{ 'projects.list.moved' | translate: {count} }}</span>
     <a class="al-btn al-btn--secondary" [routerLink]="currentQuotePath">{{ 'quotes.picked.see-quote' | translate }}</a>
-    <button class="al-icon-btn" (click)="justAdded.set(null)" [attr.aria-label]="'common.close' | translate"><mat-icon>close</mat-icon></button>
+    <button class="al-icon-btn" (click)="movedToQuote.set(null)" [attr.aria-label]="'common.close' | translate"><mat-icon>close</mat-icon></button>
   </div>
 }
 
@@ -32,6 +32,9 @@
   <div class="pq-side">
     <section class="al-card pq-form" [attr.aria-label]="'projects.form.title' | translate">
       <h2 class="al-card-title"><mat-icon>straighten</mat-icon>{{ 'projects.form.title' | translate }}</h2>
+      @if (editing(); as item) {
+        <p class="pq-editing" role="status"><mat-icon aria-hidden="true">edit</mat-icon>{{ 'projects.list.editing' | translate: {project: item.sheet.recipeName + ' · ' + item.sheet.leaves} }}</p>
+      }
 
       <!-- The series and the kind already say what is built; the model is chosen only when there are several. -->
       @if (models().length > 1) {
@@ -72,16 +75,26 @@
         </fieldset>
       }
 
+      @let unit = store.measureUnit();
+      <div class="pq-unit" role="group" [attr.aria-label]="'projects.form.unit' | translate">
+        <span class="pq-unit-label">{{ 'projects.form.unit' | translate }}</span>
+        @for (option of units; track option) {
+          <button type="button" class="al-btn al-btn--secondary pq-unit-btn" [class.pq-unit-btn--on]="unit === option" [attr.aria-pressed]="unit === option"
+                  (click)="store.setMeasureUnit(option)">{{ option }}</button>
+        }
+      </div>
       <div class="pq-row">
         <div class="al-field">
-          <label class="al-label" for="pq-width">{{ 'projects.form.width' | translate }}</label>
-          <input class="al-input" id="pq-width" type="number" min="1" step="1" inputmode="numeric" placeholder="Ej. 1500"
-                 [value]="store.draft().widthMm ?? ''" (input)="onNumber('widthMm', $event)"/>
+          <label class="al-label" for="pq-width">{{ 'projects.form.width-in' | translate: {unit} }}</label>
+          <input class="al-input" id="pq-width" type="number" min="0" [step]="unit === 'cm' ? 0.1 : 1"
+                 [attr.inputmode]="unit === 'cm' ? 'decimal' : 'numeric'" [placeholder]="'projects.form.example' | translate: {value: unit === 'cm' ? 150 : 1500}"
+                 [value]="shown(store.draft().widthMm)" (input)="onNumber('widthMm', $event)"/>
         </div>
         <div class="al-field">
-          <label class="al-label" for="pq-height">{{ 'projects.form.height' | translate }}</label>
-          <input class="al-input" id="pq-height" type="number" min="1" step="1" inputmode="numeric" placeholder="Ej. 1200"
-                 [value]="store.draft().heightMm ?? ''" (input)="onNumber('heightMm', $event)"/>
+          <label class="al-label" for="pq-height">{{ 'projects.form.height-in' | translate: {unit} }}</label>
+          <input class="al-input" id="pq-height" type="number" min="0" [step]="unit === 'cm' ? 0.1 : 1"
+                 [attr.inputmode]="unit === 'cm' ? 'decimal' : 'numeric'" [placeholder]="'projects.form.example' | translate: {value: unit === 'cm' ? 120 : 1200}"
+                 [value]="shown(store.draft().heightMm)" (input)="onNumber('heightMm', $event)"/>
         </div>
       </div>
 
@@ -135,27 +148,19 @@
     } @else if (problem(); as problem) {
       <div class="al-alert al-alert--info" role="status"><mat-icon>info</mat-icon><span>{{ ('projects.problem.' + problem) | translate }}</span></div>
     } @else if (result(); as r) {
-      <section class="al-card pq-total" aria-live="polite">
-        <div class="pq-total-head">
-          <div>
-            <span class="al-muted">{{ ('projects.total.per-unit.' + (kind() ?? 'WINDOW')) | translate }}</span>
-            <strong class="pq-price">S/ {{ r.unitTotal | number:'1.2-2' }}</strong>
-          </div>
-          @if (store.draft().units > 1) {
-            <div class="pq-total-all">
-              <span class="al-muted">{{ ('projects.total.all.' + (kind() ?? 'WINDOW')) | translate: {units: store.draft().units} }}</span>
-              <strong>S/ {{ r.total | number:'1.2-2' }}</strong>
-            </div>
-          }
-        </div>
+      <app-project-summary [result]="r" [thicknessMm]="glass()?.thicknessMm ?? 0" [units]="store.draft().units" [kind]="kind() ?? 'WINDOW'">
         @if (r.missingPrices) {
           <p class="al-alert al-alert--error pq-missing"><mat-icon>warning</mat-icon>{{ 'projects.total.missing' | translate: {count: r.missingPrices} }}</p>
         }
         <div class="pq-add">
-          <button type="button" class="al-btn al-btn--primary" (click)="addToQuote()" [disabled]="r.missingPrices > 0">
-            <mat-icon>add_shopping_cart</mat-icon>{{ 'projects.add-to-quote' | translate }}
+          <button type="button" class="al-btn al-btn--primary" (click)="addToList()" [disabled]="r.missingPrices > 0">
+            <mat-icon>{{ editing() ? 'check' : 'playlist_add' }}</mat-icon>{{ (editing() ? 'projects.list.save' : 'projects.list.add') | translate }}
           </button>
-          <span class="al-hint">{{ 'projects.add-hint' | translate }}</span>
+          @if (editing()) {
+            <button type="button" class="al-btn al-btn--secondary" (click)="cancelEdit()">{{ 'common.cancel' | translate }}</button>
+          } @else {
+            <span class="al-hint">{{ 'projects.list.add-hint' | translate }}</span>
+          }
         </div>
         @if (isCeo) {
           <dl class="pq-breakdown">
@@ -166,7 +171,7 @@
             <div class="pq-breakdown-total"><dt>{{ 'projects.total.total' | translate }}</dt><dd>S/ {{ r.total | number:'1.2-2' }}</dd></div>
           </dl>
         }
-      </section>
+      </app-project-summary>
 
     } @else {
       <section class="al-card al-empty">
@@ -174,5 +179,8 @@
         <p>{{ 'projects.empty' | translate }}</p>
       </section>
     }
+
+    <app-project-list [items]="list()" [total]="listTotal()" [editingId]="editing()?.id ?? null" [unit]="store.measureUnit()"
+                      (edit)="edit($event)" (remove)="removeFromList($event)" (toQuote)="addListToQuote()"/>
   </div>
 </div>

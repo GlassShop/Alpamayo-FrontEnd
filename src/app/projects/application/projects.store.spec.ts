@@ -88,26 +88,44 @@ describe('ProjectsStore', () => {
     expect(result.total).toBe(131.67);
   });
 
+  it('puts a listed project back in the form to correct it, until a new one starts', () => {
+    const draft = {recipeId: 1, widthMm: 1500, heightMm: 1200, leaves: ['F', 'C'] as ('F' | 'C')[], units: 2, glassTypeId: 18, extraSiliconeTubes: 0};
+    store.startEditing(7, draft);
+    expect(store.editing()).toBe(7);
+    expect(store.draft()).toEqual(draft);
+    store.reset();
+    expect(store.editing()).toBeNull();
+    expect(store.draft().widthMm).toBeNull();
+  });
+
+  it('takes the measures in cm unless the seller switches to mm, and keeps them when starting a new project', () => {
+    expect(store.measureUnit()).toBe('cm');
+    store.setMeasureUnit('mm');
+    store.reset();
+    expect(store.measureUnit()).toBe('mm');
+  });
+
   it('keeps the model when starting a new project', () => {
     load();
     store.choose(6, 'WINDOW');
     store.update({widthMm: 1500, heightMm: 1200, glassTypeId: 18, units: 2});
     store.reset();
-    expect(store.draft()).toEqual({recipeId: 1, widthMm: null, heightMm: null, leaves: ['C', 'C'], units: 1, glassTypeId: null, extraSiliconeTubes: 0});
+    expect(store.draft()).toEqual({recipeId: 1, widthMm: null, heightMm: null, leaves: ['F', 'F'], units: 1, glassTypeId: null, extraSiliconeTubes: 0});
   });
 
-  it('changes the number of leaves keeping the ones already marked, and toggles a leaf between sliding and fixed', () => {
+  it('starts with fixed leaves, keeps the ones already marked when the count changes, and toggles a leaf', () => {
     load();
     store.choose(6, 'WINDOW');
-    store.toggleLeaf(0);
+    expect(store.draft().leaves).toEqual(['F', 'F']);
+    store.toggleLeaf(1);
     expect(store.draft().leaves).toEqual(['F', 'C']);
     store.setLeafCount(4);
-    expect(store.draft().leaves).toEqual(['F', 'C', 'C', 'C']);
+    expect(store.draft().leaves).toEqual(['F', 'C', 'F', 'F']);
     store.setLeafCount(5);
     expect(store.draft().leaves).toHaveLength(4);
     store.setLeafCount(3);
     store.toggleLeaf(2);
-    expect(store.draft().leaves).toEqual(['F', 'C', 'F']);
+    expect(store.draft().leaves).toEqual(['F', 'C', 'C']);
   });
 
   it('saves the percentages with PUT, and refuses one over 100 %', () => {
