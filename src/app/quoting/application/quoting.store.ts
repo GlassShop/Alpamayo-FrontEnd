@@ -106,6 +106,8 @@ interface QuoteDraft {
   cuts: QuoteLine[];
   /** Products picked on the product page, not yet added to the quote. */
   picked: QuoteProductLine[];
+  /** Projects listed in Proyectos, not yet added to the quote. */
+  projectList: QuoteProject[];
   nextId: number;
 }
 
@@ -142,12 +144,16 @@ export class QuotingStore {
   private readonly customerSignal = signal<QuoteCustomer | null>(null);
   private readonly cutsSignal = signal<QuoteLine[]>([]);
   private readonly pickedSignal = signal<QuoteProductLine[]>([]);
+  private readonly projectListSignal = signal<QuoteProject[]>([]);
 
   readonly lines = this.linesSignal.asReadonly();
   readonly products = this.productsSignal.asReadonly();
   readonly extras = this.extrasSignal.asReadonly();
   /** Windows and mamparas added from Proyectos, with the price their recipe gave. */
   readonly projects = this.projectsSignal.asReadonly();
+  /** Projects listed in Proyectos, one by one, before they all go to the quote. */
+  readonly projectList = this.projectListSignal.asReadonly();
+  readonly projectListTotal = computed(() => roundMoney(this.projectListSignal().reduce((acc, p) => acc + projectTotal(p), 0)));
   /** A quote with projects is saved as a proforma or a contract, never sold over the counter. */
   readonly hasProjects = computed(() => this.projectsSignal().length > 0);
   /** Saved quote being edited, or null for a new quote. */
@@ -429,6 +435,36 @@ export class QuotingStore {
     this.persist();
   }
 
+  // ── project list of Proyectos (not yet on the quote) ──
+
+  /** Lists a priced project with its sheet; returns its id. */
+  listProject(project: Omit<QuoteProject, 'id'>): number {
+    const id = this.nextId++;
+    this.projectListSignal.update(list => [...list, {...project, id}]);
+    this.persist();
+    return id;
+  }
+
+  /** Replaces a listed project after correcting it; it keeps its place in the list. */
+  updateListedProject(id: number, project: Omit<QuoteProject, 'id'>): void {
+    this.projectListSignal.update(list => list.map(p => p.id === id ? {...project, id} : p));
+    this.persist();
+  }
+
+  unlistProject(id: number): void {
+    this.projectListSignal.update(list => list.filter(p => p.id !== id));
+    this.persist();
+  }
+
+  /** Moves the project list into the quote (after the projects already there) and empties it; returns how many moved. */
+  addProjectListToQuote(): number {
+    const list = this.projectListSignal();
+    this.projectsSignal.update(projects => [...projects, ...list]);
+    this.projectListSignal.set([]);
+    this.persist();
+    return list.length;
+  }
+
   // ── additional concepts (price typed by the seller) ──
 
   addExtra(details: Partial<Omit<QuoteExtra, 'id'>> = {}): number {
@@ -623,6 +659,7 @@ export class QuotingStore {
     this.customerSignal.set(draft?.customer ?? null);
     this.cutsSignal.set(draft?.cuts ?? []);
     this.pickedSignal.set(draft?.picked ?? []);
+    this.projectListSignal.set(draft?.projectList ?? []);
     this.nextId = Math.max(this.nextId, draft?.nextId ?? 1);
   }
 
@@ -630,14 +667,15 @@ export class QuotingStore {
     if (this.ownerId === null) return;
     const key = draftKey(this.ownerId);
     try {
-      if (this.rowCount() === 0 && !this.editingSignal() && !this.customerSignal() && this.cutsSignal().length === 0 && this.pickedSignal().length === 0) {
+      if (this.rowCount() === 0 && !this.editingSignal() && !this.customerSignal() && this.cutsSignal().length === 0 && this.pickedSignal().length === 0
+          && this.projectListSignal().length === 0) {
         globalThis.sessionStorage?.removeItem(key);
         return;
       }
       const draft: QuoteDraft = {
         lines: this.linesSignal(), products: this.productsSignal(), extras: this.extrasSignal(), projects: this.projectsSignal(),
         priceListId: this.selectedPriceListIdSignal(), editing: this.editingSignal(), customer: this.customerSignal(),
-        cuts: this.cutsSignal(), picked: this.pickedSignal(), nextId: this.nextId,
+        cuts: this.cutsSignal(), picked: this.pickedSignal(), projectList: this.projectListSignal(), nextId: this.nextId,
       };
       globalThis.sessionStorage?.setItem(key, JSON.stringify(draft));
     } catch { /* storage unavailable or full: the quote stays in memory only */ }
@@ -663,6 +701,7 @@ function readDraft(key: string): QuoteDraft | null {
       customer: draft.customer && typeof draft.customer.name === 'string' ? draft.customer : null,
       cuts: Array.isArray(draft.cuts) ? draft.cuts : [],
       picked: Array.isArray(draft.picked) ? draft.picked : [],
+      projectList: Array.isArray(draft.projectList) ? draft.projectList : [],
       nextId: typeof draft.nextId === 'number' ? draft.nextId : 1,
     };
   } catch {

@@ -324,6 +324,24 @@ describe('QuotingStore', () => {
       store.addProject(project);
       expect(createStore().projects()).toHaveLength(1);
     });
+
+    it('are listed one by one outside the quote and then all go to it together', () => {
+      store.addProject(project);
+      store.listProject(project);
+      const second = store.listProject({...project, quantity: 1});
+      expect(store.projectList()).toHaveLength(2);
+      expect(store.projectListTotal()).toBe(2006.04);
+      // The list is not in the quote until it is added, but survives the session.
+      expect(store.projects()).toHaveLength(1);
+      expect(createStore().projectList()).toHaveLength(2);
+      store.updateListedProject(second, {...project, quantity: 3});
+      expect(store.projectList().map(p => [p.id, p.quantity])).toEqual([[expect.any(Number), 2], [second, 3]]);
+      store.unlistProject(second);
+      expect(store.addProjectListToQuote()).toBe(1);
+      expect(store.projectList()).toEqual([]);
+      expect(store.projects()).toHaveLength(2);
+      expect(store.total()).toBe(2674.72);
+    });
   });
 
   describe('catalog products', () => {
