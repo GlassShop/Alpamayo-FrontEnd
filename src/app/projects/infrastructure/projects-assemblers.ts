@@ -1,22 +1,32 @@
-import {Measure, Recipe, RECIPE_KINDS} from '../domain/model/recipe.entity';
+import {measure, Recipe, RECIPE_KINDS, RecipeCount} from '../domain/model/recipe.entity';
 import {DEFAULT_PROJECT_SETTINGS, PROJECT_PERCENTS, ProjectSettings} from '../domain/model/project-settings.entity';
-import {ProjectSettingsResource, RecipeResource} from './projects-response';
+import {MeasureResource, ProjectSettingsResource, RecipeResource} from './projects-response';
 
-const measure = (m: Partial<Measure> | null | undefined): Measure =>
-  ({perWidth: Number(m?.perWidth ?? 0), perHeight: Number(m?.perHeight ?? 0), plusMm: Number(m?.plusMm ?? 0)});
+const COUNTS: readonly RecipeCount[] = ['WINDOW', 'LEAF', 'SLIDING_LEAF', 'JOINT'];
+const per = (value: RecipeCount | null | undefined): RecipeCount => value && COUNTS.includes(value) ? value : 'WINDOW';
+const toMeasure = (m: MeasureResource | null | undefined) => measure({
+  perWidth: Number(m?.perWidth ?? 0), perHeight: Number(m?.perHeight ?? 0), plusMm: Number(m?.plusMm ?? 0),
+  perLeafHeight: Number(m?.perLeafHeight ?? 0), perJointMm: Number(m?.perJointMm ?? 0), splitByLeaves: m?.splitByLeaves === true,
+});
 
-/** Recipe from the API, with empty lists and texts where parts are missing. */
+/** Recipe from the API, with empty lists and texts where parts are missing; every line goes once per window unless it says otherwise. */
 export function toRecipe(r: RecipeResource): Recipe {
   return {
-    id: r.id, seriesId: r.seriesId, kind: r.kind && RECIPE_KINDS.includes(r.kind) ? r.kind : 'WINDOW', name: r.name, leaves: r.leaves ?? 0,
-    profiles: (r.profiles ?? []).map(p => ({productId: p.productId, pieces: p.pieces, length: measure(p.length), cut: p.cut ?? '90°', purpose: p.purpose ?? ''})),
-    glass: {panes: r.glass.panes, width: measure(r.glass.width), height: measure(r.glass.height), thicknessesMm: r.glass.thicknessesMm ?? []},
+    id: r.id, seriesId: r.seriesId, kind: r.kind && RECIPE_KINDS.includes(r.kind) ? r.kind : 'WINDOW', name: r.name,
+    leafCounts: r.leafCounts?.length ? r.leafCounts : [2],
+    profiles: (r.profiles ?? []).map(p => ({
+      productId: p.productId, pieces: p.pieces, per: per(p.per), length: toMeasure(p.length), cut: p.cut ?? '90°', purpose: p.purpose ?? '',
+    })),
+    glass: {
+      panes: r.glass.panes, per: per(r.glass.per), width: toMeasure(r.glass.width), height: toMeasure(r.glass.height),
+      thicknessesMm: r.glass.thicknessesMm ?? [],
+    },
     glazing: {
-      meters: measure(r.glazing.meters), purpose: r.glazing.purpose ?? '',
+      meters: toMeasure(r.glazing.meters), purpose: r.glazing.purpose ?? '',
       byThickness: (r.glazing.byThickness ?? []).map(o => ({thicknessMm: o.thicknessMm, productId: o.productId, purpose: o.purpose ?? null})),
     },
     hardware: (r.hardware ?? []).map(h => ({
-      productId: h.productId, quantity: h.quantity ?? null, meters: h.meters ? measure(h.meters) : null, purpose: h.purpose ?? '',
+      productId: h.productId, quantity: h.quantity ?? null, per: per(h.per), meters: h.meters ? toMeasure(h.meters) : null, purpose: h.purpose ?? '',
     })),
     siliconeProductId: r.siliconeProductId ?? null,
   };

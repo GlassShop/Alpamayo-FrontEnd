@@ -1,35 +1,95 @@
 import {BaseEntity} from '../../../shared/domain/model/base-entity';
 
+/** A leaf of a sliding window or mampara: fixed (F) or sliding (C, "corrediza"). */
+export type Leaf = 'F' | 'C';
+
+/** "F/C/C/F": the leaves from left to right, seen from inside. */
+export function leavesLabel(leaves: readonly Leaf[]): string {
+  return leaves.join('/');
+}
+
+/** The opening the seller types and how its leaves are arranged. */
+export interface Opening {
+  /** B, in mm. */
+  widthMm: number;
+  /** A, in mm. */
+  heightMm: number;
+  leaves: readonly Leaf[];
+}
+
 /**
  * A measure taken from the width (B) and height (A) of the opening, in mm, as
- * in the supplier's formula tables: perWidth × B + perHeight × A + plusMm.
- * "B/2 − 65" is {perWidth: 0.5, perHeight: 0, plusMm: -65}; "6A + 4B" is
- * {perWidth: 4, perHeight: 6, plusMm: 0}.
+ * in the supplier's formula tables, extended to any number of leaves (n) and
+ * joints between them (n − 1):
+ *
+ * (perWidth × B + perHeight × A + perLeafHeight × n × A + perJointMm × joints) ÷ (n when splitByLeaves) + plusMm
+ *
+ * "B − 16" is {perWidth: 1, plusMm: -16}; the head of each leaf, "B/2 + 5" with
+ * 2 leaves, is {perWidth: 1, perJointMm: 10, splitByLeaves: true}: the leaves
+ * share the width plus 10 mm of overlap at each joint; "6A + 4B" with 2 leaves
+ * is {perWidth: 4, perLeafHeight: 3}.
  */
 export interface Measure {
   perWidth: number;
   perHeight: number;
   plusMm: number;
+  /** Heights (A) counted once per leaf. */
+  perLeafHeight: number;
+  /** Millimetres added at every joint between two leaves. */
+  perJointMm: number;
+  /** True when the result is shared among the leaves (÷ n). */
+  splitByLeaves: boolean;
 }
 
-/** Value of a measure for an opening of `widthMm` × `heightMm`, in mm. */
-export function measureMm(measure: Measure, widthMm: number, heightMm: number): number {
-  return measure.perWidth * widthMm + measure.perHeight * heightMm + measure.plusMm;
+/** A measure with only the given parts; the rest are zero. */
+export function measure(parts: Partial<Measure>): Measure {
+  return {perWidth: 0, perHeight: 0, plusMm: 0, perLeafHeight: 0, perJointMm: 0, splitByLeaves: false, ...parts};
 }
 
-/** A profile cut by the recipe: how many pieces per window, how long and why. */
+/** B, A and constant of a measure once the number of leaves is known. */
+function resolve(m: Measure, leaves: number): {b: number; a: number; mm: number} {
+  const divisor = m.splitByLeaves ? leaves : 1;
+  return {
+    b: m.perWidth / divisor,
+    a: (m.perHeight + m.perLeafHeight * leaves) / divisor,
+    mm: m.perJointMm * (leaves - 1) / divisor + m.plusMm,
+  };
+}
+
+/** Value of a measure for an opening, in mm. */
+export function measureMm(m: Measure, opening: Opening): number {
+  const {b, a, mm} = resolve(m, opening.leaves.length);
+  return b * opening.widthMm + a * opening.heightMm + mm;
+}
+
+/** How many times a line of the recipe goes in one window. */
+export type RecipeCount = 'WINDOW' | 'LEAF' | 'SLIDING_LEAF' | 'JOINT';
+
+/** Times a line counted `per` goes in one window with these leaves. */
+export function countOf(per: RecipeCount, leaves: readonly Leaf[]): number {
+  switch (per) {
+    case 'WINDOW': return 1;
+    case 'LEAF': return leaves.length;
+    case 'SLIDING_LEAF': return leaves.filter(l => l === 'C').length;
+    case 'JOINT': return Math.max(leaves.length - 1, 0);
+  }
+}
+
+/** A profile cut by the recipe: how many pieces (per window, leaf, sliding leaf or joint), how long and why. */
 export interface RecipeProfile {
   productId: number;
   pieces: number;
+  per: RecipeCount;
   length: Measure;
   /** Cut angle as printed in the plans, e.g. "90°" or "45°-135°". */
   cut: string;
   purpose: string;
 }
 
-/** Glass panes per window, their size and the thicknesses the profiles take. */
+/** Glass panes (per window or per leaf), their size and the thicknesses the profiles take. */
 export interface RecipeGlass {
   panes: number;
+  per: RecipeCount;
   width: Measure;
   height: Measure;
   thicknessesMm: number[];
@@ -50,11 +110,12 @@ export interface RecipeGlazing {
   byThickness: RecipeGlazingOption[];
 }
 
-/** Hardware per window: a number of pieces, or metres (pile, gaskets). */
+/** Hardware: a number of pieces (per window, leaf, sliding leaf or joint), or metres per window (pile, gaskets). */
 export interface RecipeHardware {
   productId: number;
-  /** Pieces per window; null when it goes by the metre. */
+  /** Pieces counted `per`; null when it goes by the metre. */
   quantity: number | null;
+  per: RecipeCount;
   /** Metres per window, in mm of the formula; null when it goes by the piece. */
   meters: Measure | null;
   purpose: string;
@@ -74,14 +135,15 @@ export function kindFromSlug(slug: string | null): RecipeKind | null {
 
 /**
  * How one model of a series is built, from the supplier's formula tables:
- * e.g. Serie 25 "Ventana corrediza 2 hojas". The seller only types the
- * measures; the recipe gives every cut, the glass and the hardware.
+ * e.g. Serie 25 "Ventana corrediza". The seller only types the measures and
+ * picks the leaves; the recipe gives every cut, the glass and the hardware.
  */
 export interface Recipe extends BaseEntity {
   seriesId: number;
   kind: RecipeKind;
   name: string;
-  leaves: number;
+  /** Numbers of leaves the model can have, e.g. [2, 3, 4]. */
+  leafCounts: number[];
   profiles: RecipeProfile[];
   glass: RecipeGlass;
   glazing: RecipeGlazing;
@@ -90,19 +152,27 @@ export interface Recipe extends BaseEntity {
   siliconeProductId: number | null;
 }
 
-/** "B − 16", "B/2 + 5", "A", "6A + 4B": a measure written as in the plans (A first, then B). */
-export function formatMeasure(measure: Measure): string {
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/**
+ * A measure written as in the plans for this number of leaves, A first, then B:
+ * "B − 16", "B/2 + 5", "A − 34", "6A + 4B"; with 4 leaves "B/4 + 7.5".
+ */
+export function formatMeasure(m: Measure, leaves: number): string {
+  const {b, a, mm} = resolve(m, leaves);
   const term = (factor: number, letter: string): string | null => {
     if (factor === 0) return null;
     if (factor === 1) return letter;
-    if (factor === 0.5) return `${letter}/2`;
-    return `${factor}${letter}`;
+    const inverse = 1 / factor;
+    if (Number.isInteger(round1(inverse)) && Math.abs(inverse - Math.round(inverse)) < 1e-9) return `${letter}/${Math.round(inverse)}`;
+    return `${round1(factor)}${letter}`;
   };
-  const terms = [term(measure.perHeight, 'A'), term(measure.perWidth, 'B')].filter((t): t is string => t !== null);
+  const terms = [term(a, 'A'), term(b, 'B')].filter((t): t is string => t !== null);
   let text = terms.join(' + ');
-  if (measure.plusMm !== 0 || !text) {
-    const sign = measure.plusMm < 0 ? '−' : '+';
-    text = text ? `${text} ${sign} ${Math.abs(measure.plusMm)}` : String(measure.plusMm);
+  const constant = round1(mm);
+  if (constant !== 0 || !text) {
+    const sign = constant < 0 ? '−' : '+';
+    text = text ? `${text} ${sign} ${Math.abs(constant)}` : String(constant);
   }
   return text;
 }

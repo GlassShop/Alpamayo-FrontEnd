@@ -1,26 +1,26 @@
 import {Product} from '../../../catalog/domain/model/product.entity';
-import {Recipe} from '../model/recipe.entity';
+import {measure, Recipe} from '../model/recipe.entity';
 import {DEFAULT_PROJECT_SETTINGS} from '../model/project-settings.entity';
 import {calculateProject, ProjectInput, ProjectMaterial} from './project-calculator';
 
-const B = (perWidth: number, plusMm = 0) => ({perWidth, perHeight: 0, plusMm});
-const A = (perHeight: number, plusMm = 0) => ({perWidth: 0, perHeight, plusMm});
+/** Each leaf's share of the width plus the overlap at every joint, as in the plans: B/2 + 5 with 2 leaves. */
+const leafWidth = (perJointMm: number, plusMm = 0) => measure({perWidth: 1, perJointMm, splitByLeaves: true, plusMm});
 
-/** Serie 25, sliding window with 2 leaves, as in the supplier's formula table. */
+/** Serie 25, sliding window or mampara, as in the supplier's formula table (2 leaves) and the rules for 3 and 4. */
 const serie25: Recipe = {
-  id: 1, seriesId: 6, kind: 'WINDOW', name: 'Ventana corrediza 2 hojas', leaves: 2,
+  id: 1, seriesId: 6, kind: 'WINDOW', name: 'Ventana corrediza', leafCounts: [2, 3, 4, 5, 6, 7, 8],
   profiles: [
-    {productId: 32, pieces: 1, length: B(1, -16), cut: '90°', purpose: 'Riel de arriba'},
-    {productId: 33, pieces: 1, length: B(1, -16), cut: '90°', purpose: 'Riel de abajo'},
-    {productId: 38, pieces: 2, length: A(1), cut: '90°', purpose: 'Jambas'},
-    {productId: 34, pieces: 2, length: B(0.5, 5), cut: '90°', purpose: 'Cabezal'},
-    {productId: 35, pieces: 2, length: B(0.5, 3), cut: '90°', purpose: 'Zócalo'},
-    {productId: 36, pieces: 2, length: A(1, -34), cut: '90°', purpose: 'Parante'},
-    {productId: 37, pieces: 2, length: A(1, -34), cut: '90°', purpose: 'Traslapo'},
+    {productId: 32, pieces: 1, per: 'WINDOW', length: measure({perWidth: 1, plusMm: -16}), cut: '90°', purpose: 'Riel de arriba'},
+    {productId: 33, pieces: 1, per: 'WINDOW', length: measure({perWidth: 1, plusMm: -16}), cut: '90°', purpose: 'Riel de abajo'},
+    {productId: 38, pieces: 2, per: 'WINDOW', length: measure({perHeight: 1}), cut: '90°', purpose: 'Jambas'},
+    {productId: 34, pieces: 1, per: 'LEAF', length: leafWidth(10), cut: '90°', purpose: 'Cabezal'},
+    {productId: 35, pieces: 1, per: 'LEAF', length: leafWidth(6), cut: '90°', purpose: 'Zócalo'},
+    {productId: 36, pieces: 2, per: 'WINDOW', length: measure({perHeight: 1, plusMm: -34}), cut: '90°', purpose: 'Parante'},
+    {productId: 37, pieces: 2, per: 'JOINT', length: measure({perHeight: 1, plusMm: -34}), cut: '90°', purpose: 'Traslapo'},
   ],
-  glass: {panes: 2, width: B(0.5, -65), height: A(1, -127), thicknessesMm: [4, 6, 8]},
+  glass: {panes: 1, per: 'LEAF', width: leafWidth(10, -70), height: measure({perHeight: 1, plusMm: -127}), thicknessesMm: [4, 6, 8]},
   glazing: {
-    meters: {perWidth: 2, perHeight: 4, plusMm: 0}, purpose: 'Sujeta el vidrio',
+    meters: measure({perWidth: 2, perLeafHeight: 2}), purpose: 'Sujeta el vidrio',
     byThickness: [
       {thicknessMm: 4, productId: 497, purpose: null},
       {thicknessMm: 6, productId: 531, purpose: null},
@@ -28,9 +28,10 @@ const serie25: Recipe = {
     ],
   },
   hardware: [
-    {productId: 494, quantity: null, meters: {perWidth: 4, perHeight: 6, plusMm: 0}, purpose: 'Felpa'},
-    {productId: 508, quantity: 4, meters: null, purpose: 'Guías'},
-    {productId: 335, quantity: 4, meters: null, purpose: 'Garruchas'},
+    {productId: 494, quantity: null, per: 'WINDOW', meters: measure({perWidth: 4, perLeafHeight: 3}), purpose: 'Felpa'},
+    {productId: 508, quantity: 2, per: 'SLIDING_LEAF', meters: null, purpose: 'Guías'},
+    {productId: 335, quantity: 2, per: 'SLIDING_LEAF', meters: null, purpose: 'Garruchas'},
+    {productId: 529, quantity: 4, per: 'LEAF', meters: null, purpose: 'Tornillos de las hojas'},
   ],
   siliconeProductId: 290,
 };
@@ -44,11 +45,11 @@ const catalog = new Map<number, Product>([
   [32, product(32, 'BAR', 95)], [33, product(33, 'BAR', 95)], [38, product(38, 'BAR', 70)], [34, product(34, 'BAR', 68)],
   [35, product(35, 'BAR', 90)], [36, product(36, 'BAR', 78)], [37, product(37, 'BAR', 77)],
   [497, product(497, 'ROLL', 40, 100)], [531, product(531, 'ROLL', 50, 100)], [290, product(290, 'TUBE', 18, 10)],
-  [494, product(494, 'ROLL', 160, 250)], [508, product(508, 'UNIT', 1.5)], [335, product(335, 'UNIT', 3)],
+  [494, product(494, 'ROLL', 160, 250)], [508, product(508, 'UNIT', 1.5)], [335, product(335, 'UNIT', 3)], [529, product(529, 'UNIT', 0.2)],
 ]);
 const find = (id: number) => catalog.get(id);
 
-const window150x120: ProjectInput = {widthMm: 1500, heightMm: 1200, units: 1, glass: {glassTypeId: 18, thicknessMm: 6, pricePerSqFt: 4}, extraSiliconeTubes: 0};
+const window150x120: ProjectInput = {widthMm: 1500, heightMm: 1200, leaves: ['C', 'C'], units: 1, glass: {glassTypeId: 18, thicknessMm: 6, pricePerSqFt: 4}, extraSiliconeTubes: 0};
 const line = (materials: ProjectMaterial[], productId: number | null) => materials.find(m => m.productId === productId)!;
 
 describe('calculateProject', () => {
@@ -113,9 +114,48 @@ describe('calculateProject', () => {
     expect(line(result!.materials, 290)).toMatchObject({quantity: null, meters: 7.8, total: null});
   });
 
+  it('shares the width among 4 leaves and puts a meeting stile on both sides of every joint', () => {
+    const {result} = calculateProject(serie25, {...window150x120, widthMm: 2400, leaves: ['F', 'C', 'C', 'F']}, find, DEFAULT_PROJECT_SETTINGS);
+    const r = result!;
+    // Head (B + 10 × 3 joints) ÷ 4 = 607.5; bottom (B + 6 × 3) ÷ 4 = 604.5; 2 jamb-side stiles, 6 meeting stiles.
+    expect(r.cuts.map(c => [c.productId, c.pieces, c.lengthMm])).toEqual([
+      [32, 1, 2384], [33, 1, 2384], [38, 2, 1200], [34, 4, 607.5], [35, 4, 604.5], [36, 2, 1166], [37, 6, 1166],
+    ]);
+    // 4 panes of 537.5 × 1073 mm; gasket 2 × 4 × A + 2B = 14.4 m; pile 3 × 4 × A + 4B = 24 m.
+    expect(r.glass).toEqual({panes: 4, widthMm: 537.5, heightMm: 1073});
+    expect(line(r.materials, 531).quantity).toBe(14.4);
+    expect(line(r.materials, 494).quantity).toBe(24);
+    expect(line(r.materials, 529).quantity).toBe(16);
+  });
+
+  it('builds a window of 8 leaves with the same rules', () => {
+    const leaves = ['F', 'F', 'F', 'C', 'C', 'F', 'F', 'F'] as const;
+    const {result} = calculateProject(serie25, {...window150x120, widthMm: 4800, leaves: [...leaves]}, find, DEFAULT_PROJECT_SETTINGS);
+    const r = result!;
+    // Head (4800 + 10 × 7 joints) ÷ 8 = 608.75; 14 meeting stiles; 8 panes; rollers only on the 2 sliding leaves.
+    expect(r.cuts.find(c => c.productId === 34)).toMatchObject({pieces: 8, lengthMm: 608.8});
+    expect(r.cuts.find(c => c.productId === 37)?.pieces).toBe(14);
+    expect(r.glass.panes).toBe(8);
+    expect(line(r.materials, 335).quantity).toBe(4);
+  });
+
+  it('puts rollers and guides only on the sliding leaves', () => {
+    const {result} = calculateProject(serie25, {...window150x120, widthMm: 2400, leaves: ['F', 'F', 'F', 'C']}, find, DEFAULT_PROJECT_SETTINGS);
+    expect(line(result!.materials, 335).quantity).toBe(2);
+    expect(line(result!.materials, 508).quantity).toBe(2);
+  });
+
+  it('builds a window with every leaf fixed, without rollers nor guides', () => {
+    const {result} = calculateProject(serie25, {...window150x120, leaves: ['F', 'F']}, find, DEFAULT_PROJECT_SETTINGS);
+    expect(result!.materials.some(m => m.productId === 335 || m.productId === 508)).toBe(false);
+    expect(result!.cuts.find(c => c.productId === 37)?.pieces).toBe(2);
+  });
+
   it('refuses wrong measures, a window too small for its cuts and a glass the profiles do not take', () => {
     const outcome = (input: Partial<ProjectInput>) => calculateProject(serie25, {...window150x120, ...input}, find, DEFAULT_PROJECT_SETTINGS).problem;
     expect(outcome({widthMm: 0})).toBe('invalid-measures');
+    expect(outcome({leaves: ['C']})).toBe('invalid-leaves');
+    expect(outcome({leaves: Array.from({length: 9}, () => 'C' as const)})).toBe('invalid-leaves');
     expect(outcome({units: 1.5})).toBe('invalid-units');
     expect(outcome({extraSiliconeTubes: -1})).toBe('invalid-silicone');
     expect(outcome({widthMm: 120})).toBe('too-small');

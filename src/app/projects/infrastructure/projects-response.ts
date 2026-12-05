@@ -1,4 +1,7 @@
-import {Measure, RecipeKind} from '../domain/model/recipe.entity';
+import {Measure, RecipeCount, RecipeKind} from '../domain/model/recipe.entity';
+
+/** A measure as the API sends it; missing parts are zero. */
+export type MeasureResource = Partial<Measure>;
 
 /** A recipe as the API sends it; optional parts may be missing. */
 export interface RecipeResource {
@@ -6,15 +9,15 @@ export interface RecipeResource {
   seriesId: number;
   kind?: RecipeKind | null;
   name: string;
-  leaves?: number | null;
-  profiles?: {productId: number; pieces: number; length: Measure; cut?: string | null; purpose?: string | null}[] | null;
-  glass: {panes: number; width: Measure; height: Measure; thicknessesMm?: number[] | null};
+  leafCounts?: number[] | null;
+  profiles?: {productId: number; pieces: number; per?: RecipeCount | null; length: MeasureResource; cut?: string | null; purpose?: string | null}[] | null;
+  glass: {panes: number; per?: RecipeCount | null; width: MeasureResource; height: MeasureResource; thicknessesMm?: number[] | null};
   glazing: {
-    meters: Measure;
+    meters: MeasureResource;
     purpose?: string | null;
     byThickness?: {thicknessMm: number; productId: number; purpose?: string | null}[] | null;
   };
-  hardware?: {productId: number; quantity?: number | null; meters?: Measure | null; purpose?: string | null}[] | null;
+  hardware?: {productId: number; quantity?: number | null; per?: RecipeCount | null; meters?: MeasureResource | null; purpose?: string | null}[] | null;
   siliconeProductId?: number | null;
 }
 

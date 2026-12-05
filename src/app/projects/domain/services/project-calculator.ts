@@ -1,6 +1,6 @@
 import {Product, pricePerMeter} from '../../../catalog/domain/model/product.entity';
 import {pieceSquareFeet, roundMoney} from '../../../quoting/domain/services/square-foot-calculator';
-import {measureMm, Recipe} from '../model/recipe.entity';
+import {countOf, Leaf, Measure, measureMm, Opening, Recipe} from '../model/recipe.entity';
 import {ProjectSettings} from '../model/project-settings.entity';
 
 /**
@@ -8,6 +8,9 @@ import {ProjectSettings} from '../model/project-settings.entity';
  *
  * @remarks
  * - Measures are in mm, B = width and A = height, as in the supplier's plans.
+ * - The leaves (2, 3 or 4, each fixed or sliding) share the width equally; a
+ *   line of the recipe goes once per window, per leaf, per sliding leaf (rollers,
+ *   guides, locks) or per joint between leaves (meeting stiles).
  * - Aluminium is charged by the linear metre (bar price ÷ 5.95 m) on the
  *   metres cut plus the CEO's waste percentage.
  * - Glass is charged like cut glass: each side rounded up to 5 cm, 900 cm² per
@@ -26,23 +29,27 @@ export interface ProjectGlass {
   pricePerSqFt: number | null;
 }
 
-/** What the seller types: the opening, how many windows, the glass and the extra silicone. */
+/** What the seller types: the opening, its leaves, how many windows, the glass and the extra silicone. */
 export interface ProjectInput {
   widthMm: number;
   heightMm: number;
+  /** From left to right, seen from inside. */
+  leaves: Leaf[];
   units: number;
   glass: ProjectGlass | null;
   /** Tubes for gaps between the window and the wall; 0 when none is needed. */
   extraSiliconeTubes: number;
 }
 
-export type ProjectProblem = 'invalid-measures' | 'invalid-units' | 'too-small' | 'no-glass' | 'glass-not-allowed' | 'invalid-silicone';
+export type ProjectProblem = 'invalid-measures' | 'invalid-leaves' | 'invalid-units' | 'too-small' | 'no-glass' | 'glass-not-allowed' | 'invalid-silicone';
 
 /** One profile cut: pieces for all the windows, length and why. */
 export interface ProjectCut {
   productId: number;
   pieces: number;
   lengthMm: number;
+  /** The formula of the length, to show it as in the plans. */
+  length: Measure;
   cut: string;
   purpose: string;
 }
@@ -114,10 +121,12 @@ function byPieces(kind: MaterialKind, productId: number, product: Product | unde
 function problemOf(recipe: Recipe, input: ProjectInput): ProjectProblem | null {
   const positive = (v: number) => Number.isFinite(v) && v > 0;
   if (!positive(input.widthMm) || !positive(input.heightMm)) return 'invalid-measures';
+  if (!recipe.leafCounts.includes(input.leaves.length)) return 'invalid-leaves';
   if (!Number.isInteger(input.units) || input.units < 1) return 'invalid-units';
   if (!Number.isInteger(input.extraSiliconeTubes) || input.extraSiliconeTubes < 0) return 'invalid-silicone';
-  const {widthMm: b, heightMm: a} = input;
-  const lengths = [...recipe.profiles.map(p => measureMm(p.length, b, a)), measureMm(recipe.glass.width, b, a), measureMm(recipe.glass.height, b, a)];
+  const opening: Opening = input;
+  const lengths = [...recipe.profiles.filter(p => countOf(p.per, input.leaves) > 0).map(p => measureMm(p.length, opening)),
+    measureMm(recipe.glass.width, opening), measureMm(recipe.glass.height, opening)];
   if (lengths.some(l => !(l > 0))) return 'too-small';
   if (!input.glass) return 'no-glass';
   const thickness = input.glass.thicknessMm;
@@ -134,12 +143,16 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
                                  settings: ProjectSettings): ProjectOutcome {
   const problem = problemOf(recipe, input);
   if (problem) return {result: null, problem};
-  const {widthMm: b, heightMm: a, units} = input;
+  const {units, leaves} = input;
+  const opening: Opening = input;
   const glass = input.glass!;
 
-  const cuts: ProjectCut[] = recipe.profiles.map(p => ({
-    productId: p.productId, pieces: p.pieces * units, lengthMm: roundTo(measureMm(p.length, b, a), 1), cut: p.cut, purpose: p.purpose,
-  }));
+  const cuts: ProjectCut[] = recipe.profiles
+    .map(p => ({
+      productId: p.productId, pieces: p.pieces * countOf(p.per, leaves) * units, lengthMm: roundTo(measureMm(p.length, opening), 1),
+      length: p.length, cut: p.cut, purpose: p.purpose,
+    }))
+    .filter(cut => cut.pieces > 0);
 
   // Aluminium: one line per profile, with the metres cut plus the waste.
   const profiles = new Map<number, {meters: number; purposes: string[]}>();
@@ -156,8 +169,8 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
   });
 
   // Glass, charged like cut glass.
-  const pane = {widthMm: roundTo(measureMm(recipe.glass.width, b, a), 1), heightMm: roundTo(measureMm(recipe.glass.height, b, a), 1)};
-  const panes = recipe.glass.panes * units;
+  const pane = {widthMm: roundTo(measureMm(recipe.glass.width, opening), 1), heightMm: roundTo(measureMm(recipe.glass.height, opening), 1)};
+  const panes = recipe.glass.panes * countOf(recipe.glass.per, leaves) * units;
   const squareFeet = roundTo(pieceSquareFeet(pane.widthMm / 10, pane.heightMm / 10) * panes, 4);
   materials.push({
     kind: 'GLASS', productId: null, quantity: squareFeet, unit: 'FT2', meters: null, unitPrice: glass.pricePerSqFt,
@@ -166,14 +179,18 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
 
   // What holds the glass, by its thickness.
   const glazing = recipe.glazing.byThickness.find(o => o.thicknessMm === glass.thicknessMm)!;
-  const glazingMeters = roundTo(measureMm(recipe.glazing.meters, b, a) / 1000 * units, 3);
+  const glazingMeters = roundTo(measureMm(recipe.glazing.meters, opening) / 1000 * units, 3);
   materials.push(byMeters('GLAZING', glazing.productId, product(glazing.productId), glazingMeters, glazing.purpose ?? recipe.glazing.purpose));
 
   for (const h of recipe.hardware) {
     const item = product(h.productId);
-    materials.push(h.meters
-      ? byMeters('HARDWARE', h.productId, item, roundTo(measureMm(h.meters, b, a) / 1000 * units, 3), h.purpose)
-      : byPieces('HARDWARE', h.productId, item, (h.quantity ?? 0) * units, h.purpose));
+    if (h.meters) {
+      materials.push(byMeters('HARDWARE', h.productId, item, roundTo(measureMm(h.meters, opening) / 1000 * units, 3), h.purpose));
+      continue;
+    }
+    // Fixed leaves take no rollers, guides nor locks: a line per sliding leaf may be zero.
+    const pieces = (h.quantity ?? 0) * countOf(h.per, leaves) * units;
+    if (pieces > 0) materials.push(byPieces('HARDWARE', h.productId, item, pieces, h.purpose));
   }
 
   if (input.extraSiliconeTubes > 0 && recipe.siliconeProductId !== null) {
