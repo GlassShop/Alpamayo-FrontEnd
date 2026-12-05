@@ -31,6 +31,8 @@ Todas las cantidades de abajo son **por ventana**; al final se multiplican por *
 | **Accesorio por metro** (felpa, burlete, silicona) | Precio público del metro × metros |
 | **Vidrio** | Pie² × precio público por pie² del **vidrio que elija el cliente** |
 
+**Varillas en la Ficha del proyecto:** el aluminio se cobra por metro, pero la ficha dice cuántas varillas de 5.95 m hay que sacar para todas las ventanas. Las piezas se acomodan de la más larga a la más corta, nunca se unen dos pedazos, y cada corte gasta **4 mm de disco**.
+
 > ⚠️ El Excel cobra el vidrio a **S/ 10 el pie² fijo** para cualquier vidrio. Propongo usar el precio del vidrio elegido, igual que en Cotizar.
 
 ### Recargos (los ajusta el CEO)
