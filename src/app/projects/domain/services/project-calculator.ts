@@ -179,7 +179,8 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
     }))
     .filter(cut => cut.pieces > 0);
 
-  // Aluminium: one line per profile, with the metres cut plus the waste.
+  // Aluminium: one line per profile, with the metres cut plus the waste. Lengths come to 0.1 mm,
+  // so 4 decimals of a metre keep the metres cut exact.
   const profiles = new Map<number, {meters: number; purposes: string[]; cuts: ProjectCut[]}>();
   for (const cut of cuts) {
     const entry = profiles.get(cut.productId) ?? {meters: 0, purposes: [], cuts: []};
@@ -191,7 +192,7 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
   const waste = 1 + settings.wastePercent / 100;
   const materials: ProjectMaterial[] = [...profiles].map(([id, {meters, purposes, cuts: own}]) => {
     const line = byMeters('PROFILE', id, product(id), roundTo(meters * waste, 3), purposes.join(' · '));
-    return {...line, meters: roundTo(meters, 3), bars: barsForCuts(own)};
+    return {...line, meters: roundTo(meters, 4), bars: barsForCuts(own)};
   });
 
   // Glass, charged like cut glass.
@@ -205,13 +206,13 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
 
   // What holds the glass, by its thickness.
   const glazing = recipe.glazing.byThickness.find(o => o.thicknessMm === glass.thicknessMm)!;
-  const glazingMeters = roundTo(measureMm(recipe.glazing.meters, opening) / 1000 * units, 3);
+  const glazingMeters = roundTo(measureMm(recipe.glazing.meters, opening) / 1000 * units, 4);
   materials.push(byMeters('GLAZING', glazing.productId, product(glazing.productId), glazingMeters, glazing.purpose ?? recipe.glazing.purpose));
 
   for (const h of recipe.hardware) {
     const item = product(h.productId);
     if (h.meters) {
-      materials.push(byMeters('HARDWARE', h.productId, item, roundTo(measureMm(h.meters, opening) / 1000 * units, 3), h.purpose));
+      materials.push(byMeters('HARDWARE', h.productId, item, roundTo(measureMm(h.meters, opening) / 1000 * units, 4), h.purpose));
       continue;
     }
     // Fixed leaves take no rollers, guides nor locks: a line per sliding leaf may be zero.

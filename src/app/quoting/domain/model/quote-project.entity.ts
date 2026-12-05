@@ -28,6 +28,12 @@ export interface ProjectSheetMaterial {
   purpose: string;
 }
 
+/** The quantity of a material for one of the `units` windows; null for tubes, opened for the whole job. */
+export function materialPerUnit(m: ProjectSheetMaterial, units: number): number | null {
+  if (m.unit === 'TUBE' || m.quantity === null) return null;
+  return m.quantity / units;
+}
+
 /**
  * What the workshop needs to build a project: what it is, its measures and
  * leaves, the glass, the cut list and the materials. It is frozen when the

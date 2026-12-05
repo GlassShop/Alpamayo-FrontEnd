@@ -1,6 +1,12 @@
 <section class="al-card pb-card">
-  <h3 class="al-card-title"><mat-icon>inventory_2</mat-icon>{{ 'projects.materials.title' | translate }}</h3>
-  <div class="al-table-wrapper">
+  <h3 class="al-card-title pb-title">
+    <button type="button" class="pb-toggle" [attr.aria-expanded]="materialsOpen()" [attr.aria-controls]="id + '-materials'" (click)="materialsOpen.set(!materialsOpen())">
+      <mat-icon aria-hidden="true">inventory_2</mat-icon>{{ 'projects.materials.title' | translate }}
+      <span class="pb-count">{{ sheet().materials.length }}</span>
+      <mat-icon class="pb-chevron no-print" aria-hidden="true">{{ materialsOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+    </button>
+  </h3>
+  <div class="al-table-wrapper pb-body" [id]="id + '-materials'" [class.pb-body--closed]="!materialsOpen()">
     <table class="al-table">
       <thead>
         <tr>
@@ -21,18 +27,18 @@
             @if (units() > 1) {
               <td class="al-num pb-qty">
                 @if (perUnit(m); as each) {
-                  {{ quantityKey(m) | translate: {quantity: (each | number:'1.0-2')} }}
+                  {{ quantityKey(m) | translate: {quantity: (each | number:digits(m))} }}
                 } @else { — }
               </td>
             }
             <td class="al-num pb-qty">
               @if (m.bars) {
                 <strong>{{ 'projects.quantity.BARS' | translate: {count: m.bars} }}</strong>
-                <small>{{ 'projects.materials.cut-meters' | translate: {meters: (m.quantity ?? 0 | number:'1.0-2')} }}</small>
+                <small>{{ 'projects.materials.cut-meters' | translate: {meters: (m.quantity ?? 0 | number:'1.0-4')} }}</small>
               } @else {
-                {{ quantityKey(m) | translate: {quantity: (m.quantity ?? 0 | number:'1.0-2'), meters: (m.meters ?? 0 | number:'1.0-2')} }}
+                {{ quantityKey(m) | translate: {quantity: (m.quantity ?? 0 | number:digits(m)), meters: (m.meters ?? 0 | number:'1.0-4')} }}
                 @if (m.unit === 'TUBE' && m.meters !== null && m.quantity !== null) {
-                  <small>{{ 'projects.materials.to-seal' | translate: {meters: (m.meters | number:'1.0-2')} }}</small>
+                  <small>{{ 'projects.materials.to-seal' | translate: {meters: (m.meters | number:'1.0-4')} }}</small>
                 }
               }
             </td>
@@ -45,8 +51,14 @@
 </section>
 
 <section class="al-card pb-card">
-  <h3 class="al-card-title"><mat-icon>content_cut</mat-icon>{{ 'projects.cuts.title' | translate }}</h3>
-  <div class="al-table-wrapper">
+  <h3 class="al-card-title pb-title">
+    <button type="button" class="pb-toggle" [attr.aria-expanded]="cutsOpen()" [attr.aria-controls]="id + '-cuts'" (click)="cutsOpen.set(!cutsOpen())">
+      <mat-icon aria-hidden="true">content_cut</mat-icon>{{ 'projects.cuts.title' | translate }}
+      <span class="pb-count">{{ sheet().cuts.length + 1 }}</span>
+      <mat-icon class="pb-chevron no-print" aria-hidden="true">{{ cutsOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+    </button>
+  </h3>
+  <div class="al-table-wrapper pb-body" [id]="id + '-cuts'" [class.pb-body--closed]="!cutsOpen()">
     <table class="al-table">
       <thead>
         <tr>
