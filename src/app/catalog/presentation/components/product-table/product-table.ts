@@ -5,7 +5,7 @@ import {MatTooltipModule} from '@angular/material/tooltip';
 import {TranslatePipe} from '@ngx-translate/core';
 import {ProductsStore} from '../../../application/products.store';
 import {ProductPriceHistoryStore} from '../../../application/product-price-history.store';
-import {pricePerMeter, Product, ProductCategory, SALE_UNIT, sheetSize} from '../../../domain/model/product.entity';
+import {hasPackMeters, pricePerMeter, Product, ProductCategory, SALE_UNIT, sheetSize} from '../../../domain/model/product.entity';
 import {QUOTE_CART} from '../../../application/quote-cart';
 import {IamStore} from '../../../../iam/application/iam.store';
 
@@ -98,7 +98,10 @@ export class ProductTable {
   /** Price of one metre of a product sold by the roll, or null until the roll has price and metres. */
   perMeter(product: Product): number | null { return pricePerMeter(product); }
 
-  /** Saves the metres of a roll when the CEO leaves the cell or presses Enter, only if they changed. */
+  /** Rolls and tubes take the metres of one pack besides their price. */
+  hasMeters(product: Product): boolean { return hasPackMeters(product.saleUnit); }
+
+  /** Saves the metres of a roll or a tube when the CEO leaves the cell or presses Enter, only if they changed. */
   onRollMetersCommit(product: Product, event: Event): void {
     const field = event.target as HTMLInputElement;
     const restore = () => field.value = product.rollMeters === null ? '' : String(product.rollMeters);

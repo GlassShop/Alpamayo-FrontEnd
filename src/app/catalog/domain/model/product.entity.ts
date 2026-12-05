@@ -14,13 +14,14 @@ export type WeightClass = 'LIGHT' | 'SEMI_HEAVY' | 'HEAVY';
 
 export const WEIGHT_CLASSES: readonly WeightClass[] = ['LIGHT', 'SEMI_HEAVY', 'HEAVY'];
 
-/** What one unit of the public price is: a whole bar, a piece, a whole sheet or a whole roll. */
-export type SaleUnit = 'BAR' | 'UNIT' | 'SHEET' | 'ROLL';
+/** What one unit of the public price is: a whole bar, a piece, a whole sheet, a whole roll or a tube (silicone). */
+export type SaleUnit = 'BAR' | 'UNIT' | 'SHEET' | 'ROLL' | 'TUBE';
 
 /**
  * Usual unit of each category: aluminium is sold by the bar, accessories by the
  * piece, glass, acrylics and panels by the sheet. Some accessories (pile weather
- * strips, gaskets) are sold by the ROLL instead: see {@link Product.saleUnit}.
+ * strips, gaskets) are sold by the ROLL and silicone by the TUBE instead: see
+ * {@link Product.saleUnit}.
  */
 export const SALE_UNIT: Readonly<Record<ProductCategory, SaleUnit>> = {
   GLASS_SHEET: 'SHEET',
@@ -54,12 +55,20 @@ export interface Product extends BaseEntity {
   /** Only for GLASS_SHEET: size of the whole sheet. */
   widthCm: number | null;
   heightCm: number | null;
-  /** What the public price is for: the category's unit, or ROLL for accessories bought by the roll. */
+  /** What the public price is for: the category's unit, ROLL for pile and gaskets, TUBE for silicone. */
   saleUnit: SaleUnit;
-  /** Only for ROLL: metres in one roll, set by the CEO with the price of the roll; null until set. */
+  /**
+   * Metres of one pack, set by the CEO with its price; null until set. ROLL: metres in the
+   * roll. TUBE: metres one tube seals, so projects know how many tubes they need.
+   */
   rollMeters: number | null;
-  /** Price per bar, piece, sheet or roll, IGV included; null until the CEO sets it. */
+  /** Price per bar, piece, sheet, roll or tube, IGV included; null until the CEO sets it. */
   publicPrice: number | null;
+}
+
+/** True for the units whose pack has metres the CEO sets: rolls and tubes. */
+export function hasPackMeters(unit: SaleUnit): unit is 'ROLL' | 'TUBE' {
+  return unit === 'ROLL' || unit === 'TUBE';
 }
 
 /**

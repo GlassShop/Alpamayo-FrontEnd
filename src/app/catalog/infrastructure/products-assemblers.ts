@@ -1,6 +1,6 @@
 import {BaseAssembler} from '../../shared/infrastructure/base-assembler';
 import {Series} from '../domain/model/series.entity';
-import {Product, SALE_UNIT} from '../domain/model/product.entity';
+import {hasPackMeters, Product, SALE_UNIT} from '../domain/model/product.entity';
 import {ProductPriceChange} from '../domain/model/product-price-change.entity';
 import {
   ProductPriceChangeResource, ProductResource, ProductsResponse, SeriesResource, SeriesResponse
@@ -34,7 +34,7 @@ export class ProductAssembler implements BaseAssembler<Product, ProductResource,
       id: r.id, category: r.category, code: r.code ?? '', name: r.name, seriesId: nullableNumber(r.seriesId),
       brand: r.brand ?? '', weightClass: r.weightClass ?? null, glassTypeId: nullableNumber(r.glassTypeId),
       widthCm: nullableNumber(r.widthCm), heightCm: nullableNumber(r.heightCm),
-      saleUnit: r.saleUnit ?? SALE_UNIT[r.category], rollMeters: r.saleUnit === 'ROLL' ? nullableNumber(r.rollMeters) : null,
+      saleUnit: r.saleUnit ?? SALE_UNIT[r.category], rollMeters: r.saleUnit && hasPackMeters(r.saleUnit) ? nullableNumber(r.rollMeters) : null,
       publicPrice: nullableNumber(r.publicPrice)
     };
   }
@@ -42,7 +42,7 @@ export class ProductAssembler implements BaseAssembler<Product, ProductResource,
     return withId({
       id: e.id, category: e.category, code: e.code, name: e.name, seriesId: e.seriesId,
       brand: e.brand, weightClass: e.weightClass, glassTypeId: e.glassTypeId, widthCm: e.widthCm, heightCm: e.heightCm,
-      ...(e.saleUnit === 'ROLL' ? {saleUnit: e.saleUnit, rollMeters: e.rollMeters} : {}),
+      ...(hasPackMeters(e.saleUnit) ? {saleUnit: e.saleUnit, rollMeters: e.rollMeters} : {}),
       publicPrice: e.publicPrice
     });
   }

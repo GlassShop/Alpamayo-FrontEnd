@@ -2,7 +2,7 @@ import {computed, inject, Injectable, signal} from '@angular/core';
 import {forkJoin, Observable, tap} from 'rxjs';
 import {ProductsApi} from '../infrastructure/products-api';
 import {Series} from '../domain/model/series.entity';
-import {Product, ProductCategory, SALE_UNIT, WeightClass} from '../domain/model/product.entity';
+import {hasPackMeters, Product, ProductCategory, SALE_UNIT, WeightClass} from '../domain/model/product.entity';
 
 /** Data typed to add a product to the sale catalog (without price). */
 export interface NewProduct {
@@ -108,10 +108,10 @@ export class ProductsStore {
     });
   }
 
-  /** Sets the metres of one roll of a product sold by the roll (CEO only). */
+  /** Sets the metres of one roll, or the metres one tube seals (CEO only). */
   setRollMeters(productId: number, rollMeters: number): void {
     const existing = this.product(productId);
-    if (!existing || existing.saleUnit !== 'ROLL') return;
+    if (!existing || !hasPackMeters(existing.saleUnit)) return;
     if (!Number.isFinite(rollMeters) || rollMeters <= 0) {
       this.errorSignal.set('catalog.products.error.invalid-roll');
       return;
