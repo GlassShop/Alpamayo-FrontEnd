@@ -2248,7 +2248,7 @@
       "code": "8005",
       "name": "Marco de hoja monolitico",
       "seriesId": 1,
-      "publicPrice": null
+      "publicPrice": 150
     },
     {
       "id": 2,
@@ -2256,7 +2256,7 @@
       "code": "8006",
       "name": "Marco de hoja insulado",
       "seriesId": 1,
-      "publicPrice": null
+      "publicPrice": 150
     },
     {
       "id": 3,
@@ -2264,7 +2264,7 @@
       "code": "8003",
       "name": "Traslape hoja",
       "seriesId": 1,
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 4,
@@ -2272,7 +2272,7 @@
       "code": "8004",
       "name": "Adaptador de hoja",
       "seriesId": 1,
-      "publicPrice": null
+      "publicPrice": 45
     },
     {
       "id": 5,
@@ -2280,7 +2280,7 @@
       "code": "8001",
       "name": "Marco doble corredizo",
       "seriesId": 1,
-      "publicPrice": null
+      "publicPrice": 190
     },
     {
       "id": 6,
@@ -2288,7 +2288,7 @@
       "code": "8002",
       "name": "Marco triple corredizo",
       "seriesId": 1,
-      "publicPrice": null
+      "publicPrice": 240
     },
     {
       "id": 7,
@@ -2296,7 +2296,7 @@
       "code": "7180",
       "name": "Montante hoja monolitico",
       "seriesId": 2,
-      "publicPrice": null
+      "publicPrice": 150
     },
     {
       "id": 8,
@@ -2304,7 +2304,7 @@
       "code": "7110",
       "name": "Montante hoja monolitico",
       "seriesId": 2,
-      "publicPrice": null
+      "publicPrice": 150
     },
     {
       "id": 9,
@@ -2312,7 +2312,7 @@
       "code": "7171",
       "name": "Marco lateral",
       "seriesId": 2,
-      "publicPrice": null
+      "publicPrice": 150
     },
     {
       "id": 10,
@@ -2320,7 +2320,7 @@
       "code": "7111",
       "name": "Marco lateral fijo",
       "seriesId": 2,
-      "publicPrice": null
+      "publicPrice": 150
     },
     {
       "id": 11,
@@ -2328,7 +2328,7 @@
       "code": "7168",
       "name": "Junquillo monolitico",
       "seriesId": 2,
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 12,
@@ -2336,7 +2336,7 @@
       "code": "7169",
       "name": "Junquillo insulado (24 mm)",
       "seriesId": 2,
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 13,
@@ -2352,7 +2352,7 @@
       "code": "6004",
       "name": "Marco de hoja insulado",
       "seriesId": 3,
-      "publicPrice": null
+      "publicPrice": 150
     },
     {
       "id": 15,
@@ -2384,7 +2384,7 @@
       "code": "4209",
       "name": "Marco",
       "seriesId": 4,
-      "publicPrice": null
+      "publicPrice": 95
     },
     {
       "id": 19,
@@ -2392,7 +2392,7 @@
       "code": "4225",
       "name": "Nave",
       "seriesId": 4,
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 20,
@@ -2400,7 +2400,7 @@
       "code": "4203",
       "name": "Junquillo",
       "seriesId": 4,
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 21,
@@ -2408,7 +2408,7 @@
       "code": "4206",
       "name": "Junquillo insulado",
       "seriesId": 4,
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 22,
@@ -2416,7 +2416,7 @@
       "code": "4202",
       "name": "Marco nave",
       "seriesId": 4,
-      "publicPrice": null
+      "publicPrice": 150
     },
     {
       "id": 23,
@@ -2424,7 +2424,7 @@
       "code": "4204",
       "name": "Divisor",
       "seriesId": 4,
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 24,
@@ -2432,7 +2432,7 @@
       "code": "3501",
       "name": "Bastidor",
       "seriesId": 5,
-      "publicPrice": null
+      "publicPrice": 150
     },
     {
       "id": 25,
@@ -2440,7 +2440,7 @@
       "code": "3508",
       "name": "Bastidor",
       "seriesId": 5,
-      "publicPrice": null
+      "publicPrice": 150
     },
     {
       "id": 26,
@@ -2448,7 +2448,7 @@
       "code": "3509",
       "name": "Tope con portafelpa",
       "seriesId": 5,
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 27,
@@ -2456,7 +2456,7 @@
       "code": "3502",
       "name": "Marco",
       "seriesId": 5,
-      "publicPrice": null
+      "publicPrice": 95
     },
     {
       "id": 28,
@@ -2464,7 +2464,7 @@
       "code": "3503",
       "name": "Junquillo",
       "seriesId": 5,
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 29,
@@ -2472,7 +2472,7 @@
       "code": "3506",
       "name": "Tapa",
       "seriesId": 5,
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 30,
@@ -2480,7 +2480,7 @@
       "code": "3507",
       "name": "Tapa con portafelpa",
       "seriesId": 5,
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 31,
@@ -2488,7 +2488,7 @@
       "code": "3511",
       "name": "Escuadra de armado",
       "seriesId": 5,
-      "publicPrice": null
+      "publicPrice": 45
     },
     {
       "id": 32,
@@ -2560,7 +2560,7 @@
       "code": "2001",
       "name": "Doble riel superior",
       "seriesId": 7,
-      "publicPrice": null
+      "publicPrice": 95
     },
     {
       "id": 41,
@@ -2568,7 +2568,7 @@
       "code": "2002",
       "name": "Doble riel inferior",
       "seriesId": 7,
-      "publicPrice": null
+      "publicPrice": 95
     },
     {
       "id": 42,
@@ -2576,7 +2576,7 @@
       "code": "2004",
       "name": "Cabezal",
       "seriesId": 7,
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 43,
@@ -2584,7 +2584,7 @@
       "code": "2005",
       "name": "Zocalo",
       "seriesId": 7,
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 44,
@@ -2592,7 +2592,7 @@
       "code": "2010",
       "name": "Parante",
       "seriesId": 7,
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 45,
@@ -2600,7 +2600,7 @@
       "code": "2011",
       "name": "Traslapo",
       "seriesId": 7,
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 46,
@@ -2608,7 +2608,7 @@
       "code": "2009",
       "name": "Jamba",
       "seriesId": 7,
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 47,
@@ -2616,7 +2616,7 @@
       "code": "2021",
       "name": "Adaptador hoja",
       "seriesId": 7,
-      "publicPrice": null
+      "publicPrice": 45
     },
     {
       "id": 48,
@@ -2624,7 +2624,7 @@
       "code": "2620",
       "name": "Doble riel superior",
       "seriesId": 8,
-      "publicPrice": null
+      "publicPrice": 95
     },
     {
       "id": 49,
@@ -2632,7 +2632,7 @@
       "code": "2621",
       "name": "Doble riel inferior",
       "seriesId": 8,
-      "publicPrice": null
+      "publicPrice": 95
     },
     {
       "id": 50,
@@ -2640,7 +2640,7 @@
       "code": "2626",
       "name": "Riel superior",
       "seriesId": 8,
-      "publicPrice": null
+      "publicPrice": 95
     },
     {
       "id": 51,
@@ -2648,7 +2648,7 @@
       "code": "2627",
       "name": "Riel inferior",
       "seriesId": 8,
-      "publicPrice": null
+      "publicPrice": 95
     },
     {
       "id": 52,
@@ -2656,7 +2656,7 @@
       "code": "2622",
       "name": "Parante",
       "seriesId": 8,
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 53,
@@ -2664,7 +2664,7 @@
       "code": "2623",
       "name": "Enganche",
       "seriesId": 8,
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 54,
@@ -2672,7 +2672,7 @@
       "code": "2624",
       "name": "Horizontal movil",
       "seriesId": 8,
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 55,
@@ -2680,7 +2680,7 @@
       "code": "2625",
       "name": "Horizontal fijo",
       "seriesId": 8,
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 56,
@@ -2688,7 +2688,7 @@
       "code": "2628",
       "name": "Marco movil",
       "seriesId": 8,
-      "publicPrice": null
+      "publicPrice": 95
     },
     {
       "id": 57,
@@ -2696,7 +2696,7 @@
       "code": "2629",
       "name": "Marco fijo",
       "seriesId": 8,
-      "publicPrice": null
+      "publicPrice": 95
     },
     {
       "id": 58,
@@ -2712,7 +2712,7 @@
       "code": "172",
       "name": "Marco",
       "seriesId": 9,
-      "publicPrice": null
+      "publicPrice": 95
     },
     {
       "id": 60,
@@ -2752,7 +2752,7 @@
       "code": "5504",
       "name": "Tubo redondo - diametro 7.9 mm",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 34
     },
     {
       "id": 65,
@@ -2760,7 +2760,7 @@
       "code": "5525",
       "name": "Tubo redondo - diametro 9.5 mm",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 35
     },
     {
       "id": 66,
@@ -2768,7 +2768,7 @@
       "code": "5520",
       "name": "Tubo redondo - diametro 12.7 mm",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 36
     },
     {
       "id": 67,
@@ -2776,7 +2776,7 @@
       "code": "5524",
       "name": "Tubo redondo - diametro 15 mm",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 38
     },
     {
       "id": 68,
@@ -2784,7 +2784,7 @@
       "code": "5541",
       "name": "Tubo redondo - diametro 18.5 mm",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 39
     },
     {
       "id": 69,
@@ -2792,7 +2792,7 @@
       "code": "5542",
       "name": "Tubo redondo - diametro 18.5 mm pesado",
       "weightClass": "HEAVY",
-      "publicPrice": null
+      "publicPrice": 74
     },
     {
       "id": 70,
@@ -2800,7 +2800,7 @@
       "code": "5559",
       "name": "Tubo redondo - diametro 22.2 mm",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 41
     },
     {
       "id": 71,
@@ -2816,7 +2816,7 @@
       "code": "5568",
       "name": "Tubo redondo - diametro 25 mm pesado",
       "weightClass": "HEAVY",
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 73,
@@ -2824,7 +2824,7 @@
       "code": "5609",
       "name": "Tubo redondo - diametro 30 mm",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 45
     },
     {
       "id": 74,
@@ -2832,7 +2832,7 @@
       "code": "5608",
       "name": "Tubo redondo - diametro 30 mm economico",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 45
     },
     {
       "id": 75,
@@ -2840,7 +2840,7 @@
       "code": "5610",
       "name": "Tubo redondo - diametro 30 mm semi pesado",
       "weightClass": "SEMI_HEAVY",
-      "publicPrice": null
+      "publicPrice": 63
     },
     {
       "id": 76,
@@ -2848,7 +2848,7 @@
       "code": "5611",
       "name": "Tubo redondo - diametro 30 mm pesado",
       "weightClass": "HEAVY",
-      "publicPrice": null
+      "publicPrice": 80
     },
     {
       "id": 77,
@@ -2856,7 +2856,7 @@
       "code": "5638",
       "name": "Tubo redondo - diametro 38 mm",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 49
     },
     {
       "id": 78,
@@ -2864,7 +2864,7 @@
       "code": "5680",
       "name": "Tubo redondo - diametro 50 mm",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 55
     },
     {
       "id": 79,
@@ -2872,7 +2872,7 @@
       "code": "4101",
       "name": "Angulos de 6 x 12",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 33
     },
     {
       "id": 80,
@@ -2880,7 +2880,7 @@
       "code": "4100",
       "name": "Angulos de 10 x 10",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 35
     },
     {
       "id": 81,
@@ -2896,7 +2896,7 @@
       "code": "4103",
       "name": "Angulos de 12 x 12",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 36
     },
     {
       "id": 83,
@@ -2904,7 +2904,7 @@
       "code": "4105",
       "name": "Angulos de 12 x 12 pesado",
       "weightClass": "HEAVY",
-      "publicPrice": null
+      "publicPrice": 71
     },
     {
       "id": 84,
@@ -2920,7 +2920,7 @@
       "code": "4108",
       "name": "Angulos de 19.05 x 19.05",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 86,
@@ -2928,7 +2928,7 @@
       "code": "4109",
       "name": "Angulos de 19 x 19",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 87,
@@ -2944,7 +2944,7 @@
       "code": "4111",
       "name": "Angulos de 25 x 25 pesado",
       "weightClass": "HEAVY",
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 89,
@@ -2952,7 +2952,7 @@
       "code": "4316",
       "name": "Angulos de 38.1 x 38.1",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 49
     },
     {
       "id": 90,
@@ -2960,7 +2960,7 @@
       "code": "4315",
       "name": "Angulos de 38.1 x 38.1 semi pesado",
       "weightClass": "SEMI_HEAVY",
-      "publicPrice": null
+      "publicPrice": 67
     },
     {
       "id": 91,
@@ -2968,7 +2968,7 @@
       "code": "4015",
       "name": "Angulos de 38.1 x 38.1 pesado",
       "weightClass": "HEAVY",
-      "publicPrice": null
+      "publicPrice": 84
     },
     {
       "id": 92,
@@ -2976,7 +2976,7 @@
       "code": "4321",
       "name": "Angulos de 25.4 x 50.8",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 43
     },
     {
       "id": 93,
@@ -2992,7 +2992,7 @@
       "code": "4012",
       "name": "Angulos de 12.7 x 25.4",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 36
     },
     {
       "id": 95,
@@ -3024,7 +3024,7 @@
       "code": "5333",
       "name": "Perfiles de vitrina 25.4 x 25.4",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 43
     },
     {
       "id": 99,
@@ -3032,7 +3032,7 @@
       "code": "5445",
       "name": "Perfiles de vitrina 38 x 38",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 49
     },
     {
       "id": 100,
@@ -3040,7 +3040,7 @@
       "code": "5444",
       "name": "Perfiles de vitrina 38 x 38",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 49
     },
     {
       "id": 101,
@@ -3048,7 +3048,7 @@
       "code": "2031",
       "name": "Perfiles de vitrina 34 x 22",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 47
     },
     {
       "id": 102,
@@ -3056,7 +3056,7 @@
       "code": "2032",
       "name": "Perfiles de vitrina 22 x 34",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 41
     },
     {
       "id": 103,
@@ -3064,7 +3064,7 @@
       "code": "2033",
       "name": "Perfiles de vitrina 34 x 22",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 47
     },
     {
       "id": 104,
@@ -3072,7 +3072,7 @@
       "code": "2034",
       "name": "Perfiles de vitrina 22 x 34",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 41
     },
     {
       "id": 105,
@@ -3080,7 +3080,7 @@
       "code": "2035",
       "name": "Perfiles de vitrina 46 x 22",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 53
     },
     {
       "id": 106,
@@ -3088,7 +3088,7 @@
       "code": "2037",
       "name": "Perfiles de vitrina 25.4 x 38.1",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 43
     },
     {
       "id": 107,
@@ -3104,7 +3104,7 @@
       "code": "1012",
       "name": "Barras solidas - diametro 6.3 mm",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 33
     },
     {
       "id": 109,
@@ -3120,7 +3120,7 @@
       "code": "1028",
       "name": "Barras solidas - diametro 9.5 mm",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 35
     },
     {
       "id": 111,
@@ -3128,7 +3128,7 @@
       "code": "1044",
       "name": "Barras solidas - diametro 12.7 mm",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 36
     },
     {
       "id": 112,
@@ -3136,7 +3136,7 @@
       "code": "1052",
       "name": "Barras solidas - diametro 15.8 mm",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 38
     },
     {
       "id": 113,
@@ -3144,7 +3144,7 @@
       "code": "1060",
       "name": "Barras solidas - diametro 19 mm",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 114,
@@ -3152,7 +3152,7 @@
       "code": "1076",
       "name": "Barras solidas - diametro 25.2 mm",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 43
     },
     {
       "id": 115,
@@ -3160,7 +3160,7 @@
       "code": "1620",
       "name": "Platina de 1/2 \"",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 31
     },
     {
       "id": 116,
@@ -3168,7 +3168,7 @@
       "code": "1630",
       "name": "Platina de 3/4 \"",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 32
     },
     {
       "id": 117,
@@ -3176,7 +3176,7 @@
       "code": "1640",
       "name": "Platina de 1\"",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 31
     },
     {
       "id": 118,
@@ -3184,7 +3184,7 @@
       "code": "1650",
       "name": "Platina de 1 1/2 \"",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 31
     },
     {
       "id": 119,
@@ -3192,7 +3192,7 @@
       "code": "1670",
       "name": "Platina de 2 \"",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 31
     },
     {
       "id": 120,
@@ -3200,7 +3200,7 @@
       "code": "1680",
       "name": "Platina de 3\"",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 32
     },
     {
       "id": 121,
@@ -3208,7 +3208,7 @@
       "code": "1684",
       "name": "Platina de 4\"",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 32
     },
     {
       "id": 122,
@@ -3216,7 +3216,7 @@
       "code": "25407",
       "name": "Tubo cuadrado 19 x 19",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 123,
@@ -3224,7 +3224,7 @@
       "code": "5407",
       "name": "Tubo cuadrado 19 x 19 pesado",
       "weightClass": "HEAVY",
-      "publicPrice": null
+      "publicPrice": 75
     },
     {
       "id": 124,
@@ -3232,7 +3232,7 @@
       "code": "5315",
       "name": "Tubo cuadrado 25 x 25",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 43
     },
     {
       "id": 125,
@@ -3248,7 +3248,7 @@
       "code": "5211",
       "name": "Tubo cuadrado 25 x 25 pesado",
       "weightClass": "HEAVY",
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 127,
@@ -3256,7 +3256,7 @@
       "code": "5213",
       "name": "Tubo cuadrado 30 x 30",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 45
     },
     {
       "id": 128,
@@ -3264,7 +3264,7 @@
       "code": "5214",
       "name": "Tubo cuadrado 30 x 30",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 45
     },
     {
       "id": 129,
@@ -3272,7 +3272,7 @@
       "code": "25414",
       "name": "Tubo cuadrado 38 x 38 - 0.7",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 49
     },
     {
       "id": 130,
@@ -3288,7 +3288,7 @@
       "code": "5415",
       "name": "Tubo cuadrado 38 x 38 - 0.95",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 49
     },
     {
       "id": 132,
@@ -3296,7 +3296,7 @@
       "code": "5416",
       "name": "Tubo cuadrado 38 x 38 - 1.1",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 49
     },
     {
       "id": 133,
@@ -3304,7 +3304,7 @@
       "code": "5217",
       "name": "Tubo cuadrado 38 x 38 - 1.35",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 49
     },
     {
       "id": 134,
@@ -3312,7 +3312,7 @@
       "code": "5216",
       "name": "Tubo cuadrado 38 x 38 - 1.5",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 49
     },
     {
       "id": 135,
@@ -3320,7 +3320,7 @@
       "code": "5115",
       "name": "Tubo cuadrado 38 x 38 -1.8",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 49
     },
     {
       "id": 136,
@@ -3328,7 +3328,7 @@
       "code": "5122",
       "name": "Tubo cuadrado 50.8 x 50.8 - 1.8",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 55
     },
     {
       "id": 137,
@@ -3336,7 +3336,7 @@
       "code": "5222",
       "name": "Tubo cuadrado 50.8 x 50.8 - 1.52",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 55
     },
     {
       "id": 138,
@@ -3344,7 +3344,7 @@
       "code": "1001",
       "name": "Tubo cuadrado 101.6 x 101.6 - 1.3",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 81
     },
     {
       "id": 139,
@@ -3352,7 +3352,7 @@
       "code": "5220",
       "name": "Tubo rectangular 50.5 x 12.5",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 55
     },
     {
       "id": 140,
@@ -3360,7 +3360,7 @@
       "code": "5225",
       "name": "Tubo rectangular 50 x 25",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 55
     },
     {
       "id": 141,
@@ -3368,7 +3368,7 @@
       "code": "5221",
       "name": "Tubo rectangular 50.8 x 25.4 - 0.9",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 55
     },
     {
       "id": 142,
@@ -3376,7 +3376,7 @@
       "code": "5223",
       "name": "Tubo rectangular 50.8 x 25.4 - 1.4",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 55
     },
     {
       "id": 143,
@@ -3392,7 +3392,7 @@
       "code": "7851",
       "name": "Tubo rectangular 60 x 25.4",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 60
     },
     {
       "id": 145,
@@ -3408,7 +3408,7 @@
       "code": "5224",
       "name": "Tubo rectangular 60 x 25 - 1.3",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 60
     },
     {
       "id": 147,
@@ -3416,7 +3416,7 @@
       "code": "8559",
       "name": "Tubo rectangular 70 x 20",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 65
     },
     {
       "id": 148,
@@ -3424,7 +3424,7 @@
       "code": "8650",
       "name": "Tubo rectangular 76 x 25 - 0.7",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 68
     },
     {
       "id": 149,
@@ -3432,7 +3432,7 @@
       "code": "8649",
       "name": "Tubo rectangular 76 x 25 - 1.2",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 68
     },
     {
       "id": 150,
@@ -3440,7 +3440,7 @@
       "code": "8651",
       "name": "Tubo rectangular 81.7 x 25.4",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 71
     },
     {
       "id": 151,
@@ -3448,7 +3448,7 @@
       "code": "8653",
       "name": "Tubo rectangular 82.55 x 25.4",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 71
     },
     {
       "id": 152,
@@ -3456,7 +3456,7 @@
       "code": "5118",
       "name": "Tubo rectangular 50 x 38 - 1.2",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 55
     },
     {
       "id": 153,
@@ -3464,7 +3464,7 @@
       "code": "5123",
       "name": "Tubo rectangular 50 x 38 - 1.8",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 55
     },
     {
       "id": 154,
@@ -3472,7 +3472,7 @@
       "code": "5526",
       "name": "Tubo rectangular 80 x 35 - 0.7",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 70
     },
     {
       "id": 155,
@@ -3480,7 +3480,7 @@
       "code": "5530",
       "name": "Tubo rectangular 80 x 35 - 1.25",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 70
     },
     {
       "id": 156,
@@ -3488,7 +3488,7 @@
       "code": "5226",
       "name": "Tubo rectangular 82.5 x 38",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 71
     },
     {
       "id": 157,
@@ -3528,7 +3528,7 @@
       "code": "5231",
       "name": "Tubo rectangular 82.55 x 38.1 - 1.5",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 71
     },
     {
       "id": 162,
@@ -3536,7 +3536,7 @@
       "code": "8658",
       "name": "Tubo rectangular 82.55 x 38.1 - 1.85",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 71
     },
     {
       "id": 163,
@@ -3544,7 +3544,7 @@
       "code": "8655",
       "name": "Tubo rectangular 82.55 x 38.1 - 2.29",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 71
     },
     {
       "id": 164,
@@ -3552,7 +3552,7 @@
       "code": "5142",
       "name": "Tubo rectangular 101.6 x 38",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 81
     },
     {
       "id": 165,
@@ -3560,7 +3560,7 @@
       "code": "5145",
       "name": "Tubo rectangular 101.6 x 38.1 - 1.85",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 81
     },
     {
       "id": 166,
@@ -3568,7 +3568,7 @@
       "code": "5146",
       "name": "Tubo rectangular 101.6 x 38.1 - 2.34",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 81
     },
     {
       "id": 167,
@@ -3576,7 +3576,7 @@
       "code": "5143",
       "name": "Tubo rectangular 101.6 x 44.45",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 81
     },
     {
       "id": 168,
@@ -3584,7 +3584,7 @@
       "code": "5162",
       "name": "Tubo rectangular 152.4 x 50",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 90
     },
     {
       "id": 169,
@@ -3592,7 +3592,7 @@
       "code": "5282",
       "name": "Tubo multifuncional 49.7 x 46",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 55
     },
     {
       "id": 170,
@@ -3600,7 +3600,7 @@
       "code": "5283",
       "name": "Tubo multifuncional 45.5 x 42.2",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 53
     },
     {
       "id": 171,
@@ -3608,7 +3608,7 @@
       "code": "5284",
       "name": "Tubo multifuncional 45.2 x 43.1",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 53
     },
     {
       "id": 172,
@@ -3616,7 +3616,7 @@
       "code": "5285",
       "name": "Tubo multifuncional 50.8 x 42.18",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 55
     },
     {
       "id": 173,
@@ -3640,7 +3640,7 @@
       "code": "3004",
       "name": "Canales 12 x 12 economico",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 36
     },
     {
       "id": 176,
@@ -3648,7 +3648,7 @@
       "code": "3003",
       "name": "Canales 12 x 12 semi pesado",
       "weightClass": "SEMI_HEAVY",
-      "publicPrice": null
+      "publicPrice": 54
     },
     {
       "id": 177,
@@ -3656,7 +3656,7 @@
       "code": "3002",
       "name": "Canales 12.5 x 12.5",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 36
     },
     {
       "id": 178,
@@ -3664,7 +3664,7 @@
       "code": "3001",
       "name": "Canales 12 x 12 pesado",
       "weightClass": "HEAVY",
-      "publicPrice": null
+      "publicPrice": 71
     },
     {
       "id": 179,
@@ -3672,7 +3672,7 @@
       "code": "3207",
       "name": "Canales 15.7 x 14.3",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 38
     },
     {
       "id": 180,
@@ -3680,7 +3680,7 @@
       "code": "3209",
       "name": "Canales 15.4 x 14",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 38
     },
     {
       "id": 181,
@@ -3696,7 +3696,7 @@
       "code": "7956",
       "name": "Canales 12.2 x 17.5",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 36
     },
     {
       "id": 183,
@@ -3712,7 +3712,7 @@
       "code": "3009",
       "name": "Canales 14 x 31",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 37
     },
     {
       "id": 185,
@@ -3720,7 +3720,7 @@
       "code": "3007",
       "name": "Canales 18 x 18",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 39
     },
     {
       "id": 186,
@@ -3728,7 +3728,7 @@
       "code": "3011",
       "name": "Canales 30.8 x 14",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 45
     },
     {
       "id": 187,
@@ -3736,7 +3736,7 @@
       "code": "3019",
       "name": "Canales 44.45 x 19",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 52
     },
     {
       "id": 188,
@@ -3744,7 +3744,7 @@
       "code": "8330",
       "name": "Canales 50.8 x 15.9",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 55
     },
     {
       "id": 189,
@@ -3752,7 +3752,7 @@
       "code": "7830",
       "name": "Canales 60 x 22 - 0.85",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 60
     },
     {
       "id": 190,
@@ -3760,7 +3760,7 @@
       "code": "7829",
       "name": "Canales 60 x 22 - 1.05",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 60
     },
     {
       "id": 191,
@@ -3768,7 +3768,7 @@
       "code": "8430",
       "name": "Canales 22 x 60 - 1.4",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 41
     },
     {
       "id": 192,
@@ -3776,7 +3776,7 @@
       "code": "8629",
       "name": "Canales 25.2 x 82.3",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 43
     },
     {
       "id": 193,
@@ -3784,7 +3784,7 @@
       "code": "7200",
       "name": "Junquillo y portajunquillo 15.3 x 28",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 38
     },
     {
       "id": 194,
@@ -3792,7 +3792,7 @@
       "code": "7205",
       "name": "Junquillo y portajunquillo 26.15 x 12.5",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 43
     },
     {
       "id": 195,
@@ -3800,7 +3800,7 @@
       "code": "7206",
       "name": "Junquillo y portajunquillo 26.15 x 12.5",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 43
     },
     {
       "id": 196,
@@ -3808,7 +3808,7 @@
       "code": "7300",
       "name": "Junquillo y portajunquillo 28.27 x 15.49",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 44
     },
     {
       "id": 197,
@@ -3816,7 +3816,7 @@
       "code": "7305",
       "name": "Junquillo y portajunquillo 26 x 12.37",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 43
     },
     {
       "id": 198,
@@ -3824,7 +3824,7 @@
       "code": "7310",
       "name": "Junquillo y portajunquillo 28.27 x 15.49",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 44
     },
     {
       "id": 199,
@@ -3832,7 +3832,7 @@
       "code": "7001",
       "name": "Junquillo y portajunquillo 12.5 x 9.3",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 36
     },
     {
       "id": 200,
@@ -3840,7 +3840,7 @@
       "code": "7003",
       "name": "Junquillo y portajunquillo 10 x 8",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 35
     },
     {
       "id": 201,
@@ -3848,7 +3848,7 @@
       "code": "2420",
       "name": "Ducha convencional 18.8 x 61.22",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 39
     },
     {
       "id": 202,
@@ -3856,7 +3856,7 @@
       "code": "2410",
       "name": "Ducha convencional 36.13",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 48
     },
     {
       "id": 203,
@@ -3864,7 +3864,7 @@
       "code": "2490",
       "name": "Ducha convencional 35.2 x 16",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 48
     },
     {
       "id": 204,
@@ -3872,7 +3872,7 @@
       "code": "2431",
       "name": "Ducha convencional 28 x 28",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 44
     },
     {
       "id": 205,
@@ -3880,7 +3880,7 @@
       "code": "28488",
       "name": "Contramarcos 18 x 29.6",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 39
     },
     {
       "id": 206,
@@ -3896,7 +3896,7 @@
       "code": "8436",
       "name": "Contramarcos 22.6 x 38",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 41
     },
     {
       "id": 208,
@@ -3904,7 +3904,7 @@
       "code": "28482",
       "name": "Contramarcos 15.2 x 40",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 38
     },
     {
       "id": 209,
@@ -3920,7 +3920,7 @@
       "code": "8438",
       "name": "Contramarcos 19.65 x 44.71",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 211,
@@ -3928,7 +3928,7 @@
       "code": "8437",
       "name": "Contramarcos 28.27 x 41.37",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 44
     },
     {
       "id": 212,
@@ -3936,7 +3936,7 @@
       "code": "8219",
       "name": "H para sistema 10.5 x 30",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 35
     },
     {
       "id": 213,
@@ -3944,7 +3944,7 @@
       "code": "8220",
       "name": "H para sistema 11.2 x 30",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 36
     },
     {
       "id": 214,
@@ -3952,7 +3952,7 @@
       "code": "8221",
       "name": "H para sistema 11.6 x 30",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 36
     },
     {
       "id": 215,
@@ -3960,7 +3960,7 @@
       "code": "8222",
       "name": "H para sistema 30 x 2.1",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 45
     },
     {
       "id": 216,
@@ -3968,7 +3968,7 @@
       "code": "8237",
       "name": "H para sistema 11.6 x 37",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 36
     },
     {
       "id": 217,
@@ -3984,7 +3984,7 @@
       "code": "9151",
       "name": "H para sistema 14.4 x 39",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 37
     },
     {
       "id": 219,
@@ -3992,7 +3992,7 @@
       "code": "3183",
       "name": "H para sistema 11 x 27.4",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 36
     },
     {
       "id": 220,
@@ -4000,7 +4000,7 @@
       "code": "7908",
       "name": "H para sistema 18.5 x 52.8",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 39
     },
     {
       "id": 221,
@@ -4008,7 +4008,7 @@
       "code": "7906",
       "name": "H para sistema 17.9 x 81.5",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 39
     },
     {
       "id": 222,
@@ -4016,7 +4016,7 @@
       "code": "7905",
       "name": "H para sistema 19.9 x 84.3",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 223,
@@ -4024,7 +4024,7 @@
       "code": "8114",
       "name": "Portafelpa sin aleta",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 224,
@@ -4056,7 +4056,7 @@
       "code": "3210",
       "name": "Aluminio m",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 228,
@@ -4072,7 +4072,7 @@
       "code": "3185",
       "name": "Aluminio m",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 230,
@@ -4088,7 +4088,7 @@
       "code": "3188",
       "name": "Aluminio m",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 232,
@@ -4104,7 +4104,7 @@
       "code": "8015",
       "name": "Tope de puerta largo",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 234,
@@ -4112,7 +4112,7 @@
       "code": "8015",
       "name": "Cubrejunta base",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 235,
@@ -4120,7 +4120,7 @@
       "code": "8017",
       "name": "Cubrejunta tapa",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 236,
@@ -4128,7 +4128,7 @@
       "code": "2246",
       "name": "Camello 44.2 x 11.6",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 52
     },
     {
       "id": 237,
@@ -4136,7 +4136,7 @@
       "code": "2245",
       "name": "Camello 35.3x11.8",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 48
     },
     {
       "id": 238,
@@ -4144,7 +4144,7 @@
       "code": "2244",
       "name": "Camello 37.5 x 9",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 49
     },
     {
       "id": 239,
@@ -4152,7 +4152,7 @@
       "code": "2248",
       "name": "Camello 29 x 8.6",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 45
     },
     {
       "id": 240,
@@ -4168,7 +4168,7 @@
       "code": "3061",
       "name": "Riel de ventana - u alta",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 242,
@@ -4176,7 +4176,7 @@
       "code": "3062",
       "name": "Riel de ventana - u baja",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 243,
@@ -4184,7 +4184,7 @@
       "code": "3182",
       "name": "Riel de ventana",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 244,
@@ -4192,7 +4192,7 @@
       "code": "3181",
       "name": "Riel de ventana",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 245,
@@ -4200,7 +4200,7 @@
       "code": "8463",
       "name": "Riel de ventana - guia",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 246,
@@ -4208,7 +4208,7 @@
       "code": "8413",
       "name": "Riel de ventana - guia",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 247,
@@ -4216,7 +4216,7 @@
       "code": "8313",
       "name": "Riel de ventana - guia",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 248,
@@ -4224,7 +4224,7 @@
       "code": "8462",
       "name": "Riel de ventana - anclaje",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 249,
@@ -4232,7 +4232,7 @@
       "code": "8412",
       "name": "Riel de ventana - anclaje",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 250,
@@ -4240,7 +4240,7 @@
       "code": "8444",
       "name": "Riel de ventana - guia doble 19.1 x 11.8",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 251,
@@ -4248,7 +4248,7 @@
       "code": "8445",
       "name": "Riel de ventana - guia doble 19.9 x 11.89",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 252,
@@ -4256,7 +4256,7 @@
       "code": "8464",
       "name": "Riel de ventana - guia doble 26 x 18",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 43
     },
     {
       "id": 253,
@@ -4264,7 +4264,7 @@
       "code": "8465",
       "name": "Riel de ventana - guia doble 27 x 12.5",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 44
     },
     {
       "id": 254,
@@ -4272,7 +4272,7 @@
       "code": "9301",
       "name": "Aluminio de ducha - cabezal",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 255,
@@ -4280,7 +4280,7 @@
       "code": "9302",
       "name": "Aluminio de ducha - riel guia",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 256,
@@ -4288,7 +4288,7 @@
       "code": "9303",
       "name": "Aluminio de ducha - canal",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 257,
@@ -4296,7 +4296,7 @@
       "code": "9304",
       "name": "Aluminio de ducha - u",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 258,
@@ -4304,7 +4304,7 @@
       "code": "9305",
       "name": "Aluminio de ducha - h",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 259,
@@ -4312,7 +4312,7 @@
       "code": "9306",
       "name": "Aluminio de ducha - h cabezal",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 260,
@@ -4320,7 +4320,7 @@
       "code": "9307",
       "name": "Aluminio de ducha - toallera",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 261,
@@ -4328,7 +4328,7 @@
       "code": "9308",
       "name": "Aluminio de ducha - jalador",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 262,
@@ -4336,7 +4336,7 @@
       "code": "2421",
       "name": "Ducha convencional",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 263,
@@ -4344,7 +4344,7 @@
       "code": "2422",
       "name": "Ducha convencional",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 264,
@@ -4352,7 +4352,7 @@
       "code": "1203",
       "name": "Ducha convencional",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 265,
@@ -4360,7 +4360,7 @@
       "code": "1202",
       "name": "Ducha convencional",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 266,
@@ -4368,7 +4368,7 @@
       "code": "6109",
       "name": "Aluminio t - 19.05",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 40
     },
     {
       "id": 267,
@@ -4376,7 +4376,7 @@
       "code": "6110",
       "name": "Aluminio t - 25.4",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 43
     },
     {
       "id": 268,
@@ -4384,7 +4384,7 @@
       "code": "6111",
       "name": "Aluminio t - 25",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 43
     },
     {
       "id": 269,
@@ -4400,7 +4400,7 @@
       "code": "8008",
       "name": "Perfiles varios",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 271,
@@ -4424,7 +4424,7 @@
       "code": "8449",
       "name": "Perfiles varios",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 274,
@@ -4432,7 +4432,7 @@
       "code": "9162",
       "name": "Perfiles varios",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 275,
@@ -4440,7 +4440,7 @@
       "code": "2540",
       "name": "Cantoneras",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 276,
@@ -4448,7 +4448,7 @@
       "code": "2550",
       "name": "Cantoneras",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 277,
@@ -4456,7 +4456,7 @@
       "code": "2542",
       "name": "Cantoneras",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 278,
@@ -4464,7 +4464,7 @@
       "code": "2541",
       "name": "Cantoneras",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 279,
@@ -4472,7 +4472,7 @@
       "code": "2543",
       "name": "Cantoneras",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 280,
@@ -4480,7 +4480,7 @@
       "code": "2552",
       "name": "Cantoneras",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 281,
@@ -4488,7 +4488,7 @@
       "code": "2551",
       "name": "Cantoneras",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 282,
@@ -4496,7 +4496,7 @@
       "code": "2553",
       "name": "Cantoneras",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 283,
@@ -4504,7 +4504,7 @@
       "code": "2544",
       "name": "Cantoneras",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 284,
@@ -4512,7 +4512,7 @@
       "code": "2554",
       "name": "Cantoneras",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 285,
@@ -4520,7 +4520,7 @@
       "code": "270",
       "name": "Aluminio",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 286,
@@ -4528,7 +4528,7 @@
       "code": "2105",
       "name": "Zocalos y persinas",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 287,
@@ -4536,7 +4536,7 @@
       "code": "2103",
       "name": "Zocalos y persinas",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 288,
@@ -4544,7 +4544,7 @@
       "code": "2104",
       "name": "Zocalos y persinas",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 289,
@@ -4552,14 +4552,16 @@
       "code": "8420",
       "name": "Zocalos y persinas",
       "weightClass": "LIGHT",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 290,
       "category": "ACCESSORY",
       "name": "Silicona",
       "brand": "Sikasil",
-      "publicPrice": null
+      "publicPrice": 18,
+      "saleUnit": "TUBE",
+      "rollMeters": 8
     },
     {
       "id": 291,
@@ -4874,7 +4876,7 @@
       "category": "ACCESSORY",
       "name": "Garrucha serie 25",
       "brand": "Alemar",
-      "publicPrice": null
+      "publicPrice": 6
     },
     {
       "id": 336,
@@ -6173,7 +6175,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 95
     },
     {
       "id": 480,
@@ -6186,7 +6188,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 240
     },
     {
       "id": 481,
@@ -6199,7 +6201,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 190
     },
     {
       "id": 482,
@@ -6212,7 +6214,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 190
     },
     {
       "id": 483,
@@ -6225,7 +6227,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 45
     },
     {
       "id": 484,
@@ -6238,7 +6240,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 78
     },
     {
       "id": 485,
@@ -6251,7 +6253,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 95
     },
     {
       "id": 486,
@@ -6264,7 +6266,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 95
     },
     {
       "id": 487,
@@ -6277,7 +6279,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 190
     },
     {
       "id": 488,
@@ -6290,7 +6292,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 489,
@@ -6303,7 +6305,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 490,
@@ -6316,7 +6318,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 491,
@@ -6329,7 +6331,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 492,
@@ -6373,8 +6375,8 @@
       "widthCm": null,
       "heightCm": null,
       "saleUnit": "ROLL",
-      "rollMeters": null,
-      "publicPrice": null
+      "rollMeters": 250,
+      "publicPrice": 160
     },
     {
       "id": 495,
@@ -6418,8 +6420,8 @@
       "widthCm": null,
       "heightCm": null,
       "saleUnit": "ROLL",
-      "rollMeters": null,
-      "publicPrice": null
+      "rollMeters": 100,
+      "publicPrice": 110
     },
     {
       "id": 498,
@@ -6580,7 +6582,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 1.5
     },
     {
       "id": 509,
@@ -6593,7 +6595,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 8
     },
     {
       "id": 510,
@@ -6840,7 +6842,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 0.2
     },
     {
       "id": 529,
@@ -6853,7 +6855,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 0.2
     },
     {
       "id": 530,
@@ -6866,7 +6868,22 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 0.2
+    },
+    {
+      "id": 531,
+      "category": "ACCESSORY",
+      "code": "",
+      "name": "Burlete p/6mm",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": null,
+      "widthCm": null,
+      "heightCm": null,
+      "saleUnit": "ROLL",
+      "rollMeters": 100,
+      "publicPrice": 120
     }
   ],
   "inventory-items": [
@@ -12141,5 +12158,351 @@
   ],
   "cost-settings": {
     "minMarginPercent": null
+  },
+  "recipes": [
+    {
+      "id": 1,
+      "seriesId": 6,
+      "leaves": 2,
+      "kind": "WINDOW",
+      "name": "Ventana corrediza 2 hojas",
+      "glass": {
+        "panes": 2,
+        "width": {
+          "perWidth": 0.5,
+          "perHeight": 0,
+          "plusMm": -65
+        },
+        "height": {
+          "perWidth": 0,
+          "perHeight": 1,
+          "plusMm": -127
+        },
+        "thicknessesMm": [
+          4,
+          5.5,
+          6
+        ]
+      },
+      "profiles": [
+        {
+          "productId": 32,
+          "pieces": 1,
+          "length": {
+            "perWidth": 1,
+            "perHeight": 0,
+            "plusMm": -16
+          },
+          "cut": "90°",
+          "purpose": "Riel de arriba del marco"
+        },
+        {
+          "productId": 33,
+          "pieces": 1,
+          "length": {
+            "perWidth": 1,
+            "perHeight": 0,
+            "plusMm": -16
+          },
+          "cut": "90°",
+          "purpose": "Riel de abajo del marco"
+        },
+        {
+          "productId": 38,
+          "pieces": 2,
+          "length": {
+            "perWidth": 0,
+            "perHeight": 1,
+            "plusMm": 0
+          },
+          "cut": "90°",
+          "purpose": "Los dos costados del marco"
+        },
+        {
+          "productId": 34,
+          "pieces": 2,
+          "length": {
+            "perWidth": 0.5,
+            "perHeight": 0,
+            "plusMm": 5
+          },
+          "cut": "90°",
+          "purpose": "Parte de arriba de cada hoja"
+        },
+        {
+          "productId": 35,
+          "pieces": 2,
+          "length": {
+            "perWidth": 0.5,
+            "perHeight": 0,
+            "plusMm": 3
+          },
+          "cut": "90°",
+          "purpose": "Parte de abajo de cada hoja"
+        },
+        {
+          "productId": 36,
+          "pieces": 2,
+          "length": {
+            "perWidth": 0,
+            "perHeight": 1,
+            "plusMm": -34
+          },
+          "cut": "90°",
+          "purpose": "Costado de cada hoja que cierra contra la jamba"
+        },
+        {
+          "productId": 37,
+          "pieces": 2,
+          "length": {
+            "perWidth": 0,
+            "perHeight": 1,
+            "plusMm": -34
+          },
+          "cut": "90°",
+          "purpose": "Donde se cruzan las dos hojas"
+        }
+      ],
+      "glazing": {
+        "meters": {
+          "perWidth": 2,
+          "perHeight": 4,
+          "plusMm": 0
+        },
+        "purpose": "Sujeta el vidrio en cada hoja",
+        "byThickness": [
+          {
+            "productId": 497,
+            "purpose": null,
+            "thicknessMm": 4
+          },
+          {
+            "productId": 531,
+            "purpose": null,
+            "thicknessMm": 5.5
+          },
+          {
+            "productId": 531,
+            "purpose": null,
+            "thicknessMm": 6
+          }
+        ]
+      },
+      "hardware": [
+        {
+          "productId": 494,
+          "quantity": null,
+          "meters": {
+            "perWidth": 4,
+            "perHeight": 6,
+            "plusMm": 0
+          },
+          "purpose": "Sella las hojas contra el marco y entre ellas"
+        },
+        {
+          "productId": 508,
+          "quantity": 4,
+          "meters": null,
+          "purpose": "Guían las hojas en el riel: 2 por hoja"
+        },
+        {
+          "productId": 335,
+          "quantity": 4,
+          "meters": null,
+          "purpose": "Ruedas de las hojas: 2 por hoja"
+        },
+        {
+          "productId": 509,
+          "quantity": 2,
+          "meters": null,
+          "purpose": "Cierre de cada hoja"
+        },
+        {
+          "productId": 528,
+          "quantity": 8,
+          "meters": null,
+          "purpose": "Armado del marco"
+        },
+        {
+          "productId": 529,
+          "quantity": 8,
+          "meters": null,
+          "purpose": "Armado de las hojas"
+        }
+      ],
+      "siliconeProductId": 290
+    },
+    {
+      "id": 2,
+      "seriesId": 6,
+      "leaves": 2,
+      "kind": "MAMPARA",
+      "name": "Mampara corrediza 2 hojas",
+      "glass": {
+        "panes": 2,
+        "width": {
+          "perWidth": 0.5,
+          "perHeight": 0,
+          "plusMm": -65
+        },
+        "height": {
+          "perWidth": 0,
+          "perHeight": 1,
+          "plusMm": -127
+        },
+        "thicknessesMm": [
+          8,
+          10
+        ]
+      },
+      "profiles": [
+        {
+          "productId": 32,
+          "pieces": 1,
+          "length": {
+            "perWidth": 1,
+            "perHeight": 0,
+            "plusMm": -16
+          },
+          "cut": "90°",
+          "purpose": "Riel de arriba del marco"
+        },
+        {
+          "productId": 33,
+          "pieces": 1,
+          "length": {
+            "perWidth": 1,
+            "perHeight": 0,
+            "plusMm": -16
+          },
+          "cut": "90°",
+          "purpose": "Riel de abajo del marco"
+        },
+        {
+          "productId": 38,
+          "pieces": 2,
+          "length": {
+            "perWidth": 0,
+            "perHeight": 1,
+            "plusMm": 0
+          },
+          "cut": "90°",
+          "purpose": "Los dos costados del marco"
+        },
+        {
+          "productId": 34,
+          "pieces": 2,
+          "length": {
+            "perWidth": 0.5,
+            "perHeight": 0,
+            "plusMm": 5
+          },
+          "cut": "90°",
+          "purpose": "Parte de arriba de cada hoja"
+        },
+        {
+          "productId": 35,
+          "pieces": 2,
+          "length": {
+            "perWidth": 0.5,
+            "perHeight": 0,
+            "plusMm": 3
+          },
+          "cut": "90°",
+          "purpose": "Parte de abajo de cada hoja"
+        },
+        {
+          "productId": 36,
+          "pieces": 2,
+          "length": {
+            "perWidth": 0,
+            "perHeight": 1,
+            "plusMm": -34
+          },
+          "cut": "90°",
+          "purpose": "Costado de cada hoja que cierra contra la jamba"
+        },
+        {
+          "productId": 37,
+          "pieces": 2,
+          "length": {
+            "perWidth": 0,
+            "perHeight": 1,
+            "plusMm": -34
+          },
+          "cut": "90°",
+          "purpose": "Donde se cruzan las dos hojas"
+        }
+      ],
+      "glazing": {
+        "meters": {
+          "perWidth": 2,
+          "perHeight": 4,
+          "plusMm": 0
+        },
+        "purpose": "Con vidrio de 8 mm o más no va burlete: el vidrio se pega con silicona en todas las hojas",
+        "byThickness": [
+          {
+            "productId": 290,
+            "purpose": null,
+            "thicknessMm": 8
+          },
+          {
+            "productId": 290,
+            "purpose": null,
+            "thicknessMm": 10
+          }
+        ]
+      },
+      "hardware": [
+        {
+          "productId": 494,
+          "quantity": null,
+          "meters": {
+            "perWidth": 4,
+            "perHeight": 6,
+            "plusMm": 0
+          },
+          "purpose": "Sella las hojas contra el marco y entre ellas"
+        },
+        {
+          "productId": 508,
+          "quantity": 4,
+          "meters": null,
+          "purpose": "Guían las hojas en el riel: 2 por hoja"
+        },
+        {
+          "productId": 335,
+          "quantity": 4,
+          "meters": null,
+          "purpose": "Ruedas de las hojas: 2 por hoja"
+        },
+        {
+          "productId": 509,
+          "quantity": 2,
+          "meters": null,
+          "purpose": "Cierre de cada hoja"
+        },
+        {
+          "productId": 528,
+          "quantity": 8,
+          "meters": null,
+          "purpose": "Armado del marco"
+        },
+        {
+          "productId": 529,
+          "quantity": 8,
+          "meters": null,
+          "purpose": "Armado de las hojas"
+        }
+      ],
+      "siliconeProductId": 290
+    }
+  ],
+  "project-settings": {
+    "riskPercent": 10,
+    "laborPercent": 10,
+    "profitPercent": 15,
+    "wastePercent": 5
   }
 }
