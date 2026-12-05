@@ -1,0 +1,89 @@
+<section class="al-card">
+  <h2 class="al-card-title"><mat-icon>inventory_2</mat-icon>{{ 'projects.materials.title' | translate }}</h2>
+  @if (showPrices()) { <p class="al-hint pb-note">{{ 'projects.materials.note' | translate: {waste: wastePercent()} }}</p> }
+  <div class="al-table-wrapper">
+    <table class="al-table">
+      <thead>
+        <tr>
+          <th>{{ 'projects.materials.material' | translate }}</th>
+          <th class="al-num">{{ 'projects.materials.quantity' | translate }}</th>
+          <th>{{ 'projects.materials.why' | translate }}</th>
+          @if (showPrices()) {
+            <th class="al-num">{{ 'projects.materials.price' | translate }}</th>
+            <th class="al-num">{{ 'projects.materials.total' | translate }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of materials(); track $index) {
+          <tr>
+            <td class="pb-name">{{ m.label }}</td>
+            <td class="al-num pb-qty">
+              {{ quantityKey(m) | translate: {quantity: (m.quantity ?? 0 | number:'1.0-2'), meters: (m.meters ?? 0 | number:'1.0-2')} }}
+              @if (m.kind === 'PROFILE' && showPrices()) {
+                <small>{{ 'projects.materials.cut-meters' | translate: {meters: (m.meters ?? 0 | number:'1.2-2'), waste: wastePercent()} }}</small>
+              }
+              @if (m.unit === 'TUBE' && m.meters !== null && m.quantity !== null) {
+                <small>{{ 'projects.materials.to-seal' | translate: {meters: (m.meters | number:'1.0-2')} }}</small>
+              }
+            </td>
+            <td class="pb-why">
+              @switch (m.kind) {
+                @case ('GLASS') { {{ 'projects.materials.glass-why' | translate: {panes: result().glass.panes, width: result().glass.widthMm, height: result().glass.heightMm, formula: glassSize()} }} }
+                @case ('SILICONE') { {{ 'projects.materials.silicone-why' | translate }} }
+                @default { {{ m.purpose }} }
+              }
+            </td>
+            @if (showPrices()) {
+              <td class="al-num">
+                @if (m.unitPrice !== null) { S/ {{ m.unitPrice | number:'1.2-2' }} }
+                @else { <span class="pb-unset">{{ 'catalog.prices.unset' | translate }}</span> }
+              </td>
+              <td class="al-num">
+                @if (m.total !== null) { S/ {{ m.total | number:'1.2-2' }} } @else { — }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="al-card">
+  <h2 class="al-card-title"><mat-icon>content_cut</mat-icon>{{ 'projects.cuts.title' | translate }}</h2>
+  <div class="al-table-wrapper">
+    <table class="al-table">
+      <thead>
+        <tr>
+          <th>{{ 'projects.cuts.profile' | translate }}</th>
+          <th class="al-num">{{ 'projects.cuts.pieces' | translate }}</th>
+          <th class="al-num">{{ 'projects.cuts.length' | translate }}</th>
+          <th>{{ 'projects.cuts.formula' | translate }}</th>
+          <th>{{ 'projects.cuts.angle' | translate }}</th>
+          <th>{{ 'projects.materials.why' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of cuts(); track $index) {
+          <tr>
+            <td class="pb-name">{{ c.label }}</td>
+            <td class="al-num">{{ c.pieces }}</td>
+            <td class="al-num"><strong>{{ c.lengthMm | number:'1.0-1' }}</strong> mm</td>
+            <td class="pb-formula">{{ c.formula }}</td>
+            <td>{{ c.cut }}</td>
+            <td class="pb-why">{{ c.purpose }}</td>
+          </tr>
+        }
+        <tr class="pb-glass-row">
+          <td class="pb-name">{{ glassName() }}</td>
+          <td class="al-num">{{ result().glass.panes }}</td>
+          <td class="al-num"><strong>{{ result().glass.widthMm | number:'1.0-1' }} × {{ result().glass.heightMm | number:'1.0-1' }}</strong> mm</td>
+          <td class="pb-formula">{{ glassSize() }}</td>
+          <td>—</td>
+          <td class="pb-why">{{ 'projects.cuts.glass' | translate }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

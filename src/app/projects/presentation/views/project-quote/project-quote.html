@@ -24,6 +24,8 @@
     <section class="al-card pq-form" [attr.aria-label]="'projects.form.title' | translate">
       <h2 class="al-card-title"><mat-icon>straighten</mat-icon>{{ 'projects.form.title' | translate }}</h2>
 
+      <!-- The series and the kind already say what is built; the model is chosen only when there are several. -->
+      @if (models().length > 1) {
       <div class="al-field">
         <label class="al-label" for="pq-model">{{ 'projects.form.model' | translate }}</label>
         <select class="al-select" id="pq-model" (change)="onModel($event)" [disabled]="!store.loaded()">
@@ -34,6 +36,32 @@
           }
         </select>
       </div>
+      }
+
+      @if (store.recipe(); as recipe) {
+        <fieldset class="pq-leaves">
+          <legend class="al-label">{{ 'projects.leaves.count' | translate }}</legend>
+          <div class="pq-stepper">
+            <button type="button" class="pq-step" (click)="store.setLeafCount(store.draft().leaves.length - 1)"
+                    [disabled]="store.draft().leaves.length <= minLeaves()" [attr.aria-label]="'projects.leaves.less' | translate"><mat-icon>remove</mat-icon></button>
+            <input class="al-input pq-step-value" id="pq-leaves" type="number" inputmode="numeric" [min]="minLeaves()" [max]="maxLeaves()"
+                   [value]="store.draft().leaves.length" (change)="onLeafCount($event)" [attr.aria-label]="'projects.leaves.count' | translate"/>
+            <button type="button" class="pq-step" (click)="store.setLeafCount(store.draft().leaves.length + 1)"
+                    [disabled]="store.draft().leaves.length >= maxLeaves()" [attr.aria-label]="'projects.leaves.more' | translate"><mat-icon>add</mat-icon></button>
+            <span class="al-hint">{{ 'projects.leaves.range' | translate: {min: minLeaves(), max: maxLeaves()} }}</span>
+          </div>
+          <div class="pq-panels" [class.pq-panels--many]="store.draft().leaves.length > 4" [attr.aria-label]="'projects.leaves.title' | translate: {layout: leavesText()}">
+            @for (leaf of store.draft().leaves; track $index) {
+              <button type="button" class="pq-panel" [class.pq-panel--fixed]="leaf === 'F'" [attr.aria-pressed]="leaf === 'F'"
+                      [attr.aria-label]="('projects.leaves.leaf-' + leaf) | translate: {n: $index + 1}" (click)="store.toggleLeaf($index)">
+                <mat-icon aria-hidden="true">{{ leaf === 'F' ? 'lock' : 'swap_horiz' }}</mat-icon>
+                <span>{{ ('projects.leaves.' + leaf) | translate }}</span>
+              </button>
+            }
+          </div>
+          <p class="al-hint">{{ 'projects.leaves.hint' | translate: {layout: leavesText()} }}</p>
+        </fieldset>
+      }
 
       <div class="pq-row">
         <div class="al-field">
@@ -125,95 +153,6 @@
         }
       </section>
 
-      <section class="al-card">
-        <h2 class="al-card-title"><mat-icon>inventory_2</mat-icon>{{ 'projects.materials.title' | translate }}</h2>
-        @if (isCeo) { <p class="al-hint pq-note">{{ 'projects.materials.note' | translate: {waste: store.settings().wastePercent} }}</p> }
-        <div class="al-table-wrapper">
-          <table class="al-table">
-            <thead>
-              <tr>
-                <th>{{ 'projects.materials.material' | translate }}</th>
-                <th class="al-num">{{ 'projects.materials.quantity' | translate }}</th>
-                <th>{{ 'projects.materials.why' | translate }}</th>
-                @if (isCeo) {
-                  <th class="al-num">{{ 'projects.materials.price' | translate }}</th>
-                  <th class="al-num">{{ 'projects.materials.total' | translate }}</th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (m of materials(); track $index) {
-                <tr>
-                  <td class="pq-name">{{ m.label }}</td>
-                  <td class="al-num pq-qty">
-                    {{ quantityKey(m) | translate: {quantity: (m.quantity ?? 0 | number:'1.0-2'), meters: (m.meters ?? 0 | number:'1.0-2')} }}
-                    @if (m.kind === 'PROFILE' && isCeo) {
-                      <small>{{ 'projects.materials.cut-meters' | translate: {meters: (m.meters ?? 0 | number:'1.2-2'), waste: store.settings().wastePercent} }}</small>
-                    }
-                    @if (m.unit === 'TUBE' && m.meters !== null && m.quantity !== null) {
-                      <small>{{ 'projects.materials.to-seal' | translate: {meters: (m.meters | number:'1.0-2')} }}</small>
-                    }
-                  </td>
-                  <td class="pq-why">
-                    @switch (m.kind) {
-                      @case ('GLASS') { {{ 'projects.materials.glass-why' | translate: {panes: r.glass.panes, width: r.glass.widthMm, height: r.glass.heightMm, formula: glassSize()} }} }
-                      @case ('SILICONE') { {{ 'projects.materials.silicone-why' | translate }} }
-                      @default { {{ m.purpose }} }
-                    }
-                  </td>
-                  @if (isCeo) {
-                    <td class="al-num">
-                      @if (m.unitPrice !== null) { S/ {{ m.unitPrice | number:'1.2-2' }} }
-                      @else { <span class="pq-unset">{{ 'catalog.prices.unset' | translate }}</span> }
-                    </td>
-                    <td class="al-num">
-                      @if (m.total !== null) { S/ {{ m.total | number:'1.2-2' }} } @else { — }
-                    </td>
-                  }
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="al-card">
-        <h2 class="al-card-title"><mat-icon>content_cut</mat-icon>{{ 'projects.cuts.title' | translate }}</h2>
-        <div class="al-table-wrapper">
-          <table class="al-table">
-            <thead>
-              <tr>
-                <th>{{ 'projects.cuts.profile' | translate }}</th>
-                <th class="al-num">{{ 'projects.cuts.pieces' | translate }}</th>
-                <th class="al-num">{{ 'projects.cuts.length' | translate }}</th>
-                <th>{{ 'projects.cuts.formula' | translate }}</th>
-                <th>{{ 'projects.cuts.angle' | translate }}</th>
-                <th>{{ 'projects.materials.why' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (c of cuts(); track $index) {
-                <tr>
-                  <td class="pq-name">{{ c.label }}</td>
-                  <td class="al-num">{{ c.pieces }}</td>
-                  <td class="al-num"><strong>{{ c.lengthMm | number:'1.0-1' }}</strong> mm</td>
-                  <td class="pq-formula">{{ c.formula }}</td>
-                  <td>{{ c.cut }}</td>
-                  <td class="pq-why">{{ c.purpose }}</td>
-                </tr>
-              }
-              <tr class="pq-glass-row">
-                <td class="pq-name">{{ glass() ? glassOptionLabel(glass()!) : '' }}</td>
-                <td class="al-num">{{ r.glass.panes }}</td>
-                <td class="al-num"><strong>{{ r.glass.widthMm | number:'1.0-1' }} × {{ r.glass.heightMm | number:'1.0-1' }}</strong> mm</td>
-                <td class="pq-formula">{{ glassSize() }}</td>
-                <td>—</td>
-                <td class="pq-why">{{ 'projects.cuts.glass' | translate }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
     } @else {
       <section class="al-card al-empty">
         <mat-icon>straighten</mat-icon>
