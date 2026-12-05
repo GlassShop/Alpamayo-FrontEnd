@@ -53,7 +53,9 @@
       "ALUMINUM_SERIES": "Aluminios por serie",
       "ALUMINUM_TRADITIONAL": "Aluminios tradicionales",
       "ACCESSORY": "Accesorios",
-      "OTHER": "Acrílicos y otros"
+      "OTHER": "Acrílicos y otros",
+      "GLASS_SHEET": "Planchas de vidrio",
+      "GLASS_CUT": "Vidrio por pie²"
     },
     "products": {
       "search": "Buscar por código, nombre o marca",
@@ -90,7 +92,8 @@
         "ALUMINUM_SERIES": "Nuevo perfil de serie",
         "ALUMINUM_TRADITIONAL": "Nuevo aluminio tradicional",
         "ACCESSORY": "Nuevo accesorio",
-        "OTHER": "Nuevo producto"
+        "OTHER": "Nuevo producto",
+        "GLASS_SHEET": "Nueva plancha de vidrio"
       },
       "name-example": {
         "ALUMINUM_SERIES": "Ej. Marco doble corredizo",
@@ -103,8 +106,18 @@
         "save": "No se pudo guardar. Inténtalo de nuevo.",
         "invalid-price": "El precio debe ser mayor que cero.",
         "invalid-product": "Escribe el nombre y, en aluminios por serie, elige la serie.",
-        "duplicate": "Ese producto ya está en el catálogo."
-      }
+        "duplicate": "Ese producto ya está en el catálogo.",
+        "invalid-sheet": "Elige el vidrio y escribe el ancho y el alto en centímetros enteros.",
+        "duplicate-sheet": "Esa plancha (vidrio y medida) ya está en el catálogo."
+      },
+      "size": "Medida",
+      "glass-type": "Tipo de vidrio",
+      "choose-glass": "Elige el vidrio",
+      "width-cm": "Ancho (cm)",
+      "height-cm": "Alto (cm)",
+      "new-sheet-hint": "Una plancha por tipo de vidrio y medida. Queda «Sin precio» hasta que el CEO le ponga su precio por plancha; su stock es el de ese vidrio y medida en Inventario.",
+      "help-sheet": "Precio público por plancha entera, IGV incluido, para cada vidrio y medida. El vidrio cortado a medida se cotiza por pie².",
+      "help-edit-sheet": "Escribe el precio por plancha entera, IGV incluido. Se guarda al salir de la celda."
     },
     "glass": "Vidrio",
     "thickness": "Espesor",
@@ -218,13 +231,10 @@
     "col-total": "Total",
     "col-actions": "Acciones",
     "edit": "Editar",
-    "no-lines": "Aún no hay líneas. Completa el formulario y pulsa «Añadir a la cotización».",
     "no-price-short": "Sin precio",
-    "summary-title": "Resumen de la cotización",
     "pieces": "Piezas",
     "units": "und.",
     "igv-included": "IGV incluido en el total",
-    "lines-title": "Líneas de la cotización",
     "unit-label": "Unidad",
     "reference": "Referencia (opcional)",
     "reference-example": "Ej. Ventana sala",
@@ -256,7 +266,7 @@
       "row": "Fila",
       "valid": "Listas: {{ count }}",
       "invalid": "Con errores: {{ count }}",
-      "replace-warning": "Se reemplazarán las líneas actuales de la cotización ({{ count }})",
+      "replace-warning": "Se reemplazarán los cortes de la lista de corte ({{ count }})",
       "unit-assumed": "cm supuesto",
       "unit-assumed-hint": "La fila no traía unidad; se leyó en centímetros. Revísala.",
       "rejected-title": "Filas que no se importarán",
@@ -275,7 +285,43 @@
         "empty": "El Excel no tiene filas con medidas."
       }
     },
-    "final-price": "Precio final por pie² (opcional)"
+    "final-price": "Precio final por pie² (opcional)",
+    "cart-title": "Cotización",
+    "glass-group": "Vidrios",
+    "no-glass": "Aún no hay cortes. Completa el formulario y pulsa «Añadir a la lista de corte».",
+    "add-glass": "Agregar vidrio",
+    "no-glass-elsewhere": "Los cortes de vidrio por pie² se agregan en Cotizar.",
+    "cuts-title": "Lista de corte",
+    "col-dimensions": "Dimensiones",
+    "summary": {
+      "title": "Resumen de materiales y costos",
+      "area": "Área total",
+      "weight": "Peso estimado",
+      "weight-hint": "Para la entrega (2.5 kg por m² y mm)",
+      "sheets": "Planchas requeridas",
+      "sheets-hint": "Estimado según la plancha del inventario",
+      "sheets-partial": "Falta la medida de plancha de algún vidrio",
+      "stock": "Stock: {{count}}",
+      "short": "No alcanza el stock",
+      "oversize": "{{count}} pieza(s) más grande(s) que la plancha",
+      "no-sheet": "Sin medida de plancha",
+      "total": "Total de la lista",
+      "clear": "Limpiar lista",
+      "add": "Añadir a la cotización",
+      "empty-hint": "Primero añade cortes a la lista.",
+      "fix-hint": "Corrige los cortes sin precio o por debajo de la rebaja permitida."
+    },
+    "add-cut": "Añadir a la lista de corte",
+    "edit-quote-line": "Editar vidrio de la cotización",
+    "review": {
+      "title": "Añadir a la cotización",
+      "intro": "Revisa los {{count}} cortes antes de pasarlos a la cotización.",
+      "sheets": "{{count}} plancha(s) de {{width}} × {{height}} cm",
+      "context": "La cotización ya tiene {{glass}} vidrio(s) y {{products}} producto(s) por S/ {{total}}; con estos cortes queda en S/ {{after}}.",
+      "more-glass": "Seguir con vidrios",
+      "products": "Agregar productos",
+      "go-quote": "Ir a la cotización"
+    }
   },
   "forms": {
     "error": {
@@ -294,13 +340,20 @@
     "settings": "Ajustes",
     "sign-out": "Cerrar sesión",
     "no-session": "Sin sesión",
-    "quotes": "Guardadas",
+    "quotes": "Cotizaciones",
     "agenda": "Agenda",
     "inventory": "Inventario",
     "purchases": "Compras",
-    "new-quote": "Nueva cotización",
     "preferences": "Preferencias",
-    "stock": "Stock"
+    "stock": "Stock",
+    "products": "Productos",
+    "current-quote": "Cotización actual",
+    "work": {
+      "title": "Cotización en curso",
+      "editing": "Editando {{number}}",
+      "items": "{{count}} ítem(s)",
+      "label": "Cotización en curso: {{count}} ítem(s), S/ {{total}}. Abrir para terminarla."
+    }
   },
   "users": {
     "title": "Usuarios",
@@ -363,7 +416,7 @@
     "print": "Imprimir / PDF",
     "new-quote": "Nueva cotización",
     "editing": "Editando {{ number }}",
-    "saved-notice": "Cotización {{ number }} guardada.",
+    "saved-notice": "Se guardó {{ number }}.",
     "price-changed": "Los precios cambiaron desde que se guardó: antes S/ {{ saved }}, ahora S/ {{ current }}. Al guardar se usarán los precios actuales.",
     "conditions-title": "Condiciones de venta aceptadas por el cliente",
     "payment": {
@@ -412,8 +465,8 @@
     "list": {
       "title": "Mis cotizaciones",
       "title-all": "Cotizaciones",
-      "subtitle": "Las cotizaciones que guardaste.",
-      "subtitle-all": "Cotizaciones de todo el equipo.",
+      "subtitle": "Tus ventas, proformas y contratos.",
+      "subtitle-all": "Ventas, proformas y contratos de todo el equipo.",
       "search": "Buscar por cliente, DNI/RUC o número",
       "all-sellers": "Todas las vendedoras",
       "paid": "Pagado",
@@ -422,7 +475,20 @@
       "no-results": "Ninguna cotización coincide con la búsqueda.",
       "confirm-replace": "Tienes una cotización sin guardar en el cotizador. ¿Reemplazarla por la seleccionada?",
       "discount": "Rebaja",
-      "discount-hint": "Lo que se bajó de los precios de catálogo"
+      "discount-hint": "Lo que se bajó de los precios de catálogo",
+      "col-quote": "Código",
+      "col-state": "Estado",
+      "state": {
+        "open": "Abierta",
+        "paid": "Pagada",
+        "sold-due": "Vendida · por cobrar",
+        "done": "Completada",
+        "valid": "Vigente",
+        "expired": "Vencida",
+        "sold": "Vendida",
+        "annulled": "Anulada",
+        "converted": "Convertida"
+      }
     },
     "print-view": {
       "back": "Volver",
@@ -450,7 +516,13 @@
       "sold": "La cotización ya fue vendida (o se anuló su venta) mientras tanto. Vuelve a abrirla.",
       "stock-changed": "El stock cambió mientras vendías. Revisa las cantidades y vuelve a intentarlo.",
       "sale": "No se pudo registrar la venta. Inténtalo de nuevo.",
-      "missing-reason": "Escribe el motivo."
+      "missing-reason": "Escribe el motivo.",
+      "invalid-amount": "El monto debe ser mayor que cero.",
+      "over-balance": "El monto supera el saldo pendiente.",
+      "payment": "No se pudo registrar el abono. Inténtalo de nuevo.",
+      "has-payments": "Esta cotización ya tiene abonos y no se puede editar.",
+      "invalid-payment": "Elige la forma de pago.",
+      "converted": "Esta proforma ya se convirtió en contrato (o ya no está abierta)."
     },
     "final-price": "Precio final",
     "catalog-price": "Precio de catálogo: S/ {{price}}",
@@ -465,8 +537,6 @@
     },
     "products": {
       "title": "Productos del catálogo",
-      "hint": "Aluminios, accesorios y acrílicos al precio público, en unidades enteras.",
-      "search": "Buscar producto por código o nombre…",
       "add-title": "Agregar a la cotización",
       "add": "Agregar",
       "color": "Color",
@@ -475,7 +545,10 @@
       "stock": "Stock por sede (referencia)",
       "whole-quantity": "Escribe una cantidad entera de 1 o más.",
       "no-price-hint": "Este producto aún no tiene precio: puedes agregarlo, pero la cotización se guardará cuando el CEO le ponga precio.",
-      "unknown": "Producto que ya no está en el catálogo"
+      "unknown": "Producto que ya no está en el catálogo",
+      "empty": "Planchas, aluminios y accesorios: agrégalos desde Productos.",
+      "browse": "Agregar productos",
+      "pick-title": "Agregar a la lista"
     },
     "sale": {
       "mark": "Marcar como vendida",
@@ -500,7 +573,8 @@
       "filter": {
         "ALL": "Todas",
         "OPEN": "Abiertas",
-        "SOLD": "Vendidas"
+        "SOLD": "Vendidas",
+        "DUE": "Por cobrar"
       },
       "sold-info": "Vendida desde {{site}} por {{by}} el {{date}}. Ya no se puede editar.",
       "cancelled-info": "Venta anulada por {{by}} el {{date}}: {{reason}}",
@@ -510,6 +584,126 @@
       "cancel-reason": "Motivo",
       "cancel-example": "Ej. El cliente devolvió la mercadería",
       "cancel-confirm": "Anular venta"
+    },
+    "picker": {
+      "search": "Buscar por código, nombre, serie o medida…",
+      "categories": "Categorías",
+      "all": "Todos",
+      "found": "{{count}} productos",
+      "in-quote": "Elegido: {{count}}",
+      "not-counted": "Sin conteo",
+      "out": "Sin stock",
+      "stock": "Stock",
+      "none": "No hay productos con esa búsqueda.",
+      "more": "Ver más ({{count}})"
+    },
+    "customer-box": {
+      "title": "Cliente",
+      "placeholder": "DNI o RUC del cliente",
+      "hint": "Escribe el DNI (8 dígitos) o el RUC (11) y se completa solo.",
+      "not-found": "No lo encontramos: escribe su nombre.",
+      "lookup-error": "La búsqueda no responde: escribe su nombre.",
+      "name": "Nombre o razón social",
+      "use": "Usar",
+      "change": "Cambiar cliente"
+    },
+    "product-sale": {
+      "title": "Productos",
+      "subtitle": "Planchas de vidrio, aluminios y accesorios enteros al precio público. Lo que agregues se suma a la cotización actual."
+    },
+    "current": {
+      "title": "Cotización actual",
+      "subtitle": "Todo lo que añadiste desde Cotizar y Productos. Elige el cliente, agrega conceptos adicionales y guárdala."
+    },
+    "picked": {
+      "title": "Productos elegidos",
+      "clear": "Vaciar la lista",
+      "added": "{{count}} producto(s) añadidos a la cotización.",
+      "see-quote": "Ver cotización",
+      "public": "público S/ {{price}}",
+      "add": "Añadir a la cotización"
+    },
+    "payments": {
+      "title": "Abonos de {{number}}",
+      "paid": "Pagado",
+      "coverage": "Cobertura de pago",
+      "covered": "{{percent}} % cubierto",
+      "new": "Registrar abono",
+      "amount": "Monto",
+      "method": "Forma de pago",
+      "choose-method": "Elige cómo pagó",
+      "method-required": "Elige la forma de pago.",
+      "note": "Nota (opcional)",
+      "note-example": "Ej. N.º de operación Yape 123456",
+      "record": "Registrar abono",
+      "see": "Ver abonos",
+      "recorded": "Abono de S/ {{amount}} registrado.",
+      "fully-paid": "Pagado por completo. No hay saldo pendiente.",
+      "history": "Historial de pagos",
+      "advance": "Adelanto al cotizar",
+      "annul": "Anular",
+      "reason": "Motivo de la anulación (obligatorio)",
+      "cancelled": "Anulado por {{name}}: {{reason}}",
+      "later": "Abonos"
+    },
+    "kinds": {
+      "name": {
+        "SALE": "Venta",
+        "PROFORMA": "Proforma",
+        "CONTRACT": "Contrato"
+      },
+      "plural": {
+        "SALE": "Ventas",
+        "PROFORMA": "Proformas",
+        "CONTRACT": "Contratos"
+      },
+      "doc": {
+        "SALE": "Venta",
+        "PROFORMA": "Proforma",
+        "CONTRACT": "Contrato"
+      },
+      "hint": {
+        "SALE": "Vender ya: se cobra completo y sale de una sede.",
+        "PROFORMA": "Solo para que el cliente sepa cuánto cuesta. No pide datos.",
+        "CONTRACT": "El cliente se compromete: pide todos los datos, adelanto y condiciones."
+      },
+      "list-hint": {
+        "SALE": "Lo que se vendió y cobró al momento.",
+        "PROFORMA": "Presupuestos para que el cliente decida. Conviértelos en contrato cuando acepte.",
+        "CONTRACT": "Proyectos comprometidos, con su cobro por adelanto y abonos."
+      },
+      "empty": {
+        "SALE": "Aún no hay ventas.",
+        "PROFORMA": "Aún no hay proformas.",
+        "CONTRACT": "Aún no hay contratos."
+      },
+      "save-title": {
+        "PROFORMA": "Guardar proforma",
+        "CONTRACT": "Guardar contrato"
+      },
+      "save": {
+        "PROFORMA": "Guardar proforma",
+        "CONTRACT": "Guardar contrato"
+      },
+      "tabs": "Tipos de documento",
+      "finish": "Terminar la cotización",
+      "proforma-note": "En una proforma todos los datos son opcionales: su código la identifica. Cuando el cliente acepte, conviértela en contrato.",
+      "convert": "Convertir en contrato",
+      "convert-title": "Convertir {{number}} en contrato",
+      "converted-info": "Esta proforma ya se convirtió en el contrato {{number}}.",
+      "see-contract": "Ver contrato",
+      "from-info": "Este contrato proviene de la proforma {{number}}.",
+      "see-proforma": "Ver proforma",
+      "from": "De {{number}}",
+      "no-customer": "Sin cliente",
+      "valid-until": "Válida hasta",
+      "paid-with": "Pago · sede",
+      "sale-title": "Venta",
+      "to-charge": "Cobrar",
+      "sell-now": "Vender y cobrar S/ {{total}}",
+      "paid-full": "Pagado",
+      "print-proforma": "Proforma referencial válida por {{days}} días. Los precios pueden cambiar después de esa fecha.",
+      "to": "→ {{number}}"
     }
   },
   "agenda": {
@@ -614,7 +808,14 @@
       "technicians-save": "No se pudo guardar el técnico.",
       "technicians-invalid": "Escribe el nombre y un teléfono válido."
     },
-    "optional": "opcional"
+    "optional": "opcional",
+    "installations": {
+      "title": "Instalaciones",
+      "today": "Hoy",
+      "tomorrow": "Mañana",
+      "empty": "No hay instalaciones pendientes en los próximos {{days}} días."
+    },
+    "detail-title": "Detalles de la visita"
   },
   "inventory": {
     "title": "Inventario",

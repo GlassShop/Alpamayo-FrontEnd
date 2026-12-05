@@ -53,7 +53,9 @@
       "ALUMINUM_SERIES": "Aluminium by series",
       "ALUMINUM_TRADITIONAL": "Traditional aluminium",
       "ACCESSORY": "Accessories",
-      "OTHER": "Acrylics and others"
+      "OTHER": "Acrylics and others",
+      "GLASS_SHEET": "Glass sheets",
+      "GLASS_CUT": "Glass per ft²"
     },
     "products": {
       "search": "Search by code, name or brand",
@@ -90,7 +92,8 @@
         "ALUMINUM_SERIES": "New series profile",
         "ALUMINUM_TRADITIONAL": "New traditional aluminium",
         "ACCESSORY": "New accessory",
-        "OTHER": "New product"
+        "OTHER": "New product",
+        "GLASS_SHEET": "New glass sheet"
       },
       "name-example": {
         "ALUMINUM_SERIES": "e.g. Double sliding frame",
@@ -103,8 +106,18 @@
         "save": "Could not save. Please try again.",
         "invalid-price": "The price must be greater than zero.",
         "invalid-product": "Enter the name and, for aluminium by series, choose the series.",
-        "duplicate": "That product is already in the catalog."
-      }
+        "duplicate": "That product is already in the catalog.",
+        "invalid-sheet": "Choose the glass and type the width and height in whole centimetres.",
+        "duplicate-sheet": "That sheet (glass and size) is already in the catalog."
+      },
+      "size": "Size",
+      "glass-type": "Glass type",
+      "choose-glass": "Choose the glass",
+      "width-cm": "Width (cm)",
+      "height-cm": "Height (cm)",
+      "new-sheet-hint": "One sheet per glass type and size. It shows “No price” until the CEO sets its price per sheet; its stock is that glass and size in Inventory.",
+      "help-sheet": "Public price per whole sheet, IGV included, for each glass and size. Glass cut to measure is quoted per ft².",
+      "help-edit-sheet": "Type the price per whole sheet, IGV included. It is saved when you leave the cell."
     },
     "glass": "Glass",
     "thickness": "Thickness",
@@ -218,13 +231,10 @@
     "col-total": "Total",
     "col-actions": "Actions",
     "edit": "Edit",
-    "no-lines": "No lines yet. Fill in the form and press “Add to quote”.",
     "no-price-short": "No price",
-    "summary-title": "Quote summary",
     "pieces": "Pieces",
     "units": "pcs",
     "igv-included": "IGV included in the total",
-    "lines-title": "Quote lines",
     "unit-label": "Unit",
     "reference": "Reference (optional)",
     "reference-example": "e.g. Living room window",
@@ -256,7 +266,7 @@
       "row": "Row",
       "valid": "Ready: {{ count }}",
       "invalid": "With errors: {{ count }}",
-      "replace-warning": "The current quote lines will be replaced ({{ count }})",
+      "replace-warning": "The cuts in the cut list will be replaced ({{ count }})",
       "unit-assumed": "cm assumed",
       "unit-assumed-hint": "The row had no unit; it was read in centimetres. Check it.",
       "rejected-title": "Rows that will not be imported",
@@ -275,7 +285,43 @@
         "empty": "The Excel has no rows with measures."
       }
     },
-    "final-price": "Final price per ft² (optional)"
+    "final-price": "Final price per ft² (optional)",
+    "cart-title": "Quote",
+    "glass-group": "Glass",
+    "no-glass": "No cuts yet. Fill in the form and press “Add to the cut list”.",
+    "add-glass": "Add glass",
+    "no-glass-elsewhere": "Glass cut per ft² is added in Quote.",
+    "cuts-title": "Cut list",
+    "col-dimensions": "Dimensions",
+    "summary": {
+      "title": "Materials and costs summary",
+      "area": "Total area",
+      "weight": "Estimated weight",
+      "weight-hint": "For delivery (2.5 kg per m² and mm)",
+      "sheets": "Sheets needed",
+      "sheets-hint": "Estimated with the inventory sheet",
+      "sheets-partial": "Some glass has no sheet size",
+      "stock": "Stock: {{count}}",
+      "short": "Not enough stock",
+      "oversize": "{{count}} piece(s) bigger than the sheet",
+      "no-sheet": "No sheet size",
+      "total": "Cut list total",
+      "clear": "Clear list",
+      "add": "Add to quote",
+      "empty-hint": "Add cuts to the list first.",
+      "fix-hint": "Fix the cuts without price or below the allowed discount."
+    },
+    "add-cut": "Add to the cut list",
+    "edit-quote-line": "Edit glass of the quote",
+    "review": {
+      "title": "Add to quote",
+      "intro": "Check the {{count}} cuts before moving them to the quote.",
+      "sheets": "{{count}} sheet(s) of {{width}} × {{height}} cm",
+      "context": "The quote already has {{glass}} glass line(s) and {{products}} product(s) for S/ {{total}}; with these cuts it becomes S/ {{after}}.",
+      "more-glass": "Keep adding glass",
+      "products": "Add products",
+      "go-quote": "Go to the quote"
+    }
   },
   "forms": {
     "error": {
@@ -294,13 +340,20 @@
     "settings": "Settings",
     "sign-out": "Sign out",
     "no-session": "Not signed in",
-    "quotes": "Saved",
+    "quotes": "Quotes",
     "agenda": "Agenda",
     "inventory": "Inventory",
     "purchases": "Purchases",
-    "new-quote": "New quote",
     "preferences": "Preferences",
-    "stock": "Stock"
+    "stock": "Stock",
+    "products": "Products",
+    "current-quote": "Current quote",
+    "work": {
+      "title": "Quote in progress",
+      "editing": "Editing {{number}}",
+      "items": "{{count}} item(s)",
+      "label": "Quote in progress: {{count}} item(s), S/ {{total}}. Open to finish it."
+    }
   },
   "users": {
     "title": "Users",
@@ -363,7 +416,7 @@
     "print": "Print / PDF",
     "new-quote": "New quote",
     "editing": "Editing {{ number }}",
-    "saved-notice": "Quote {{ number }} saved.",
+    "saved-notice": "{{ number }} was saved.",
     "price-changed": "Prices changed since it was saved: before S/ {{ saved }}, now S/ {{ current }}. Saving will use current prices.",
     "conditions-title": "Sale conditions accepted by the customer",
     "payment": {
@@ -412,8 +465,8 @@
     "list": {
       "title": "My quotes",
       "title-all": "Quotes",
-      "subtitle": "Quotes you saved.",
-      "subtitle-all": "Quotes from the whole team.",
+      "subtitle": "Your sales, proformas and contracts.",
+      "subtitle-all": "Sales, proformas and contracts of the whole team.",
       "search": "Search by customer, DNI/RUC or number",
       "all-sellers": "All sellers",
       "paid": "Paid",
@@ -422,7 +475,20 @@
       "no-results": "No quote matches the search.",
       "confirm-replace": "You have an unsaved quote in the quoter. Replace it with the selected one?",
       "discount": "Discount",
-      "discount-hint": "Amount taken off the catalog prices"
+      "discount-hint": "Amount taken off the catalog prices",
+      "col-quote": "Code",
+      "col-state": "Status",
+      "state": {
+        "open": "Open",
+        "paid": "Paid",
+        "sold-due": "Sold · to collect",
+        "done": "Completed",
+        "valid": "Valid",
+        "expired": "Expired",
+        "sold": "Sold",
+        "annulled": "Annulled",
+        "converted": "Converted"
+      }
     },
     "print-view": {
       "back": "Back",
@@ -450,7 +516,13 @@
       "sold": "The quote was sold (or its sale annulled) meanwhile. Open it again.",
       "stock-changed": "The stock changed while you were selling. Check the quantities and try again.",
       "sale": "Could not record the sale. Please try again.",
-      "missing-reason": "Type the reason."
+      "missing-reason": "Type the reason.",
+      "invalid-amount": "The amount must be greater than zero.",
+      "over-balance": "The amount is more than the balance.",
+      "payment": "Could not record the payment. Please try again.",
+      "has-payments": "This quote already has payments and cannot be edited.",
+      "invalid-payment": "Choose the payment method.",
+      "converted": "This proforma was already turned into a contract (or is no longer open)."
     },
     "final-price": "Final price",
     "catalog-price": "Catalog price: S/ {{price}}",
@@ -465,8 +537,6 @@
     },
     "products": {
       "title": "Catalog products",
-      "hint": "Aluminium, accessories and acrylics at the public price, in whole units.",
-      "search": "Search a product by code or name…",
       "add-title": "Add to quote",
       "add": "Add",
       "color": "Colour",
@@ -475,7 +545,10 @@
       "stock": "Stock per site (reference)",
       "whole-quantity": "Type a whole quantity of 1 or more.",
       "no-price-hint": "This product has no price yet: you can add it, but the quote can be saved once the CEO prices it.",
-      "unknown": "Product no longer in the catalog"
+      "unknown": "Product no longer in the catalog",
+      "empty": "Sheets, aluminium and accessories: add them from Products.",
+      "browse": "Add products",
+      "pick-title": "Add to the list"
     },
     "sale": {
       "mark": "Mark as sold",
@@ -500,7 +573,8 @@
       "filter": {
         "ALL": "All",
         "OPEN": "Open",
-        "SOLD": "Sold"
+        "SOLD": "Sold",
+        "DUE": "To collect"
       },
       "sold-info": "Sold from {{site}} by {{by}} on {{date}}. It can no longer be edited.",
       "cancelled-info": "Sale annulled by {{by}} on {{date}}: {{reason}}",
@@ -510,6 +584,126 @@
       "cancel-reason": "Reason",
       "cancel-example": "E.g. The customer returned the goods",
       "cancel-confirm": "Annul sale"
+    },
+    "picker": {
+      "search": "Search by code, name, series or size…",
+      "categories": "Categories",
+      "all": "All",
+      "found": "{{count}} products",
+      "in-quote": "Picked: {{count}}",
+      "not-counted": "Not counted",
+      "out": "Out of stock",
+      "stock": "Stock",
+      "none": "No products match that search.",
+      "more": "Show more ({{count}})"
+    },
+    "customer-box": {
+      "title": "Customer",
+      "placeholder": "Customer DNI or RUC",
+      "hint": "Type the DNI (8 digits) or RUC (11) and it fills in by itself.",
+      "not-found": "Not found: type their name.",
+      "lookup-error": "The lookup is not responding: type their name.",
+      "name": "Name or company name",
+      "use": "Use",
+      "change": "Change customer"
+    },
+    "product-sale": {
+      "title": "Products",
+      "subtitle": "Whole glass sheets, aluminium and accessories at the public price. What you add joins the current quote."
+    },
+    "current": {
+      "title": "Current quote",
+      "subtitle": "Everything you added from Quote and Products. Choose the customer, add extra concepts and save it."
+    },
+    "picked": {
+      "title": "Picked products",
+      "clear": "Empty the list",
+      "added": "{{count}} product(s) added to the quote.",
+      "see-quote": "View quote",
+      "public": "public S/ {{price}}",
+      "add": "Add to quote"
+    },
+    "payments": {
+      "title": "Payments of {{number}}",
+      "paid": "Paid",
+      "coverage": "Payment coverage",
+      "covered": "{{percent}} % covered",
+      "new": "Record payment",
+      "amount": "Amount",
+      "method": "Payment method",
+      "choose-method": "Choose how they paid",
+      "method-required": "Choose the payment method.",
+      "note": "Note (optional)",
+      "note-example": "e.g. Yape operation no. 123456",
+      "record": "Record payment",
+      "see": "See payments",
+      "recorded": "Payment of S/ {{amount}} recorded.",
+      "fully-paid": "Fully paid. Nothing left to pay.",
+      "history": "Payment history",
+      "advance": "Advance when quoted",
+      "annul": "Annul",
+      "reason": "Reason for annulling (required)",
+      "cancelled": "Annulled by {{name}}: {{reason}}",
+      "later": "Later payments"
+    },
+    "kinds": {
+      "name": {
+        "SALE": "Sale",
+        "PROFORMA": "Proforma",
+        "CONTRACT": "Contract"
+      },
+      "plural": {
+        "SALE": "Sales",
+        "PROFORMA": "Proformas",
+        "CONTRACT": "Contracts"
+      },
+      "doc": {
+        "SALE": "Sale",
+        "PROFORMA": "Proforma",
+        "CONTRACT": "Contract"
+      },
+      "hint": {
+        "SALE": "Sell now: paid in full, leaves one site.",
+        "PROFORMA": "Just so the customer knows the cost. Asks for nothing.",
+        "CONTRACT": "The customer commits: every field, advance and terms."
+      },
+      "list-hint": {
+        "SALE": "What was sold and paid on the spot.",
+        "PROFORMA": "Estimates for the customer to decide. Turn them into contracts when accepted.",
+        "CONTRACT": "Committed projects, paid with advance and payments."
+      },
+      "empty": {
+        "SALE": "No sales yet.",
+        "PROFORMA": "No proformas yet.",
+        "CONTRACT": "No contracts yet."
+      },
+      "save-title": {
+        "PROFORMA": "Save proforma",
+        "CONTRACT": "Save contract"
+      },
+      "save": {
+        "PROFORMA": "Save proforma",
+        "CONTRACT": "Save contract"
+      },
+      "tabs": "Document kinds",
+      "finish": "Finish the quote",
+      "proforma-note": "Every field is optional on a proforma: its code identifies it. When the customer accepts, turn it into a contract.",
+      "convert": "Turn into contract",
+      "convert-title": "Turn {{number}} into a contract",
+      "converted-info": "This proforma became contract {{number}}.",
+      "see-contract": "See contract",
+      "from-info": "This contract comes from proforma {{number}}.",
+      "see-proforma": "See proforma",
+      "from": "From {{number}}",
+      "no-customer": "No customer",
+      "valid-until": "Valid until",
+      "paid-with": "Payment · site",
+      "sale-title": "Sale",
+      "to-charge": "Charge",
+      "sell-now": "Sell and charge S/ {{total}}",
+      "paid-full": "Paid",
+      "print-proforma": "Reference proforma valid for {{days}} days. Prices may change after that date.",
+      "to": "→ {{number}}"
     }
   },
   "agenda": {
@@ -614,7 +808,14 @@
       "technicians-save": "Could not save the technician.",
       "technicians-invalid": "Enter the name and a valid phone."
     },
-    "optional": "optional"
+    "optional": "optional",
+    "installations": {
+      "title": "Installations",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "empty": "No installations pending in the next {{days}} days."
+    },
+    "detail-title": "Visit details"
   },
   "inventory": {
     "title": "Inventory",
