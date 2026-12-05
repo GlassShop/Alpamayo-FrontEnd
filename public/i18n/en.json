@@ -1070,6 +1070,10 @@
       "model": "Model",
       "width": "Width B (mm)",
       "height": "Height A (mm)",
+      "unit": "Measures in",
+      "width-in": "Width B ({{ unit }})",
+      "height-in": "Height A ({{ unit }})",
+      "example": "E.g. {{ value }}",
       "units": {
         "WINDOW": "Number of windows",
         "MAMPARA": "Number of mamparas",
@@ -1190,9 +1194,6 @@
       "quote": "Quote",
       "sheets": "Sheets"
     },
-    "added": "Added to the quote: {{ description }}",
-    "add-to-quote": "Add to the quote",
-    "add-hint": "Save it as a proforma or a contract; once it is a contract its sheet shows in Sheets.",
     "sheets": {
       "title": "Project sheets",
       "subtitle": "Contracts with projects: measures, cut list and materials for the workshop.",
@@ -1217,7 +1218,57 @@
       "notes": "Notes",
       "kind": "Type",
       "quantity": "Quantity",
-      "not-found": "Sheet not found: the contract does not exist or has no projects."
+      "not-found": "Sheet not found: the contract does not exist or has no projects.",
+      "excel": "Download Excel",
+      "excel-busy": "Preparing…",
+      "excel-error": "The Excel file could not be created. Try again.",
+      "pdf": "Download PDF",
+      "pdf-hint": "In the window that opens choose “Save as PDF”.",
+      "unit": "Unit",
+      "bars": "5.95 m bars",
+      "length-mm": "Length (mm)",
+      "units": {
+        "M": "m",
+        "FT2": "ft²",
+        "UNIT": "pcs",
+        "TUBE": "tubes",
+        "CUT": "m to cut"
+      },
+      "layout": "Leaves left to right (seen from inside)"
+    },
+    "list": {
+      "title": "Project list",
+      "add": "Add to the list",
+      "add-hint": "Add them one by one; when done, move them all to the quote.",
+      "project": "Project",
+      "quantity": "Qty",
+      "total": "Total",
+      "actions": "Actions",
+      "remove": "Remove from the list",
+      "empty": "No projects in the list yet.",
+      "sum": "List total",
+      "to-quote": "Add {{ count }} to the quote",
+      "to-quote-hint": "They are saved as a proforma or contract; the contract shows their sheet in Fichas.",
+      "moved": "{{ count }} project(s) added to the quote.",
+      "edit": "Correct",
+      "save": "Save changes",
+      "editing": "Correcting: {{ project }}"
+    },
+    "summary": {
+      "title": "Project summary",
+      "for": {
+        "WINDOW": "{{ count }} windows",
+        "MAMPARA": "{{ count }} mamparas",
+        "DOOR": "{{ count }} doors"
+      },
+      "glass": "Glass",
+      "glass-foot": "{{ feet }} ft² · {{ panes }} pane(s)",
+      "weight": "Glass weight",
+      "aluminium": "Aluminium",
+      "bars": "bars",
+      "aluminium-foot": "{{ meters }} m to cut in {{ profiles }} profiles",
+      "igv": "IGV (18%)",
+      "total": "Total price"
     }
   }
 }

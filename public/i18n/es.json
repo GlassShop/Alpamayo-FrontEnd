@@ -1070,6 +1070,10 @@
       "model": "Modelo",
       "width": "Ancho B (mm)",
       "height": "Alto A (mm)",
+      "unit": "Medidas en",
+      "width-in": "Ancho B ({{ unit }})",
+      "height-in": "Alto A ({{ unit }})",
+      "example": "Ej. {{ value }}",
       "units": {
         "WINDOW": "Cantidad de ventanas",
         "MAMPARA": "Cantidad de mamparas",
@@ -1190,9 +1194,6 @@
       "quote": "Cotizar",
       "sheets": "Fichas"
     },
-    "added": "Se agregó a la cotización: {{ description }}",
-    "add-to-quote": "Agregar a la cotización",
-    "add-hint": "Guárdala como proforma o contrato; al hacer el contrato aparece su ficha en Fichas.",
     "sheets": {
       "title": "Fichas de proyecto",
       "subtitle": "Los contratos con proyectos: medidas, lista de corte y materiales para el taller.",
@@ -1217,7 +1218,57 @@
       "notes": "Notas",
       "kind": "Tipo",
       "quantity": "Cantidad",
-      "not-found": "No se encontró la ficha: el contrato no existe o no tiene proyectos."
+      "not-found": "No se encontró la ficha: el contrato no existe o no tiene proyectos.",
+      "excel": "Descargar Excel",
+      "excel-busy": "Preparando…",
+      "excel-error": "No se pudo crear el Excel. Inténtalo de nuevo.",
+      "pdf": "Descargar PDF",
+      "pdf-hint": "En la ventana que se abre elige «Guardar como PDF».",
+      "unit": "Unidad",
+      "bars": "Varillas de 5.95 m",
+      "length-mm": "Medida (mm)",
+      "units": {
+        "M": "m",
+        "FT2": "pie²",
+        "UNIT": "unid.",
+        "TUBE": "tubos",
+        "CUT": "m de corte"
+      },
+      "layout": "Hojas de izquierda a derecha (vistas desde adentro)"
+    },
+    "list": {
+      "title": "Lista de proyectos",
+      "add": "Agregar a la lista",
+      "add-hint": "Agrégalos uno por uno; al terminar pásalos todos a la cotización.",
+      "project": "Proyecto",
+      "quantity": "Cant.",
+      "total": "Total",
+      "actions": "Acciones",
+      "remove": "Quitar de la lista",
+      "empty": "Aún no hay proyectos en la lista.",
+      "sum": "Total de la lista",
+      "to-quote": "Agregar {{ count }} a la cotización",
+      "to-quote-hint": "Se guardan como proforma o contrato; al hacer el contrato aparece su ficha en Fichas.",
+      "moved": "Se agregaron {{ count }} proyecto(s) a la cotización.",
+      "edit": "Corregir",
+      "save": "Guardar cambios",
+      "editing": "Corrigiendo: {{ project }}"
+    },
+    "summary": {
+      "title": "Resumen del proyecto",
+      "for": {
+        "WINDOW": "{{ count }} ventanas",
+        "MAMPARA": "{{ count }} mamparas",
+        "DOOR": "{{ count }} puertas"
+      },
+      "glass": "Vidrio",
+      "glass-foot": "{{ feet }} pie² · {{ panes }} paño(s)",
+      "weight": "Peso del vidrio",
+      "aluminium": "Aluminio",
+      "bars": "varillas",
+      "aluminium-foot": "{{ meters }} m de corte en {{ profiles }} perfiles",
+      "igv": "IGV (18%)",
+      "total": "Precio total"
     }
   }
 }
