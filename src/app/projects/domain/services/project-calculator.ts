@@ -1,6 +1,6 @@
 import {Product, pricePerMeter} from '../../../catalog/domain/model/product.entity';
 import {pieceSquareFeet, roundMoney} from '../../../quoting/domain/services/square-foot-calculator';
-import {countOf, Leaf, Measure, measureMm, Opening, Recipe} from '../model/recipe.entity';
+import {countOf, Leaf, Measure, measureMm, Opening, Recipe, RecipeProfile} from '../model/recipe.entity';
 import {ProjectSettings} from '../model/project-settings.entity';
 
 /**
@@ -54,6 +54,8 @@ export interface ProjectInput {
   glass: ProjectGlass | null;
   /** Tubes for gaps between the window and the wall; 0 when none is needed. */
   extraSiliconeTubes: number;
+  /** The lock the seller chose, one for each sliding leaf (one of the recipe's closures); none when null or missing. */
+  closureProductId?: number | null;
 }
 
 export type ProjectProblem = 'invalid-measures' | 'invalid-leaves' | 'invalid-units' | 'too-small' | 'no-glass' | 'glass-not-allowed' | 'invalid-silicone';
@@ -69,7 +71,7 @@ export interface ProjectCut {
   purpose: string;
 }
 
-export type MaterialKind = 'PROFILE' | 'GLASS' | 'GLAZING' | 'HARDWARE' | 'SILICONE';
+export type MaterialKind = 'PROFILE' | 'GLASS' | 'GLAZING' | 'HARDWARE' | 'CLOSURE' | 'SILICONE';
 /** Metres, square feet, pieces or whole tubes. */
 export type MaterialUnit = 'M' | 'FT2' | 'UNIT' | 'TUBE';
 
@@ -160,6 +162,15 @@ function byPieces(kind: MaterialKind, productId: number, product: Product | unde
   return {kind, productId, quantity: pieces, unit, meters: null, bars: null, unitPrice, total: unitPrice !== null ? roundMoney(pieces * unitPrice) : null, purpose};
 }
 
+/** Whether a profile line goes in this project: the sliding leaves and the glass thickness it depends on, when it says so. */
+function profileApplies(p: RecipeProfile, input: ProjectInput): boolean {
+  if (countOf(p.per, input.leaves) <= 0) return false;
+  const sliding = countOf('SLIDING_LEAF', input.leaves);
+  if (sliding < (p.minSliding ?? 0) || sliding > (p.maxSliding ?? Infinity)) return false;
+  const thickness = input.glass?.thicknessMm;
+  return thickness === undefined || (thickness >= (p.minGlassMm ?? 0) && thickness <= (p.maxGlassMm ?? Infinity));
+}
+
 function problemOf(recipe: Recipe, input: ProjectInput): ProjectProblem | null {
   const positive = (v: number) => Number.isFinite(v) && v > 0;
   if (!positive(input.widthMm) || !positive(input.heightMm)) return 'invalid-measures';
@@ -167,7 +178,7 @@ function problemOf(recipe: Recipe, input: ProjectInput): ProjectProblem | null {
   if (!Number.isInteger(input.units) || input.units < 1) return 'invalid-units';
   if (!Number.isInteger(input.extraSiliconeTubes) || input.extraSiliconeTubes < 0) return 'invalid-silicone';
   const opening: Opening = input;
-  const lengths = [...recipe.profiles.filter(p => countOf(p.per, input.leaves) > 0).map(p => measureMm(p.length, opening)),
+  const lengths = [...recipe.profiles.filter(p => profileApplies(p, input)).map(p => measureMm(p.length, opening)),
     measureMm(recipe.glass.width, opening), measureMm(recipe.glass.height, opening)];
   if (lengths.some(l => !(l > 0))) return 'too-small';
   if (!input.glass) return 'no-glass';
@@ -190,6 +201,7 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
   const glass = input.glass!;
 
   const cuts: ProjectCut[] = recipe.profiles
+    .filter(p => profileApplies(p, input))
     .map(p => ({
       productId: p.productId, pieces: p.pieces * countOf(p.per, leaves) * units, lengthMm: roundTo(measureMm(p.length, opening), 1),
       length: p.length, cut: p.cut, purpose: p.purpose,
@@ -239,6 +251,11 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
     const pieces = (h.quantity ?? 0) * countOf(h.per, leaves) * units;
     if (pieces > 0) materials.push(byPieces('HARDWARE', h.productId, item, pieces, h.purpose));
   }
+
+  // The lock the seller chose: one for each leaf that slides.
+  const lock = input.closureProductId;
+  const locks = countOf('SLIDING_LEAF', leaves) * units;
+  if (lock && recipe.closures?.includes(lock) && locks > 0) materials.push(byPieces('CLOSURE', lock, product(lock), locks, null));
 
   if (input.extraSiliconeTubes > 0 && recipe.siliconeProductId !== null) {
     materials.push(byPieces('SILICONE', recipe.siliconeProductId, product(recipe.siliconeProductId), input.extraSiliconeTubes, null, 'TUBE'));

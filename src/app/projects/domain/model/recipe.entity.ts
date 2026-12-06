@@ -99,6 +99,12 @@ export interface RecipeProfile {
   /** Cut angle as printed in the plans, e.g. "90°" or "45°-135°". */
   cut: string;
   purpose: string;
+  /** Only with at least / at most this many sliding leaves (the triple rail takes over from 3); null for any number. */
+  minSliding?: number | null;
+  maxSliding?: number | null;
+  /** Only with glass at least / at most this thick, in mm (the insulated leaf frame is for thick glass); null for any. */
+  minGlassMm?: number | null;
+  maxGlassMm?: number | null;
 }
 
 /** Glass panes (per window or per leaf), their size and the thicknesses the profiles take. */
@@ -171,6 +177,8 @@ export interface Recipe extends BaseEntity {
   hardware: RecipeHardware[];
   /** Silicone the seller adds when the opening has gaps to fill. */
   siliconeProductId: number | null;
+  /** Locks the seller can choose from, one for each sliding leaf; empty when the model takes none. */
+  closures?: number[];
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;

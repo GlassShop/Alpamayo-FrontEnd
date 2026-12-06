@@ -128,6 +128,15 @@ export class ProjectQuote implements OnInit {
     input.value = String(this.store.draft().leaves.length);
   }
 
+  /** The locks the model offers, to pick one for each sliding leaf. */
+  readonly closureOptions = computed(() => (this.store.recipe()?.closures ?? [])
+    .map(id => ({id, name: this.products.product(id)?.name ?? `#${id}`})));
+
+  onClosure(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.store.update({closureProductId: value === '' ? null : Number(value)});
+  }
+
   onSilicone(checked: boolean): void {
     this.withSilicone.set(checked);
     this.store.update({extraSiliconeTubes: checked ? 1 : 0});
@@ -143,7 +152,7 @@ export class ProjectQuote implements OnInit {
     if (!recipe || !result || !build || !glass || result.missingPrices || draft.widthMm === null || draft.heightMm === null) return;
     const project = toQuoteProject({
       recipe, seriesName: this.seriesName(), leaves: draft.leaves, widthMm: draft.widthMm, heightMm: draft.heightMm,
-      units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes, glass, result, build,
+      units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes, closureProductId: draft.closureProductId, glass, result, build,
     }, id => this.products.product(id), (key, params) => this.translate.instant(key, params));
     const editing = this.editing();
     if (editing) this.quoting.updateListedProject(editing.id, project);
@@ -159,7 +168,7 @@ export class ProjectQuote implements OnInit {
     const s = item.sheet;
     this.store.startEditing(item.id, {
       recipeId: s.recipeId, widthMm: s.widthMm, heightMm: s.heightMm, leaves: s.leaves.split('/') as Leaf[],
-      units: item.quantity, glassTypeId: s.glassTypeId, extraSiliconeTubes: s.extraSiliconeTubes,
+      units: item.quantity, glassTypeId: s.glassTypeId, extraSiliconeTubes: s.extraSiliconeTubes, closureProductId: s.closureProductId ?? null,
     });
     this.withSilicone.set(s.extraSiliconeTubes > 0);
     this.movedToQuote.set(null);

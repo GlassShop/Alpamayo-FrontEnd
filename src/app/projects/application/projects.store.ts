@@ -19,6 +19,8 @@ export interface ProjectDraft {
   glassTypeId: number | null;
   /** Tubes for gaps between the window and the wall; 0 when none is needed. */
   extraSiliconeTubes: number;
+  /** The lock chosen for each sliding leaf (a mampara); null when none. */
+  closureProductId: number | null;
 }
 
 /** How the seller types the measures: mostly in cm, sometimes in mm. They are kept in mm. */
@@ -32,7 +34,7 @@ export function measureIn(mm: number, unit: MeasureUnit): number {
 /** Mirrors ("Espejo simple", "Espejo doble"...) are sold cut, never fitted in a window or a mampara. */
 const isMirror = (glass: GlassType) => /^espejo\b/i.test(glass.name.trim());
 
-const EMPTY_DRAFT: ProjectDraft = {recipeId: null, widthMm: null, heightMm: null, leaves: ['F', 'F'], units: 1, glassTypeId: null, extraSiliconeTubes: 0};
+const EMPTY_DRAFT: ProjectDraft = {recipeId: null, widthMm: null, heightMm: null, leaves: ['F', 'F'], units: 1, glassTypeId: null, extraSiliconeTubes: 0, closureProductId: null};
 
 /** All fixed leaves: what a new window starts with; the seller then marks the ones that slide. */
 const fixed = (count: number): Leaf[] => Array.from({length: count}, () => 'F');
@@ -127,7 +129,7 @@ export class ProjectsStore {
     const glass = this.catalog.glassTypes().find(g => g.id === draft.glassTypeId);
     const listId = this.publicPriceListId();
     return calculateProject(recipe, {
-      widthMm, heightMm, leaves: draft.leaves, units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes,
+      widthMm, heightMm, leaves: draft.leaves, units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes, closureProductId: draft.closureProductId,
       glass: glass ? {glassTypeId: glass.id, thicknessMm: glass.thicknessMm, pricePerSqFt: listId === null ? null : this.catalog.priceFor(glass.id, listId)} : null,
     }, id => this.products.product(id), this.settingsSignal());
   }
@@ -190,6 +192,8 @@ export class ProjectsStore {
     if (changes.recipeId === undefined) return;
     const glassId = this.draftSignal().glassTypeId;
     if (glassId !== null && !this.glassOptions().some(g => g.id === glassId)) this.draftSignal.update(d => ({...d, glassTypeId: null}));
+    const closure = this.draftSignal().closureProductId;
+    if (closure !== null && !this.recipe()?.closures?.includes(closure)) this.draftSignal.update(d => ({...d, closureProductId: null}));
     this.fitLeaves();
   }
 

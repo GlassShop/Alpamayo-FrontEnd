@@ -11,7 +11,10 @@ export interface RecipeResource {
   name: string;
   leafCounts?: number[] | null;
   opens?: RecipeOpening | null;
-  profiles?: {productId: number; pieces: number; per?: RecipeCount | null; length: MeasureResource; cut?: string | null; purpose?: string | null}[] | null;
+  profiles?: {
+    productId: number; pieces: number; per?: RecipeCount | null; length: MeasureResource; cut?: string | null; purpose?: string | null;
+    minSliding?: number | null; maxSliding?: number | null; minGlassMm?: number | null; maxGlassMm?: number | null;
+  }[] | null;
   glass: {panes: number; per?: RecipeCount | null; width: MeasureResource; height: MeasureResource; thicknessesMm?: number[] | null};
   glazing: {
     meters: MeasureResource;
@@ -20,6 +23,7 @@ export interface RecipeResource {
   };
   hardware?: {productId: number; quantity?: number | null; per?: RecipeCount | null; meters?: MeasureResource | null; purpose?: string | null; overHeightMm?: number | null; upToHeightMm?: number | null}[] | null;
   siliconeProductId?: number | null;
+  closures?: number[] | null;
 }
 
 /** The CEO's percentages for projects; a missing one takes its default. */

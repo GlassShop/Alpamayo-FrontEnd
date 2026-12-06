@@ -17,6 +17,7 @@ export function toRecipe(r: RecipeResource): Recipe {
     opens: r.opens === 'SWING' || r.opens === 'PROJECT' ? r.opens : 'SLIDE',
     profiles: (r.profiles ?? []).map(p => ({
       productId: p.productId, pieces: p.pieces, per: per(p.per), length: toMeasure(p.length), cut: p.cut ?? '90°', purpose: p.purpose ?? '',
+      minSliding: p.minSliding ?? null, maxSliding: p.maxSliding ?? null, minGlassMm: p.minGlassMm ?? null, maxGlassMm: p.maxGlassMm ?? null,
     })),
     glass: {
       panes: r.glass.panes, per: per(r.glass.per), width: toMeasure(r.glass.width), height: toMeasure(r.glass.height),
@@ -31,6 +32,7 @@ export function toRecipe(r: RecipeResource): Recipe {
       overHeightMm: h.overHeightMm ?? null, upToHeightMm: h.upToHeightMm ?? null,
     })),
     siliconeProductId: r.siliconeProductId ?? null,
+    closures: r.closures ?? [],
   };
 }
 

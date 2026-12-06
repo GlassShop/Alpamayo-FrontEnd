@@ -13,6 +13,8 @@ export interface PricedProject {
   heightMm: number;
   units: number;
   extraSiliconeTubes: number;
+  /** The lock chosen for each sliding leaf, if any. */
+  closureProductId?: number | null;
   glass: GlassType;
   /** The price, quoted on the opening rounded up to 5 cm. */
   result: ProjectResult;
@@ -45,7 +47,7 @@ export function toQuoteProject(p: PricedProject, product: (id: number) => Produc
     sheet: {
       seriesId: p.recipe.seriesId, seriesName: p.seriesName, kind: p.recipe.kind, recipeId: p.recipe.id, recipeName: p.recipe.name,
       leaves: layout, widthMm: p.widthMm, heightMm: p.heightMm, glassTypeId: p.glass.id, glassName,
-      extraSiliconeTubes: p.extraSiliconeTubes,
+      extraSiliconeTubes: p.extraSiliconeTubes, closureProductId: p.closureProductId ?? null,
       panes: {
         count: glass.panes, widthMm: glass.widthMm, heightMm: glass.heightMm,
         formula: `(${formatMeasure(p.recipe.glass.width, leaves)}) × (${formatMeasure(p.recipe.glass.height, leaves)})`,
@@ -59,6 +61,7 @@ export function toQuoteProject(p: PricedProject, product: (id: number) => Produc
         quantity: m.kind === 'PROFILE' ? m.meters : m.quantity, unit: m.unit, meters: m.unit === 'TUBE' ? m.meters : null, bars: m.bars,
         purpose: m.kind === 'GLASS' ? t('projects.materials.glass-why', {panes: glass.panes, width: glass.widthMm, height: glass.heightMm})
           : m.kind === 'SILICONE' ? t('projects.materials.silicone-why')
+          : m.kind === 'CLOSURE' ? t('projects.materials.closure-why')
           : m.purpose ?? '',
       })),
     },

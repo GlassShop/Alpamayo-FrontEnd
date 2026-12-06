@@ -65,6 +65,29 @@ describe('calculateProject', () => {
     expect(armsAt(1200)).toEqual([529]);
   });
 
+  it('takes the triple rail from 3 sliding leaves and the insulated leaf frame with thick glass', () => {
+    const profile = (productId: number, rest: object) => ({productId, pieces: 1, per: 'WINDOW' as const, length: measure({perWidth: 1}), cut: '45°', purpose: 'Perfil', ...rest});
+    const mampara: Recipe = {...serie25, leafCounts: [2, 3, 4], glass: {...serie25.glass, thicknessesMm: [6, 24]},
+      glazing: {...serie25.glazing, byThickness: [{thicknessMm: 6, productId: 531, purpose: null}, {thicknessMm: 24, productId: 531, purpose: null}]},
+      profiles: [profile(32, {maxSliding: 2}), profile(33, {minSliding: 3}), profile(34, {maxGlassMm: 10}), profile(35, {minGlassMm: 20})]};
+    const used = (leaves: ('F' | 'C')[], thicknessMm: number) => calculateProject(mampara, {...window150x120, leaves, glass: {glassTypeId: 1, thicknessMm, pricePerSqFt: 4}},
+      find, DEFAULT_PROJECT_SETTINGS).result!.cuts.map(c => c.productId);
+    expect(used(['C', 'C'], 6)).toEqual([32, 34]);
+    expect(used(['F', 'C', 'C', 'F'], 6)).toEqual([32, 34]);
+    expect(used(['C', 'C', 'C'], 6)).toEqual([33, 34]);
+    expect(used(['C', 'C'], 24)).toEqual([32, 35]);
+  });
+
+  it('adds the lock the seller chose once for each sliding leaf, only if the model offers it', () => {
+    const withLocks: Recipe = {...serie25, closures: [335]};
+    const locks = (closureProductId: number | null, recipe = withLocks) => calculateProject(recipe, {...window150x120, leaves: ['F', 'C', 'C', 'F'], units: 2, closureProductId},
+      find, DEFAULT_PROJECT_SETTINGS).result!.materials.filter(m => m.kind === 'CLOSURE');
+    expect(locks(335)).toMatchObject([{productId: 335, quantity: 4, total: 12}]);
+    expect(locks(null)).toEqual([]);
+    expect(locks(508)).toEqual([]);
+    expect(locks(335, serie25)).toEqual([]);
+  });
+
   it('counts the metres of a gasket once per projecting leaf', () => {
     const gasket: Recipe = {...serie25, leafCounts: [1, 2, 3], opens: 'PROJECT', hardware: [
       {productId: 494, quantity: null, per: 'PROJECTING_LEAF', meters: measure({perWidth: 4, perLeafHeight: 4, splitByLeaves: true}), purpose: 'Burlete'}]};

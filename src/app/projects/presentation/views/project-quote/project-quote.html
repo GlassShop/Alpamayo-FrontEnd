@@ -121,6 +121,19 @@
         }
       </div>
 
+      @if (closureOptions().length) {
+        <div class="al-field">
+          <label class="al-label" for="pq-closure">{{ 'projects.form.closure' | translate }}</label>
+          <select class="al-select" id="pq-closure" (change)="onClosure($event)">
+            <option value="" [selected]="store.draft().closureProductId === null">{{ 'projects.form.no-closure' | translate }}</option>
+            @for (c of closureOptions(); track c.id) {
+              <option [value]="c.id" [selected]="store.draft().closureProductId === c.id">{{ c.name }}</option>
+            }
+          </select>
+          <p class="al-hint">{{ 'projects.form.closure-hint' | translate }}</p>
+        </div>
+      }
+
       <label class="pq-check">
         <input type="checkbox" [checked]="withSilicone()" (change)="onSilicone($any($event.target).checked)"/>
         {{ 'projects.form.silicone' | translate }}

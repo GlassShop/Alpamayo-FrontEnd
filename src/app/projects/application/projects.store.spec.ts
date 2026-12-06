@@ -128,8 +128,17 @@ describe('ProjectsStore', () => {
     expect(store.draft().leaves).toEqual(['F', 'F', 'F']);
   });
 
+  it('keeps the lock only while the model offers it', () => {
+    load([{...recipe, closures: [531]}, {...recipe, id: 2}]);
+    store.choose(6, 'WINDOW');
+    store.update({closureProductId: 531});
+    expect(store.draft().closureProductId).toBe(531);
+    store.update({recipeId: 2});
+    expect(store.draft().closureProductId).toBeNull();
+  });
+
   it('puts a listed project back in the form to correct it, until a new one starts', () => {
-    const draft = {recipeId: 1, widthMm: 1500, heightMm: 1200, leaves: ['F', 'C'] as ('F' | 'C')[], units: 2, glassTypeId: 18, extraSiliconeTubes: 0};
+    const draft = {recipeId: 1, widthMm: 1500, heightMm: 1200, leaves: ['F', 'C'] as ('F' | 'C')[], units: 2, glassTypeId: 18, extraSiliconeTubes: 0, closureProductId: null};
     store.startEditing(7, draft);
     expect(store.editing()).toBe(7);
     expect(store.draft()).toEqual(draft);
@@ -150,7 +159,7 @@ describe('ProjectsStore', () => {
     store.choose(6, 'WINDOW');
     store.update({widthMm: 1500, heightMm: 1200, glassTypeId: 18, units: 2});
     store.reset();
-    expect(store.draft()).toEqual({recipeId: 1, widthMm: null, heightMm: null, leaves: ['F', 'F'], units: 1, glassTypeId: null, extraSiliconeTubes: 0});
+    expect(store.draft()).toEqual({recipeId: 1, widthMm: null, heightMm: null, leaves: ['F', 'F'], units: 1, glassTypeId: null, extraSiliconeTubes: 0, closureProductId: null});
   });
 
   it('starts with fixed leaves, keeps the ones already marked when the count changes, and toggles a leaf', () => {
