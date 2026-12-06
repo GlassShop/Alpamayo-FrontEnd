@@ -258,6 +258,43 @@ const SERIE_20_WINDOW = {
   silicone: 'Silicona',
 };
 const SILICONE_GLAZING = 'Con vidrio de 8 mm o más no va burlete: el vidrio se pega con silicona en todas las hojas';
+// Serie 35 (plan "Ensamble Serie Básica 35", a swinging door of 1 leaf with 2 panes, one over the
+// middle rail and one under it). The plan writes A for the width and B for the height; here they
+// are turned into B = width and A = height like every other recipe. Agreed with the shop where the
+// plan does not add up: the leaf's 2 stiles go by the height, and each pane takes half the height.
+const SERIE_35_DOOR = {
+  series: 'Serie 35', kind: 'DOOR', name: 'Puerta batiente', leafCounts: [1], opens: 'SWING',
+  profiles: [
+    {code: '3502', pieces: 1, per: 'WINDOW', length: B(1, -1.4), cut: '45° - 135°', purpose: 'Parte de arriba del marco'},
+    {code: '3502', pieces: 1, per: 'WINDOW', length: A(1), cut: '45° - 90°', purpose: 'Costado del marco'},
+    {code: '3502', pieces: 1, per: 'WINDOW', length: A(1), cut: '90° - 135°', purpose: 'Otro costado del marco'},
+    {code: '3501', pieces: 2, per: 'LEAF', length: A(1, -13), cut: '90° - 90°', purpose: 'Costados de la hoja'},
+    {code: '3501', pieces: 3, per: 'LEAF', length: B(1, -22), cut: '90° - 90°', purpose: 'Travesaños de la hoja: arriba, al medio y abajo'},
+    {code: '3503', pieces: 8, per: 'LEAF', length: B(1, -90), cut: '90° - 90°', purpose: 'Sujetan los vidrios: piezas de arriba y de abajo'},
+    {code: '3503', pieces: 2, per: 'LEAF', length: A(1, -81), cut: '45° - 135°', purpose: 'Sujetan los vidrios: piezas de los costados'},
+    {code: '3503', pieces: 2, per: 'LEAF', length: A(1, -81), cut: '135° - 45°', purpose: 'Sujetan los vidrios: piezas de los costados'},
+    {code: '3509', pieces: 1, per: 'WINDOW', length: A(1, -13), cut: '90° - 90°', purpose: 'Tope con felpa donde cierra la puerta'},
+    {code: '3506', pieces: 2, per: 'LEAF', length: A(1, -84), cut: '90° - 90°', purpose: 'Tapas de la hoja'},
+    {code: '3511', pieces: 6, per: 'LEAF', length: M({plusMm: 31.4}), cut: '90° - 90°', purpose: 'Escuadras que arman las esquinas y el travesaño del medio'},
+  ],
+  // Two panes, over and under the middle rail: (B − 182) × (A − 172) ÷ 2 each.
+  glass: {panes: 2, per: 'LEAF', width: B(1, -182), height: M({perHeight: 0.5, plusMm: -86}), thicknessesMm: [4, 5.5, 6, 8]},
+  glazing: {
+    meters: M({perWidth: 8, perHeight: 4}), purpose: 'Sujeta los vidrios de la hoja',
+    byThickness: [
+      {thicknessMm: 4, name: 'Burlete cuña negro p/4mm (Serie 35)'},
+      {thicknessMm: 5.5, name: 'Burlete cuña EPDM'},
+      {thicknessMm: 6, name: 'Burlete cuña EPDM'},
+      {thicknessMm: 8, name: 'Silicona', purpose: 'Con vidrio de 8 mm no va cuña: el vidrio se pega con silicona'},
+    ],
+  },
+  hardware: [
+    {name: 'Bisagra para serie 35 o 71', quantity: 4, per: 'LEAF', purpose: 'Bisagras de la hoja'},
+    {name: 'Conj. manilla 6625/90', quantity: 1, per: 'LEAF', purpose: 'Manija y cerradura'},
+    {name: 'Felpa F-15', per: 'WINDOW', meters: M({perWidth: 1, perHeight: 3}), purpose: 'Sella la hoja contra el marco'},
+  ],
+  silicone: 'Silicona',
+};
 const PROJECT_RECIPES = [{
   ...SERIE_25_SLIDING, kind: 'WINDOW', name: 'Ventana corrediza',
   glass: glassPanes([4, 5.5, 6]),
@@ -278,7 +315,7 @@ const PROJECT_RECIPES = [{
   },
 },
 // New recipes go at the end: a recipe's id is its place in this list, and saved sheets keep it.
-SERIE_20_WINDOW];
+SERIE_20_WINDOW, SERIE_35_DOOR];
 
 function projectRecipe(data, {series, code, silicone, profiles, glazing, hardware, ...recipe}, id) {
   const lower = (v) => String(v ?? '').trim().toLowerCase();

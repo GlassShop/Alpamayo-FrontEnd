@@ -5408,7 +5408,7 @@
       "category": "ACCESSORY",
       "name": "Bisagra para serie 35 o 71",
       "brand": "Sin Marca",
-      "publicPrice": null
+      "publicPrice": 8
     },
     {
       "id": 412,
@@ -6360,8 +6360,8 @@
       "widthCm": null,
       "heightCm": null,
       "saleUnit": "ROLL",
-      "rollMeters": null,
-      "publicPrice": null
+      "rollMeters": 250,
+      "publicPrice": 150
     },
     {
       "id": 494,
@@ -6435,8 +6435,8 @@
       "widthCm": null,
       "heightCm": null,
       "saleUnit": "ROLL",
-      "rollMeters": null,
-      "publicPrice": null
+      "rollMeters": 100,
+      "publicPrice": 110
     },
     {
       "id": 499,
@@ -6525,8 +6525,8 @@
       "widthCm": null,
       "heightCm": null,
       "saleUnit": "ROLL",
-      "rollMeters": null,
-      "publicPrice": null
+      "rollMeters": 100,
+      "publicPrice": 120
     },
     {
       "id": 505,
@@ -6829,7 +6829,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 45
     },
     {
       "id": 528,
