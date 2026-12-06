@@ -44,23 +44,23 @@
     }
   </ul>
 } @else {
-  <ul class="pj-grid" role="list">
-    @for (k of kinds(); track k.kind) {
-      <li>
-        @if (k.models.length) {
+  @if (kinds().length) {
+    <ul class="pj-grid" role="list">
+      @for (k of kinds(); track k.kind) {
+        <li>
           <a class="al-card pj-card" [routerLink]="[projectsPath, seriesId(), k.slug]">
             <span class="pj-icon"><mat-icon>{{ k.icon }}</mat-icon></span>
             <strong class="pj-name">{{ kindLabel(k.kind) | translate }}</strong>
             <span class="al-muted">{{ k.models.join(' · ') }}</span>
           </a>
-        } @else {
-          <div class="al-card pj-card pj-card--off" aria-disabled="true">
-            <span class="pj-icon"><mat-icon>{{ k.icon }}</mat-icon></span>
-            <strong class="pj-name">{{ kindLabel(k.kind) | translate }}</strong>
-            <span class="al-muted pj-soon">{{ 'projects.start.no-recipe' | translate }}</span>
-          </div>
-        }
-      </li>
-    }
-  </ul>
+        </li>
+      }
+    </ul>
+  } @else {
+    <section class="al-card al-empty">
+      <mat-icon>construction</mat-icon>
+      <p>{{ 'projects.start.no-recipes' | translate }}</p>
+      <a class="al-btn al-btn--secondary" [routerLink]="projectsPath">{{ 'projects.start.back-series' | translate }}</a>
+    </section>
+  }
 }
