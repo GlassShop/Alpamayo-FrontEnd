@@ -4,6 +4,28 @@ Documento para revisar **antes de programar**. Sale de las fórmulas del Excel `
 
 Parte 1: **ventanas** (corredizas, proyectantes y practicables). Ventana sistema, mamparas y puertas van en la parte 2.
 
+## Estado: qué ya está programado (5 dic 2026)
+
+Las recetas ya salen de los **planos del proveedor** (PDF *Plano-Alpamayo*), no del Excel. Cada serie muestra solo los tipos que tienen receta.
+
+| Serie | Qué se cotiza | Hojas | Sección |
+| --- | --- | --- | --- |
+| Serie 20 | Ventana corrediza | 2 a 8, fijas o corredizas | 2.2 |
+| Serie 25 | Ventana corrediza y mampara corrediza | 2 a 8, fijas o corredizas | 1.1 y 2.1 |
+| Serie 80 | Mampara corrediza | 2 a 8, fijas o corredizas | 2.3 |
+| Serie 35 | Puerta batiente | 1 | 4.3 |
+| Serie 42 | Ventana proyectante | 1 a 8, fijas o proyectantes | 3.1 |
+| Serie 3831 | Ventana proyectante | 1 a 8, fijas o proyectantes | 3.2 |
+| Series 45, 62, 71 | Sin receta todavía | — | 2.4 |
+
+**Cómo funciona en la app** (Proyectos → Cotizar):
+- El vendedor elige la serie y el tipo, escribe las medidas (en **cm** por defecto, con cambio a mm), el número de hojas, cuáles son fijas o corredizas/proyectantes, la cantidad y el vidrio.
+- Debajo de las medidas hay un **resumen** como el de Cotizar vidrios, siempre visible y en 0 al empezar: m² del vano (no de los materiales), hojas, precio por m², precio unitario, subtotal, IGV (18 %) y **total en rojo**.
+- **Lista de proyectos:** se agregan uno por uno; se pueden **corregir** (vuelven al formulario) o quitar; al terminar pasan todos juntos a la cotización.
+- **Costos y recargos:** solo los ve el CEO (desglose de materiales, riesgo, mano de obra, utilidad y redondeo). El vendedor solo ve el precio.
+- **Ficha del proyecto** (contrato): para el taller. Se puede **descargar en Excel**, **guardar en PDF** o **imprimir**. **No lleva datos personales ni precios**: solo número de contrato, fecha, medidas, qué hoja es fija o corre/abre, materiales y lista de cortes. En pantalla los materiales y los cortes salen **plegados**; al imprimir siempre salen abiertos.
+- **Materiales** por ventana y en total de todas las ventanas, con las **varillas** que hay que sacar (de 5.95 m, con 4 mm de disco por corte) y los **metros exactos** de corte. La **silicona** se cobra a S/ 15 el tubo de 280 ml (7.78 m de cordón de 6×6 mm).
+
 ---
 
 ## 1. Reglas que valen para todos los modelos
@@ -44,7 +66,7 @@ Todas las cantidades de abajo son **por ventana**; al final se multiplican por *
 
 ### Medidas y precio (decidido el 5 dic 2026)
 - **Para el precio**, el ancho y el alto se redondean **hacia arriba al siguiente múltiplo de 5 cm**, igual que en Cotizar vidrios: 123.3 × 122 cm se cobra como **125 × 125 cm**.
-- **La ficha del taller** usa las **medidas reales** (123.3 × 122 cm): los cortes, el vidrio y los materiales salen de ellas.
+- **La ficha del taller** usa las **medidas reales** (123.3 × 122 cm): los cortes, el vidrio y los materiales salen de ellas. Esto vale para todas las series.
 - **El precio de cada ventana** se redondea **hacia arriba a los 10 céntimos**, así que siempre termina en un solo decimal: 1,223.23 → 1,223.30; 3,451.29 → 3,451.30; 403.12 → 403.20. El total es ese precio por la cantidad. El CEO ve en el desglose cuánto subió por el redondeo.
 
 ---
@@ -108,10 +130,10 @@ Las marcadas con ★ son las que dibuja el plano (Hermeti-K: C/C, F/C, F/C/C/F y
 
 Con 2, 3 y 4 hojas son **28 combinaciones**. Cada hoja más duplica las posibilidades (**2 elevado al número de hojas**): 32 con 5 hojas, 64 con 6, 128 con 7 y 256 con 8; de 2 a 8 hojas son **508** en total. La vendedora puede elegir cualquiera. De 2 a 4 hojas, sin contar las que son la misma vista al revés, quedan **19 distintas**: 3 de 2 hojas, 6 de 3 hojas y 10 de 4 hojas.
 
-### Cómo la elige la vendedora (propuesta)
+### Cómo la elige la vendedora
 
 1. Escribe **cuántas hojas** (de 2 a 8) o usa los botones − y +.
-2. Aparece un **dibujo con las hojas** de izquierda a derecha, todas corredizas al inicio. Toca una hoja para cambiarla entre **corrediza (→)** y **fija (F)**, como en los dibujos del plano.
+2. Aparece un **dibujo con las hojas** de izquierda a derecha, todas fijas al inicio. Toca una hoja para cambiarla entre **corrediza (→)** y **fija (F)**, como en los dibujos del plano.
 
 ### Qué cambia en los materiales (confirmado el 5 dic 2026)
 
@@ -225,7 +247,47 @@ Sale del plano **"Ensamble Serie Básica 20"** (página 11 del PDF; los perfiles
 - **Vidrio:** en el plano, el paño mide 52 mm menos que el zócalo superior de su hoja (B/2 − 1 − 52 = B/2 − 53).
 - **Precios de prueba** (los cambia el CEO en el Catálogo): garrucha serie 20 S/ 5, guía superior 03 S/ 1.20 y felpa F-10 S/ 150 el rollo de 250 m.
 
-### 2.3 Serie 80 (Hermetik)
+### 2.3 Serie 80 (plano "Mampara Corredora Serie Europea MP 80", Hermeti-K, ya programada)
+
+> Los planos Hermeti-K se llaman así: **MP 80** = mampara corrediza (Serie 80), **VT 62** = ventana doble corredera (Serie 62) y **PB 71** = puerta batiente (Serie 71).
+
+**Decidido el 6 dic 2026:**
+- **Solo mampara.** De **2 a 8 hojas**, fijas o corredizas, como la Serie 25.
+- **Vidrio de 6, 8 y 10 mm, e insulado de 24 mm.** Se agregó el tipo "Insulado 24 mm incoloro" al Catálogo con precio de prueba por pie² (Pública S/ 16, Vidriero S/ 12). Las medidas del vidrio son las del plano, que dice "vidrio insulado".
+- **Cuña EPDM según el vidrio** (tabla del plano): 6 mm → cuña de 4 mm; 8 mm → 3 mm; 10 mm y el insulado → 2 mm. En el Catálogo hay ahora "Burlete cuña EPDM 2mm / 3mm / 4mm".
+- **Marco:** doble corredizo **8001** hasta 2 hojas que corren; triple corredizo **8002** desde 3 (regla del Excel).
+- **Marco de hoja:** monolítico **8005** con vidrio de hasta 10 mm; **insulado 8006** con el vidrio insulado.
+- **Cierre a elección:** el vendedor elige **uno** de tres (cierre de embutir español, STAC multipunto 600 mm o STAC multipunto con llave 1.8 m) o ninguno. Se cobra **uno por cada hoja que corre**.
+
+| Pieza | Plano (2 hojas) | Regla para n hojas | Ejemplo 2 hojas, B = 2400, A = 2200 |
+| --- | --- | --- | --- |
+| 8001 / 8002 Marco | 2 × B y 2 × A | Igual | 2 × 2400 y 2 × 2200 |
+| 8005 / 8006 Marco hoja, arriba y abajo | 4 × (B/2 + 11) | n × 2 × (B + 22·e) ÷ n | 4 × 1211 |
+| 8005 / 8006 Marco hoja, costados | 4 × (A − 56) | 2 × n × (A − 56) | 4 × 2144 |
+| 8003 Traslape | 2 × (A − 56) | 2·e × (A − 56) | 2 × 2144 |
+| Vidrio | 2 × (B/2 − 124) × (A − 190) | n paños de ((B + 22·e)/n − 135) × (A − 190) | 2 × 1076 × 2010 |
+| Burlete cuña EPDM | 4B + 4A por hoja | 4B + 4·n·A | 27.2 m |
+| Garrucha regulable | 2 por hoja que corre | 2 × c | 4 |
+| Guía plástica Hermeti-K | 2 por hoja que corre | 2 × c | 4 |
+| Escuadra de precisión | 4 | 4 por mampara | 4 |
+| Escuadra de alineamiento | 8 por hoja | 8 × n | 16 |
+| Escuadra de ensamble italiana | 4 por hoja | 4 × n | 8 |
+| Felpa Hermeti-K con barrera | (4B + 4A) por hoja | n × (4B + 4A) | 36.8 m |
+| Tornillos 8x1" | 8 en el marco y 4 por hoja | 8 + 4 × n | 16 |
+
+Los accesorios salen del Excel, porque el plano no trae cantidades. Letras: **n** hojas, **c** hojas que corren, **e** = n − 1.
+
+**Para confirmar con el taller:**
+- ⚠️ **Felpa:** la fórmula del Excel cuenta el contorno completo (4B + 4A) en cada hoja, y da más felpa de la que parece necesaria (36.8 m en el ejemplo). Puede que sea B/n por hoja.
+- ⚠️ **Traslape:** el Excel usa 1.5 × A × n; se usó el plano (2 por encuentro).
+- ⚠️ **Adaptador de hoja 8004, cortaviento y adaptador del cierre multipunto:** aparecen en los dibujos pero el plano no da cantidades; no están en la receta.
+- ⚠️ **Vidrio insulado:** se cobra como un vidrio más de 24 mm; ¿cuánto cuesta de verdad y qué medidas tiene el marco hoja 8006?
+- ⚠️ El Excel pone la **silicona**; en la app es la opción "Lleva silicona" de siempre.
+
+**Precios de prueba** (los cambia el CEO en el Catálogo): garrucha S/ 6, guía S/ 2, escuadra de precisión S/ 4, de alineamiento S/ 1.50 y de ensamble S/ 10, felpa S/ 120 el rollo de 250 m, cuñas EPDM de 2, 3 y 4 mm a S/ 100, 110 y 120 el rollo de 100 m, y cierres S/ 60 (embutir), S/ 200 (STAC 600) y S/ 380 (STAC con llave).
+
+<details><summary>Referencia del Excel antiguo (Serie 80)</summary>
+
 | Código | Perfil | Cuánto | Cuándo |
 | --- | --- | --- | --- |
 | 8001 | Marco doble corredizo | 2A + 2H | Si Hm ≤ 2 |
@@ -253,6 +315,8 @@ Sale del plano **"Ensamble Serie Básica 20"** (página 11 del PDF; los perfiles
 
 > ⚠️ **Error del Excel:** en los tarugos el paréntesis está mal (`A/100 + H/100*4`). Lo corrijo a `(A + H) ÷ 100 × 4`.
 
+</details>
+
 ### 2.4 Serie 62 (Hermetik)
 Misma estructura que la 80.
 
@@ -273,27 +337,68 @@ Misma estructura que la 80.
 
 ## 3. Ventanas proyectantes
 
-Aquí **Hm** = hojas que se abren (proyectantes) y **Ht** = paños en total.
+En la parte del Excel, **Hm** = hojas que se abren (proyectantes) y **Ht** = paños en total.
 
-### 3.0 Serie 42 ya programada (plan "Ensamble Serie Básica 42")
-Decidido con el taller: **de 1 a 8 hojas** una al lado de otra. El vendedor elige cuántas hojas y marca cuáles **abren (proyectantes)**; las demás quedan **fijas**. Vidrio de **5.5 y 6 mm** con burlete cuña 6 mm. B = ancho, A = alto, n = hojas:
-- Marco 4209: 2×B + 2×A. Divisor 4204: (n−1) × A.
-- Hoja que abre (marco 4202): 2×(B/n − 18) y 2×(A − 18). Lleva manija Fermax, brazo, escuadras 4202 ×4, burlete EPDM burbuja (4×B/n + 4×A) y 10 tornillos 8x1/2".
-- Hoja fija: el vidrio va directo al marco, sin 4202, manija ni brazo.
-- Todas las hojas: junquillo 4203 2×(B/n − 91) a 90° y 2×(A − 85) a 45°; vidrio (B/n − 101) × (A − 101); burlete cuña y base negro 2×B/n + 2×A.
-- Escuadras 4209/4225 ×4 por ventana.
-**Brazo por el alto** (el plano solo dice "DA35/14-900"): hasta 60 cm → 40 cm; hasta 100 cm → 60 cm; más → 90 cm.
-⚠️ Sin confirmar con el taller: el ancho que ocupa el divisor 4204 en el reparto B/n y el puente sobre 125 cm de alto.
+### 3.1 Serie 42 (plano "Ensamble Serie Básica 42", ya programada)
 
-### 3.0.1 Serie 3831 ya programada (plan "Ensamble Serie Básica 3831")
-Mismas reglas que la Serie 42 (1 a 8 hojas, divisor, fijas y proyectantes, brazo por el alto), con otros perfiles y descuentos:
-- Perfiles: marco **173**, divisor **292**, marco hoja **176**, junquillo **177**.
-- Marco hoja: B/n − 22 y A − 22. Junquillo: arriba y abajo B/n − 84, costados A − 78. Vidrio (B/n − 95) × (A − 95), de **5.5 y 6 mm** con burlete cuña p/4mm.
-- Burlete base negro (el mismo 03BU00003 de la Serie 42), burlete DC negro 4×B/n + 4×A por hoja que abre, escuadras 173 ×4 por ventana y 176 ×4 por hoja que abre.
-- ⚠️ El dibujo del plano pone A como ancho y B como alto (al revés que la 42). Se asumió que los junquillos van igual que en la 42.
+**Decidido el 5 dic 2026:**
+- **De 1 a 8 hojas** una al lado de otra. El vendedor elige cuántas y marca cuáles **abren (proyectantes)**; las demás son **fijas**. Todas salen fijas al empezar.
+- **Hoja fija:** el vidrio va directo al marco con sus junquillos: **no lleva** marco hoja 4202, manija, brazo ni burlete EPDM.
+- **Ancho:** cada hoja mide **B ÷ n**, con un divisor 4204 entre hojas.
+- **Vidrio** de **5.5 y 6 mm**, con burlete cuña 6 mm.
+- **Brazo según el alto** (el plano solo dice "DA35/14-900"): hasta 60 cm → brazo de 40; hasta 100 cm → 60; más de 100 cm → 90. Se pone uno por cada hoja que abre.
 
-### 3.1 Serie 42 (Hermetik) y Serie 3831
-Las dos tienen la misma receta con distintos códigos.
+Letras: **B** ancho, **A** alto (como el plano), **n** hojas, **p** hojas que abren, **e** = n − 1.
+
+| Pieza | Plano (1 hoja) | Regla para n hojas | Ejemplo 1 hoja, B = 900, A = 1200 |
+| --- | --- | --- | --- |
+| 4209 Marco | 2 × B y 2 × A | Igual | 2 × 900 y 2 × 1200 |
+| 4204 Divisor | — | e × A | — |
+| 4202 Marco hoja (solo las que abren) | 2 × (B − 18) y 2 × (A − 18) | p × [2 × (B/n − 18) y 2 × (A − 18)] | 2 × 882 y 2 × 1182 |
+| 4203 Junquillo (todas las hojas) | 2 × (B − 91) a 90° y 2 × (A − 85) a 45° | n × [2 × (B/n − 91) y 2 × (A − 85)] | 2 × 809 y 2 × 1115 |
+| Vidrio | 1 × (B − 101) × (A − 101) | n paños de (B/n − 101) × (A − 101) | 799 × 1099 |
+| Burlete cuña 6 mm | 2B + 2A | 2B + 2·n·A | 4.2 m |
+| Burlete base negro | 2B + 2A | 2B + 2·n·A | 4.2 m |
+| Burlete EPDM burbuja (solo las que abren) | 4B + 4A | p × (4·B/n + 4A) | 8.4 m |
+| Manija Fermax | 1 | p | 1 |
+| Brazo proyectante | 1 | p, por el alto | 1 |
+| Escuadra expansiva 4202 | 4 | 4 × p | 4 |
+| Escuadra expansiva 4209/4225 | 4 | 4 por ventana | 4 |
+| Tornillo flat 8x1/2" | 10 | 10 × p | 10 |
+
+**Para confirmar con el taller:**
+- ⚠️ Si el ancho del divisor 4204 se descuenta del reparto B ÷ n (hoy no se descuenta).
+- ⚠️ **Puente:** el Excel dice que sobre 125 cm de alto "obligatoriamente debe llevar puente". No se sabe qué perfil es ni cuánto lleva; no está programado.
+- ⚠️ Los perfiles 4225 (nave) y 4206 (junquillo insulado) no se usan: el Excel los marca "DEPENDE" y "FALTA".
+
+**Precios de prueba** (los cambia el CEO en el Catálogo): brazos S/ 18 (40 cm), S/ 22 (60 cm) y S/ 30 (90 cm), manija S/ 25, escuadras S/ 3.50, burlete cuña 6 mm S/ 120, EPDM burbuja S/ 130 y base negro S/ 110 (los tres por rollo de 100 m).
+
+### 3.2 Serie 3831 (plano "Ensamble Serie Básica 3831", ya programada)
+
+Mismas reglas que la Serie 42 (1 a 8 hojas, fijas y proyectantes, divisor, brazo por el alto), con otros perfiles y descuentos:
+
+| Pieza | Plano (1 hoja) | Regla para n hojas |
+| --- | --- | --- |
+| 173 Marco | 2 × B y 2 × A | Igual |
+| 292 Divisor | — | e × A |
+| 176 Marco hoja (solo las que abren) | 2 × (B − 22) y 2 × (A − 22) | p × [2 × (B/n − 22) y 2 × (A − 22)] |
+| 177 Junquillo (todas) | 2 × (B − 84) a 90° y 2 × (A − 78) a 45° | n × [2 × (B/n − 84) y 2 × (A − 78)] |
+| Vidrio | (B − 95) × (A − 95) | n paños de (B/n − 95) × (A − 95), de **5.5 y 6 mm** |
+| Burlete cuña p/4mm | 2B + 2A | 2B + 2·n·A |
+| Burlete base negro (el mismo 03BU00003 de la 42) | 2B + 2A | 2B + 2·n·A |
+| Burlete DC negro (solo las que abren) | 4B + 4A | p × (4·B/n + 4A) |
+| Escuadra expansiva int. 34.5x10 (173) | 4 | 4 por ventana |
+| Escuadra expansiva ext. 35x9.5 (176) | 4 | 4 × p |
+| Manija, brazo y tornillos | 1, 1 y 10 | Igual que la 42 |
+
+**Para confirmar con el taller:**
+- ⚠️ **Ejes del dibujo:** el plano de la 3831 pone **A como ancho y B como alto** (al revés que la 42). Se asumió que el junquillo corto (B − 84) va arriba y abajo, igual que en la 42.
+- ⚠️ Lo mismo que la 42 sobre el divisor y el puente. Los perfiles 416 (nave) y 172 (marco) no se usan.
+
+**Precios de prueba:** burlete cuña p/4mm S/ 100 y DC negro S/ 130 (por rollo de 100 m) y escuadras S/ 3.50.
+
+### 3.3 Referencia del Excel antiguo (Series 42 y 3831)
+Lo de arriba ya sigue los planos; esta tabla es del Excel y queda solo como referencia. Las dos series tenían la misma receta con distintos códigos.
 
 | Serie 42 | Serie 3831 | Perfil | Cuánto | Por qué |
 | --- | --- | --- | --- | --- |
@@ -315,10 +420,10 @@ Las dos tienen la misma receta con distintos códigos.
 | Silicona | 2A + 2H (cm) |
 
 > ⚠️ **Errores del Excel:**
-> - **Los brazos no cubren las hojas de 100 a 200 cm de alto:** el Excel no pone ningún brazo. ¿Qué brazo va ahí? ¿El de 95 cm?
+> - **Los brazos no cubren las hojas de 100 a 200 cm de alto:** el Excel no pone ningún brazo. En la app se decidió: más de 100 cm → brazo de 90 cm.
 > - **Silicona:** paréntesis mal puesto (`2A + 2H × precio`). Lo corrijo.
 > - **Manijas y brazos no se multiplican por la cantidad Q.** Lo corrijo.
-> - **La hoja tiene una columna "Puentes" que no se usa en ningún cálculo.** Una nota del Excel dice: "Cuando el alto sobrepasa 125, obligatoriamente debe llevar puente". ¿Qué perfil es el puente y cuánto lleva?
+> - **La hoja tiene una columna "Puentes" que no se usa en ningún cálculo.** Una nota del Excel dice: "Cuando el alto sobrepasa 125, obligatoriamente debe llevar puente". Sigue sin definir (ver 3.1).
 
 ---
 
@@ -398,28 +503,29 @@ Sale del plano **"Ensamble Serie Básica 35"** (página 15 del PDF; los perfiles
 
 ## 5. Lo que falta en el Catálogo
 
-Solo **67 de 478** productos tienen precio. Sin precio, un proyecto no se puede calcular. Faltan:
+Los precios de las series ya programadas (20, 25, 35, 42 y 3831) son **de prueba**: el CEO los cambia en el Catálogo. Falta, para el resto:
 
-1. **Precios** de los perfiles de las Series 20, 42 y 80 (ya existen, sin precio).
-2. **Accesorios de proyecto que no existen:**
-   - Felpas (Systral, F10, Hermeti-K).
-   - Burletes (U-20, U-25, cuña EPDM, doble contacto).
-   - Escuadras (precisión, alineamiento, ensamble).
-   - Guías plásticas.
-   - Cierres (embutir, multipunto, caracol).
-   - Tarugos.
+1. **Precios** de los perfiles de las Series 45, 62, 71 y 80 (ya existen, sin precio) y de los accesorios que aún no tienen.
+2. **Accesorios de proyecto** que todavía faltan: cierres (embutir, multipunto, caracol), tarugos y los de las Series 62, 71 y 80.
 3. **Series 46 y 47** con sus perfiles y accesorios.
-4. **Venta por metro:** felpas, burletes y silicona se compran por rollo o tubo, pero en un proyecto se cobran por metro. En el Catálogo debería figurar el **precio por metro** (como hace el Excel: rollo de 250 m a S/ 160 → S/ 0.64 el metro).
+4. **Silicona:** en el Catálogo debe estar a **S/ 15 el tubo** y **7.78 m** por tubo (280 ml).
+5. **Venta por metro:** felpas, burletes y silicona se compran por rollo o tubo, pero en un proyecto se cobran por metro (rollo de 250 m a S/ 160 → S/ 0.64 el metro).
 
 ---
 
-## 6. Preguntas para decidir
+## 6. Preguntas
 
-1. **Vidrio:** ¿precio del vidrio elegido (propuesta) o fijo como en el Excel?
-2. **Redondeo:** ¿hacia arriba a 5 cm, igual que Cotizar?
-3. **Serie 25:** ¿el perfil 2510 lleva H × 1.5 por hoja? ¿Por qué 1.5?
-4. **Traslape:** ¿H × Hm (Series 25 y 20) o H × Ht × 1.5 (Series 80 y 62)? ¿Son de verdad distintos?
-5. **Serie 62:** ¿lleva los mismos accesorios que la 80?
-6. **Proyectantes:** ¿qué brazo va con hojas de 100 a 200 cm de alto? ¿Qué perfil es el **puente** y desde qué alto?
-7. **Perfiles "FALTA" o "DEPENDE"** (8004, 8006, 6004, 4225, 4206, 416, 172): ¿cuándo se usa cada uno?
-8. **Recargos:** ¿un solo 10/10/15 para todos los modelos, o el CEO puede poner otro por modelo? Por ejemplo, una mampara alta tiene más riesgo que una ventana chica.
+**Ya decididas** (5 dic 2026):
+1. **Vidrio:** se cobra el precio del vidrio elegido, no un precio fijo.
+2. **Redondeo:** medidas hacia arriba a 5 cm; precio de cada ventana hacia arriba a 10 céntimos.
+3. **Traslape y parante de las corredizas:** reglas de la sección 1.1 (también en la Serie 20).
+4. **Brazo proyectante:** por el alto de la ventana.
+
+**Pendientes con el taller:**
+1. **Serie 25:** ¿el perfil 2510 lleva H × 1.5 por hoja? ¿Por qué 1.5? (La receta ya sigue el plano.)
+2. **Series 80 y 62:** ¿el traslape es H × Ht × 1.5 como en el Excel? ¿La 62 lleva los mismos accesorios que la 80?
+3. **Proyectantes (42 y 3831):** ¿el divisor se descuenta del ancho de cada hoja? ¿Qué perfil es el **puente** sobre 125 cm de alto?
+4. **Serie 3831:** ¿los ejes A/B del dibujo están al revés, o el junquillo corto va por el alto?
+5. **Serie 35:** los junquillos de los costados (4 × (A − 81) con 2 paños de la mitad del alto) y el burlete "8A + 4A".
+6. **Perfiles "FALTA" o "DEPENDE"** (8004, 8006, 6004, 4225, 4206, 416, 172): ¿cuándo se usa cada uno?
+7. **Recargos:** ¿un solo 10/10/15 para todos los modelos, o el CEO puede poner otro por modelo? Por ejemplo, una mampara alta tiene más riesgo que una ventana chica.
