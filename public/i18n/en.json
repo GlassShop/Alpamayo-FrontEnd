@@ -1113,12 +1113,12 @@
         "WINDOW": "Price per window",
         "MAMPARA": "Price per mampara",
         "DOOR": "Price per door"
-      }
+      },
+      "rounding": "Rounded up to 10 céntimos per unit"
     },
     "materials": {
       "title": "Materials",
       "material": "Material",
-      "quantity": "Quantity",
       "why": "What for",
       "to-seal": "to seal {{ meters }} m",
       "glass-why": "{{ panes }} pane(s) of {{ width }} × {{ height }} mm",
@@ -1129,9 +1129,9 @@
         "DOOR": "Per door"
       },
       "all": {
-        "WINDOW": "Total · {{ count }} windows",
-        "MAMPARA": "Total · {{ count }} mamparas",
-        "DOOR": "Total · {{ count }} doors"
+        "WINDOW": "Total · {{ count }} window(s)",
+        "MAMPARA": "Total · {{ count }} mampara(s)",
+        "DOOR": "Total · {{ count }} door(s)"
       },
       "cut-meters": "{{ meters }} m to cut"
     },
@@ -1273,7 +1273,8 @@
       "leaves": "Leaves",
       "leaves-foot": "{{ sliding }} sliding · {{ fixed }} fixed",
       "per-m2": "Price per m²",
-      "per-m2-foot": "Of the total, IGV included"
+      "per-m2-foot": "Of the total, IGV included",
+      "billed": "Charged as {{ width }} × {{ height }} {{ unit }} (5 cm steps)"
     }
   }
 }

@@ -1113,12 +1113,12 @@
         "WINDOW": "Precio por ventana",
         "MAMPARA": "Precio por mampara",
         "DOOR": "Precio por puerta"
-      }
+      },
+      "rounding": "Redondeo a 10 céntimos por unidad"
     },
     "materials": {
       "title": "Materiales",
       "material": "Material",
-      "quantity": "Cantidad",
       "why": "Para qué",
       "to-seal": "para sellar {{ meters }} m",
       "glass-why": "{{ panes }} paño(s) de {{ width }} × {{ height }} mm",
@@ -1129,9 +1129,9 @@
         "DOOR": "Por puerta"
       },
       "all": {
-        "WINDOW": "Total · {{ count }} ventanas",
-        "MAMPARA": "Total · {{ count }} mamparas",
-        "DOOR": "Total · {{ count }} puertas"
+        "WINDOW": "Total · {{ count }} ventana(s)",
+        "MAMPARA": "Total · {{ count }} mampara(s)",
+        "DOOR": "Total · {{ count }} puerta(s)"
       },
       "cut-meters": "{{ meters }} m de corte"
     },
@@ -1273,7 +1273,8 @@
       "leaves": "Hojas",
       "leaves-foot": "{{ sliding }} corre(n) · {{ fixed }} fija(s)",
       "per-m2": "Precio por m²",
-      "per-m2-foot": "Del total, IGV incluido"
+      "per-m2-foot": "Del total, IGV incluido",
+      "billed": "Se cobra como {{ width }} × {{ height }} {{ unit }} (múltiplo de 5 cm)"
     }
   }
 }
