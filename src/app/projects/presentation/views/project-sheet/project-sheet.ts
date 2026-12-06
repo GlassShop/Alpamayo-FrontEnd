@@ -9,6 +9,7 @@ import {SavedQuotesStore} from '../../../../quoting/application/saved-quotes.sto
 import {customerLabel} from '../../../../quoting/domain/model/saved-quote.entity';
 import {ProjectBreakdown} from '../../components/project-breakdown/project-breakdown';
 import {SHEETS_PATH} from '../../projects-paths';
+import {swingsLayout} from '../../../domain/model/recipe.entity';
 import {buildProjectSheet, projectSheetFileName} from '../../../infrastructure/project-sheet.writer';
 
 /**
@@ -45,6 +46,9 @@ export class ProjectSheet {
 
   /** The leaves of a project ("F/C/C/F") one by one, to draw them. */
   leaves(layout: string): string[] { return layout.split('/'); }
+
+  /** A door's leaves swing ("B"): the sheet says "1 hoja batiente" instead of the letters. */
+  swings(layout: string): boolean { return swingsLayout(layout); }
 
   private readonly translate = inject(TranslateService);
   readonly excelBusy = signal(false);

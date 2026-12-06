@@ -22,7 +22,7 @@ const products = [
   {id: 531, category: 'ACCESSORY', name: 'Burlete p/6mm', saleUnit: 'ROLL', rollMeters: 100, publicPrice: 50},
 ];
 const recipe = {
-  id: 1, seriesId: 6, kind: 'WINDOW', name: 'Ventana corrediza', leafCounts: [2, 3, 4],
+  id: 1, seriesId: 6, kind: 'WINDOW', name: 'Ventana corrediza', leafCounts: [2, 3, 4], opens: 'SLIDE',
   profiles: [{productId: 38, pieces: 2, length: {perWidth: 0, perHeight: 1, plusMm: 0}, cut: '90°', purpose: 'Jambas'}],
   glass: {panes: 2, width: {perWidth: 0.5, perHeight: 0, plusMm: -65}, height: {perWidth: 0, perHeight: 1, plusMm: -127}, thicknessesMm: [4, 6, 8]},
   glazing: {meters: {perWidth: 2, perHeight: 4, plusMm: 0}, purpose: 'Sujeta el vidrio', byThickness: [{thicknessMm: 6, productId: 531}]},
@@ -40,14 +40,14 @@ describe('ProjectsStore', () => {
 
   afterEach(() => http.verify());
 
-  function load(): void {
+  function load(recipes: object[] = [recipe]): void {
     store.load();
     http.expectOne(url(environment.seriesEndpointPath)).flush([{id: 6, name: 'Serie 25'}]);
     http.expectOne(url(environment.productsEndpointPath)).flush(products);
     http.expectOne(url(environment.glassTypesEndpointPath)).flush(glassTypes);
     http.expectOne(url(environment.priceListsEndpointPath)).flush(priceLists);
     http.expectOne(url(environment.pricesEndpointPath)).flush(prices);
-    http.expectOne(RECIPES).flush([recipe]);
+    http.expectOne(RECIPES).flush(recipes);
     http.expectOne(SETTINGS).flush({riskPercent: 10, laborPercent: 10, profitPercent: 15});
   }
 
@@ -98,6 +98,21 @@ describe('ProjectsStore', () => {
     // The jambs are cut at the real height.
     expect(store.sheetOutcome()!.result!.cuts.find(c => c.productId === 38)).toMatchObject({lengthMm: 1183});
     expect(store.outcome()!.result!.cuts.find(c => c.productId === 38)).toMatchObject({lengthMm: 1200});
+  });
+
+  it('gives a door one swinging leaf that cannot be marked fixed or sliding', () => {
+    load([recipe, {...recipe, id: 2, kind: 'DOOR', name: 'Puerta batiente', leafCounts: [1], opens: 'SWING'}]);
+    store.choose(6, 'WINDOW');
+    store.toggleLeaf(1);
+    expect(store.draft().leaves).toEqual(['F', 'C']);
+    store.choose(6, 'DOOR');
+    expect(store.recipe()?.opens).toBe('SWING');
+    expect(store.draft().leaves).toEqual(['B']);
+    store.toggleLeaf(0);
+    store.reset();
+    expect(store.draft().leaves).toEqual(['B']);
+    store.choose(6, 'WINDOW');
+    expect(store.draft().leaves).toEqual(['F', 'F']);
   });
 
   it('puts a listed project back in the form to correct it, until a new one starts', () => {

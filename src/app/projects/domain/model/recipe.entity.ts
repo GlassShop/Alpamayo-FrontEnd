@@ -1,11 +1,19 @@
 import {BaseEntity} from '../../../shared/domain/model/base-entity';
 
-/** A leaf of a sliding window or mampara: fixed (F) or sliding (C, "corrediza"). */
-export type Leaf = 'F' | 'C';
+/** A leaf: fixed (F) or sliding (C, "corrediza") in a sliding window or mampara; swinging (B, "batiente") in a door. */
+export type Leaf = 'F' | 'C' | 'B';
+
+/** How the leaves of a model open: they slide (fixed or sliding, chosen one by one) or swing on hinges. */
+export type RecipeOpening = 'SLIDE' | 'SWING';
 
 /** "F/C/C/F": the leaves from left to right, seen from inside. */
 export function leavesLabel(leaves: readonly Leaf[]): string {
   return leaves.join('/');
+}
+
+/** Whether a written layout ("B", "B/B") is a door's swinging leaves. */
+export function swingsLayout(layout: string): boolean {
+  return layout.split('/').every(l => l === 'B');
 }
 
 /** The opening the seller types and how its leaves are arranged. */
@@ -144,6 +152,8 @@ export interface Recipe extends BaseEntity {
   name: string;
   /** Numbers of leaves the model can have, e.g. [2, 3, 4]. */
   leafCounts: number[];
+  /** Sliding leaves the seller marks fixed or sliding, or swinging leaves (a door), which are always "B". */
+  opens: RecipeOpening;
   profiles: RecipeProfile[];
   glass: RecipeGlass;
   glazing: RecipeGlazing;

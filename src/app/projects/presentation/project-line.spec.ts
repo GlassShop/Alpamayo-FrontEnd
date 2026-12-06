@@ -6,7 +6,7 @@ import {toQuoteProject} from './project-line';
 
 /** Test fixtures only: real recipes and prices come from the API. */
 const recipe: Recipe = {
-  id: 1, seriesId: 6, kind: 'WINDOW', name: 'Ventana corrediza', leafCounts: [2, 3, 4],
+  id: 1, seriesId: 6, kind: 'WINDOW', name: 'Ventana corrediza', leafCounts: [2, 3, 4], opens: 'SLIDE',
   profiles: [{productId: 34, pieces: 1, per: 'LEAF', length: measure({perWidth: 1, perJointMm: 10, splitByLeaves: true}), cut: '90°', purpose: 'Cabezal'}],
   glass: {panes: 1, per: 'LEAF', width: measure({perWidth: 1, perJointMm: 10, splitByLeaves: true, plusMm: -70}), height: measure({perHeight: 1, plusMm: -127}), thicknessesMm: [6]},
   glazing: {meters: measure({perWidth: 2, perLeafHeight: 2}), purpose: 'Sujeta el vidrio', byThickness: [{thicknessMm: 6, productId: 531, purpose: null}]},

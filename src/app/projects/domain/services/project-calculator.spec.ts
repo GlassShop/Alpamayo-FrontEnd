@@ -8,7 +8,7 @@ const leafWidth = (perJointMm: number, plusMm = 0) => measure({perWidth: 1, perJ
 
 /** Serie 25, sliding window or mampara, as in the supplier's formula table (2 leaves) and the rules for 3 and 4. */
 const serie25: Recipe = {
-  id: 1, seriesId: 6, kind: 'WINDOW', name: 'Ventana corrediza', leafCounts: [2, 3, 4, 5, 6, 7, 8],
+  id: 1, seriesId: 6, kind: 'WINDOW', name: 'Ventana corrediza', leafCounts: [2, 3, 4, 5, 6, 7, 8], opens: 'SLIDE',
   profiles: [
     {productId: 32, pieces: 1, per: 'WINDOW', length: measure({perWidth: 1, plusMm: -16}), cut: '90°', purpose: 'Riel de arriba'},
     {productId: 33, pieces: 1, per: 'WINDOW', length: measure({perWidth: 1, plusMm: -16}), cut: '90°', purpose: 'Riel de abajo'},

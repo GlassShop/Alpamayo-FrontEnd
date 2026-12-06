@@ -1,4 +1,4 @@
-import {Measure, RecipeCount, RecipeKind} from '../domain/model/recipe.entity';
+import {Measure, RecipeCount, RecipeKind, RecipeOpening} from '../domain/model/recipe.entity';
 
 /** A measure as the API sends it; missing parts are zero. */
 export type MeasureResource = Partial<Measure>;
@@ -10,6 +10,7 @@ export interface RecipeResource {
   kind?: RecipeKind | null;
   name: string;
   leafCounts?: number[] | null;
+  opens?: RecipeOpening | null;
   profiles?: {productId: number; pieces: number; per?: RecipeCount | null; length: MeasureResource; cut?: string | null; purpose?: string | null}[] | null;
   glass: {panes: number; per?: RecipeCount | null; width: MeasureResource; height: MeasureResource; thicknessesMm?: number[] | null};
   glazing: {

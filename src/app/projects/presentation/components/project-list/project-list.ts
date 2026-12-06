@@ -4,6 +4,7 @@ import {MatIconModule} from '@angular/material/icon';
 import {TranslatePipe} from '@ngx-translate/core';
 import {QuoteProject} from '../../../../quoting/domain/model/quote-project.entity';
 import {measureIn, MeasureUnit} from '../../../application/projects.store';
+import {swingsLayout} from '../../../domain/model/recipe.entity';
 
 /**
  * The projects of a client listed one by one, like the glass cut list: each
@@ -28,4 +29,7 @@ export class ProjectList {
   readonly toQuote = output<void>();
 
   shown(mm: number): number { return measureIn(mm, this.unit()); }
+
+  /** A door's swinging leaves ("B") say nothing worth repeating in the list. */
+  swings(layout: string): boolean { return swingsLayout(layout); }
 }

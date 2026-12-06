@@ -20,8 +20,13 @@
     </div>
     <div class="ps-metric ps-metric--slate">
       <span class="ps-label">{{ 'projects.summary.leaves' | translate }}</span>
-      <span class="ps-value">{{ f.layout }}</span>
-      <span class="ps-foot">{{ 'projects.summary.leaves-foot' | translate: {sliding: f.sliding, fixed: f.fixed} }}</span>
+      @if (f.swing) {
+        <span class="ps-value">{{ f.count }}</span>
+        <span class="ps-foot">{{ 'projects.summary.leaves-swing' | translate: {count: f.count} }}</span>
+      } @else {
+        <span class="ps-value">{{ f.layout }}</span>
+        <span class="ps-foot">{{ 'projects.summary.leaves-foot' | translate: {sliding: f.sliding, fixed: f.fixed} }}</span>
+      }
     </div>
     <div class="ps-metric ps-metric--warm">
       <span class="ps-label">{{ 'projects.summary.per-m2' | translate }}</span>

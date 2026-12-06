@@ -37,7 +37,8 @@ export function toQuoteProject(p: PricedProject, product: (id: number) => Produc
   const {glass, cuts, materials} = p.build;
   const {total} = p.result;
   return {
-    description: `${p.recipe.name} · ${p.seriesName} · ${layout} · ${p.widthMm} × ${p.heightMm} mm · ${glassName}`,
+    // A door's swinging leaf ("B") adds nothing to the description.
+    description: [p.recipe.name, p.seriesName, ...(p.recipe.opens === 'SWING' ? [] : [layout]), `${p.widthMm} × ${p.heightMm} mm`, glassName].join(' · '),
     quantity: p.units,
     // The price of one unit, already up to the next 10 céntimos: unit price × units is the project's total.
     unitPrice: total / p.units,

@@ -14,6 +14,7 @@ export function toRecipe(r: RecipeResource): Recipe {
   return {
     id: r.id, seriesId: r.seriesId, kind: r.kind && RECIPE_KINDS.includes(r.kind) ? r.kind : 'WINDOW', name: r.name,
     leafCounts: r.leafCounts?.length ? r.leafCounts : [2],
+    opens: r.opens === 'SWING' ? 'SWING' : 'SLIDE',
     profiles: (r.profiles ?? []).map(p => ({
       productId: p.productId, pieces: p.pieces, per: per(p.per), length: toMeasure(p.length), cut: p.cut ?? '90°', purpose: p.purpose ?? '',
     })),
