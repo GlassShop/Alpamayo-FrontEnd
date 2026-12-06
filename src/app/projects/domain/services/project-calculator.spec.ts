@@ -53,6 +53,27 @@ const window150x120: ProjectInput = {widthMm: 1500, heightMm: 1200, leaves: ['C'
 const line = (materials: ProjectMaterial[], productId: number | null) => materials.find(m => m.productId === productId)!;
 
 describe('calculateProject', () => {
+  it('puts a piece that depends on the height only in its range, like the arm of a projecting window', () => {
+    const arm = (productId: number, range: {overHeightMm?: number; upToHeightMm?: number}) =>
+      ({productId, quantity: 1, per: 'LEAF' as const, meters: null, purpose: 'Brazo', ...range});
+    const awning: Recipe = {...serie25, leafCounts: [1, 2], opens: 'PROJECT', hardware: [arm(508, {upToHeightMm: 600}), arm(335, {overHeightMm: 600, upToHeightMm: 1000}), arm(529, {overHeightMm: 1000})]};
+    const armsAt = (heightMm: number) => calculateProject(awning, {...window150x120, heightMm, leaves: ['P']}, find, DEFAULT_PROJECT_SETTINGS)
+      .result!.materials.filter(m => m.kind === 'HARDWARE').map(m => m.productId);
+    expect(armsAt(600)).toEqual([508]);
+    expect(armsAt(601)).toEqual([335]);
+    expect(armsAt(1000)).toEqual([335]);
+    expect(armsAt(1200)).toEqual([529]);
+  });
+
+  it('counts the metres of a gasket once per projecting leaf', () => {
+    const gasket: Recipe = {...serie25, leafCounts: [1, 2, 3], opens: 'PROJECT', hardware: [
+      {productId: 494, quantity: null, per: 'PROJECTING_LEAF', meters: measure({perWidth: 4, perLeafHeight: 4, splitByLeaves: true}), purpose: 'Burlete'}]};
+    // 3 leaves of 3000 × 1000, the two at the sides project: each leaf is 4 × 1000 + 4 × 1000 = 8 m.
+    const {result} = calculateProject(gasket, {...window150x120, widthMm: 3000, heightMm: 1000, leaves: ['P', 'F', 'P']}, find, DEFAULT_PROJECT_SETTINGS);
+    expect(line(result!.materials, 494).quantity).toBe(16);
+  });
+
+
   it('cuts every profile with the formulas of the plan', () => {
     const {result} = calculateProject(serie25, window150x120, find, DEFAULT_PROJECT_SETTINGS);
     expect(result!.cuts.map(c => [c.productId, c.pieces, c.lengthMm])).toEqual([

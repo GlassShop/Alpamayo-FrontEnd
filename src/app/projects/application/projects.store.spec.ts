@@ -115,6 +115,19 @@ describe('ProjectsStore', () => {
     expect(store.draft().leaves).toEqual(['F', 'F']);
   });
 
+  it('starts a projecting window fixed and lets the seller mark which leaves project', () => {
+    load([recipe, {...recipe, id: 3, name: 'Ventana proyectante', leafCounts: [1, 2, 3], opens: 'PROJECT'}]);
+    store.choose(6, 'WINDOW');
+    store.update({recipeId: 3});
+    expect(store.draft().leaves).toEqual(['F', 'F']);
+    store.toggleLeaf(1);
+    expect(store.draft().leaves).toEqual(['F', 'P']);
+    store.setLeafCount(3);
+    expect(store.draft().leaves).toEqual(['F', 'P', 'F']);
+    store.toggleLeaf(1);
+    expect(store.draft().leaves).toEqual(['F', 'F', 'F']);
+  });
+
   it('puts a listed project back in the form to correct it, until a new one starts', () => {
     const draft = {recipeId: 1, widthMm: 1500, heightMm: 1200, leaves: ['F', 'C'] as ('F' | 'C')[], units: 2, glassTypeId: 18, extraSiliconeTubes: 0};
     store.startEditing(7, draft);

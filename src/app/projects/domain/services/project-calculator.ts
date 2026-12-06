@@ -228,9 +228,11 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
   materials.push(byMeters('GLAZING', glazing.productId, product(glazing.productId), glazingMeters, glazing.purpose ?? recipe.glazing.purpose));
 
   for (const h of recipe.hardware) {
+    // A piece that depends on the height (the arm of a projecting window) goes only in its range.
+    if (opening.heightMm <= (h.overHeightMm ?? 0) || opening.heightMm > (h.upToHeightMm ?? Infinity)) continue;
     const item = product(h.productId);
     if (h.meters) {
-      materials.push(byMeters('HARDWARE', h.productId, item, roundTo(measureMm(h.meters, opening) / 1000 * units, 4), h.purpose));
+      materials.push(byMeters('HARDWARE', h.productId, item, roundTo(measureMm(h.meters, opening) / 1000 * countOf(h.per, leaves) * units, 4), h.purpose));
       continue;
     }
     // Fixed leaves take no rollers, guides nor locks: a line per sliding leaf may be zero.

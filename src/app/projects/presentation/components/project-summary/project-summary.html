@@ -25,7 +25,7 @@
         <span class="ps-foot">{{ 'projects.summary.leaves-swing' | translate: {count: f.count} }}</span>
       } @else {
         <span class="ps-value">{{ f.layout }}</span>
-        <span class="ps-foot">{{ 'projects.summary.leaves-foot' | translate: {sliding: f.sliding, fixed: f.fixed} }}</span>
+        <span class="ps-foot">{{ (f.projecting ? 'projects.summary.leaves-foot-project' : 'projects.summary.leaves-foot') | translate: {sliding: f.sliding, projecting: f.projecting, fixed: f.fixed} }}</span>
       }
     </div>
     <div class="ps-metric ps-metric--warm">

@@ -1,7 +1,7 @@
 import {computed, inject, Injectable, signal} from '@angular/core';
 import {forkJoin} from 'rxjs';
 import {ProjectsApi} from '../infrastructure/projects-api';
-import {Leaf, Recipe, RecipeKind} from '../domain/model/recipe.entity';
+import {Leaf, OPENING_LEAF, Recipe, RecipeKind} from '../domain/model/recipe.entity';
 import {DEFAULT_PROJECT_SETTINGS, PROJECT_PERCENTS, ProjectSettings} from '../domain/model/project-settings.entity';
 import {billedMm, calculateProject, ProjectOutcome} from '../domain/services/project-calculator';
 import {ProductsStore} from '../../catalog/application/products.store';
@@ -37,15 +37,15 @@ const EMPTY_DRAFT: ProjectDraft = {recipeId: null, widthMm: null, heightMm: null
 /** All fixed leaves: what a new window starts with; the seller then marks the ones that slide. */
 const fixed = (count: number): Leaf[] => Array.from({length: count}, () => 'F');
 
-/** The leaves a model starts with: all fixed when they slide, all swinging ("B") in a door. */
+/** The leaves a model starts with: all fixed (the seller marks the ones that slide or project), all swinging ("B") in a door. */
 function startLeaves(recipe: Recipe, count = recipe.leafCounts[0]): Leaf[] {
   return recipe.opens === 'SWING' ? Array.from({length: count}, () => 'B') : fixed(count);
 }
 
 /** Whether the leaves fit the model: a number it is made with, and the kind of leaf it opens with. */
 function fits(recipe: Recipe, leaves: readonly Leaf[]): boolean {
-  const swing = recipe.opens === 'SWING';
-  return recipe.leafCounts.includes(leaves.length) && leaves.every(l => (l === 'B') === swing);
+  const moving = OPENING_LEAF[recipe.opens];
+  return recipe.leafCounts.includes(leaves.length) && leaves.every(l => l === moving || (moving !== 'B' && l === 'F'));
 }
 
 /**
@@ -176,10 +176,12 @@ export class ProjectsStore {
     this.draftSignal.update(d => ({...d, leaves: Array.from({length: count}, (_, i) => d.leaves[i] ?? 'F')}));
   }
 
-  /** Turns a leaf from sliding to fixed, or back; a door's leaves always swing. */
+  /** Turns a leaf from sliding (or projecting) to fixed, or back; a door's leaves always swing. */
   toggleLeaf(index: number): void {
-    if (this.recipe()?.opens === 'SWING') return;
-    this.draftSignal.update(d => ({...d, leaves: d.leaves.map((leaf, i) => i === index ? (leaf === 'C' ? 'F' : 'C') : leaf)}));
+    const opens = this.recipe()?.opens;
+    if (!opens || opens === 'SWING') return;
+    const moving = OPENING_LEAF[opens];
+    this.draftSignal.update(d => ({...d, leaves: d.leaves.map((leaf, i) => i === index ? (leaf === moving ? 'F' : moving) : leaf)}));
   }
 
   /** Changes what the seller typed; another model drops a glass or a number of leaves the new one does not take. */

@@ -18,7 +18,7 @@ export interface RecipeResource {
     purpose?: string | null;
     byThickness?: {thicknessMm: number; productId: number; purpose?: string | null}[] | null;
   };
-  hardware?: {productId: number; quantity?: number | null; per?: RecipeCount | null; meters?: MeasureResource | null; purpose?: string | null}[] | null;
+  hardware?: {productId: number; quantity?: number | null; per?: RecipeCount | null; meters?: MeasureResource | null; purpose?: string | null; overHeightMm?: number | null; upToHeightMm?: number | null}[] | null;
   siliconeProductId?: number | null;
 }
 

@@ -8,7 +8,7 @@
       <span aria-current="page">{{ ('projects.kind.' + (kind() ?? 'WINDOW')) | translate }}</span>
     </nav>
     <h1 class="al-page-title">{{ seriesName() }} · {{ ('projects.kind.' + (kind() ?? 'WINDOW')) | translate }}</h1>
-    <p class="al-page-subtitle">{{ (store.recipe()?.opens === 'SWING' ? 'projects.subtitle-swing' : 'projects.subtitle') | translate }}</p>
+    <p class="al-page-subtitle">{{ (store.recipe()?.opens !== 'SLIDE' ? 'projects.subtitle-swing' : 'projects.subtitle') | translate }}</p>
   </div>
 </header>
 
@@ -52,7 +52,8 @@
 
       @if (store.recipe(); as recipe) {
         <!-- A door's leaf always swings: nothing to choose. -->
-        @if (recipe.opens === 'SLIDE') {
+        @if (recipe.opens !== 'SWING') {
+          @let pj = recipe.opens === 'PROJECT' ? '-P' : '';
           <fieldset class="pq-leaves">
             <legend class="al-label">{{ 'projects.leaves.count' | translate }}</legend>
             <div class="pq-stepper">
@@ -64,16 +65,16 @@
                       [disabled]="store.draft().leaves.length >= maxLeaves()" [attr.aria-label]="'projects.leaves.more' | translate"><mat-icon>add</mat-icon></button>
               <span class="al-hint">{{ 'projects.leaves.range' | translate: {min: minLeaves(), max: maxLeaves()} }}</span>
             </div>
-            <div class="pq-panels" [class.pq-panels--many]="store.draft().leaves.length > 4" [attr.aria-label]="'projects.leaves.title' | translate: {layout: leavesText()}">
+            <div class="pq-panels" [class.pq-panels--many]="store.draft().leaves.length > 3" [attr.aria-label]="'projects.leaves.title' | translate: {layout: leavesText()}">
               @for (leaf of store.draft().leaves; track $index) {
                 <button type="button" class="pq-panel" [class.pq-panel--fixed]="leaf === 'F'" [attr.aria-pressed]="leaf === 'F'"
-                        [attr.aria-label]="('projects.leaves.leaf-' + leaf) | translate: {n: $index + 1}" (click)="store.toggleLeaf($index)">
-                  <mat-icon aria-hidden="true">{{ leaf === 'F' ? 'lock' : 'swap_horiz' }}</mat-icon>
+                        [attr.aria-label]="('projects.leaves.leaf-' + leaf + pj) | translate: {n: $index + 1}" (click)="store.toggleLeaf($index)">
+                  <mat-icon aria-hidden="true">{{ leaf === 'F' ? 'lock' : leaf === 'P' ? 'open_in_full' : 'swap_horiz' }}</mat-icon>
                   <span>{{ ('projects.leaves.' + leaf) | translate }}</span>
                 </button>
               }
             </div>
-            <p class="al-hint">{{ 'projects.leaves.hint' | translate: {layout: leavesText()} }}</p>
+            <p class="al-hint">{{ ('projects.leaves.hint' + pj) | translate: {layout: leavesText()} }}</p>
           </fieldset>
         }
       }

@@ -2,7 +2,7 @@ import {measure, Recipe, RECIPE_KINDS, RecipeCount} from '../domain/model/recipe
 import {DEFAULT_PROJECT_SETTINGS, PROJECT_PERCENTS, ProjectSettings} from '../domain/model/project-settings.entity';
 import {MeasureResource, ProjectSettingsResource, RecipeResource} from './projects-response';
 
-const COUNTS: readonly RecipeCount[] = ['WINDOW', 'LEAF', 'SLIDING_LEAF', 'JOINT'];
+const COUNTS: readonly RecipeCount[] = ['WINDOW', 'LEAF', 'SLIDING_LEAF', 'PROJECTING_LEAF', 'JOINT'];
 const per = (value: RecipeCount | null | undefined): RecipeCount => value && COUNTS.includes(value) ? value : 'WINDOW';
 const toMeasure = (m: MeasureResource | null | undefined) => measure({
   perWidth: Number(m?.perWidth ?? 0), perHeight: Number(m?.perHeight ?? 0), plusMm: Number(m?.plusMm ?? 0),
@@ -14,7 +14,7 @@ export function toRecipe(r: RecipeResource): Recipe {
   return {
     id: r.id, seriesId: r.seriesId, kind: r.kind && RECIPE_KINDS.includes(r.kind) ? r.kind : 'WINDOW', name: r.name,
     leafCounts: r.leafCounts?.length ? r.leafCounts : [2],
-    opens: r.opens === 'SWING' ? 'SWING' : 'SLIDE',
+    opens: r.opens === 'SWING' || r.opens === 'PROJECT' ? r.opens : 'SLIDE',
     profiles: (r.profiles ?? []).map(p => ({
       productId: p.productId, pieces: p.pieces, per: per(p.per), length: toMeasure(p.length), cut: p.cut ?? '90°', purpose: p.purpose ?? '',
     })),
@@ -28,6 +28,7 @@ export function toRecipe(r: RecipeResource): Recipe {
     },
     hardware: (r.hardware ?? []).map(h => ({
       productId: h.productId, quantity: h.quantity ?? null, per: per(h.per), meters: h.meters ? toMeasure(h.meters) : null, purpose: h.purpose ?? '',
+      overHeightMm: h.overHeightMm ?? null, upToHeightMm: h.upToHeightMm ?? null,
     })),
     siliconeProductId: r.siliconeProductId ?? null,
   };
