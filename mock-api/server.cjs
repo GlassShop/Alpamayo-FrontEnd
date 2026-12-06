@@ -130,6 +130,8 @@ const PROJECT_PRODUCTS = [
     ['', 'Burlete cuña EPDM 3mm'],
     ['', 'Burlete cuña EPDM 4mm'],
     ['', 'Burlete honguito EPDM'],
+    ['', 'Cinta Norton (cinta estructural)'],
+    ['', 'Backer rod'],
     ['', 'Burlete base junquillo EPDM'],
   ].map(([code, name]) => ({category: 'ACCESSORY', code, name, saleUnit: 'ROLL'})),
   // Hardware, by the piece
@@ -158,6 +160,8 @@ const PROJECT_PRODUCTS = [
     ['TOR8x1"CPPH', 'Tornillo flat de 8x1"'],
     ['TOR8x1"CBPH', 'Tornillo pan de 8 x 1"'],
     ['TOR8x1/2"CPPH', 'Tornillo flat de 8x1/2"'],
+    ['', 'Perno expansivo'],
+    ['', 'Perno hexagonal'],
   ].map(([code, name]) => ({category: 'ACCESSORY', code, name})),
 ];
 
@@ -188,9 +192,15 @@ function addProjectCatalog(data, nextIn) {
       if (list) data.prices.push({id: nextIn(data.prices), glassTypeId: glass.id, priceListId: list.id, pricePerSqFt});
     }
   }
+  // Structural silicone is sold by the tube like the silicone; the CEO sets how many metres one tube seals.
+  if (!data.products.some(x => x.category === 'ACCESSORY' && lower(x.name) === 'silicona estructural')) {
+    data.products.push({id: nextIn(data.products), category: 'ACCESSORY', code: '', name: 'Silicona estructural', seriesId: null, brand: '', weightClass: null, glassTypeId: null, widthCm: null, heightCm: null, saleUnit: 'TUBE', rollMeters: 8, publicPrice: null});
+  }
   // Silicone is sold by the tube; the CEO sets how many metres one tube seals.
   for (const p of data.products) {
     if (p.category === 'ACCESSORY' && lower(p.name) === 'silicona' && !p.saleUnit) Object.assign(p, {saleUnit: 'TUBE', rollMeters: null});
+    // The structural silicone of the curtain wall: a tube seals about 8 m until the CEO says otherwise.
+    if (p.category === 'ACCESSORY' && lower(p.name) === 'silicona estructural' && !p.saleUnit) Object.assign(p, {saleUnit: 'TUBE', rollMeters: 8});
   }
   // Recipes live here until the CEO can edit them in the app: rebuilt on every start.
   data.recipes = PROJECT_RECIPES.map((recipe, i) => projectRecipe(data, recipe, i + 1));
@@ -470,6 +480,55 @@ const SERIE_71_DOOR = {
   ],
   silicone: 'Silicona',
 };
+// Serie 45 (plan "Muro Cortina Serie Básica 45"): a wall of columns × rows of cells, each fixed or
+// projecting. The plan has profiles and sections but no table of cuts, so the pieces are counted from
+// the geometry of the grid, agreed with the shop as a first proposal: a mullion 4501 on every line of
+// columns, a transom 4502 on every line of rows between them, each pane 12 mm smaller than its cell (the
+// plan's sealed joint) held with the marco 4505, Norton tape, structural silicone and a DC gasket round
+// it, the joints sealed with silicone and a backer rod, and anchors with bolts at the ends of the
+// mullions. A projecting cell has a marco 4209 and a nave 4225 (Serie 42), a handle and an arm by the
+// height of one row. w = B ÷ columns and h = A ÷ rows are the width and height of a cell.
+const W = (plusMm = 0) => M({perWidth: 1, byColumns: true, plusMm});
+const H = (plusMm = 0) => M({perHeight: 1, byRows: true, plusMm});
+const CELL_PERIMETER = M({perWidth: 2, byColumns: true, perHeight: 2, byRows: true, plusMm: -48}); // 2 × (w − 12) + 2 × (h − 12)
+const WALL_ARM = (name, extra) => ({name, brand: 'Fermax', quantity: 1, per: 'PROJECTING_LEAF', purpose: 'Brazo que abre la celda hacia afuera', ...extra});
+const SERIE_45_WALL = {
+  series: 'Serie 45', kind: 'WALL', name: 'Muro cortina', leafCounts: Array.from({length: 100}, (_, i) => i + 1), opens: 'PROJECT', grid: {maxColumns: 10, maxRows: 10},
+  profiles: [
+    {code: '4501', pieces: 1, per: 'COLUMN_LINE', length: A(1), cut: '90° - 90°', purpose: 'Montante vertical en cada línea de columnas'},
+    {code: '4502', pieces: 1, per: 'ROW_LINE', length: W(-44.45), cut: '90° - 90°', purpose: 'Travesaño entre dos montantes en cada línea de filas'},
+    {code: '4503', pieces: 1, per: 'COLUMN_LINE', length: A(1), cut: '90° - 90°', purpose: 'Clip que sujeta el vidrio a cada montante'},
+    {code: '4504', pieces: 1, per: 'ROW_LINE', length: W(-44.45), cut: '90° - 90°', purpose: 'Clip que sujeta el vidrio a cada travesaño'},
+    {code: '4505', pieces: 2, per: 'CELL', length: W(-12), cut: '45° - 135°', purpose: 'Marco del vidrio: arriba y abajo de cada celda'},
+    {code: '4505', pieces: 2, per: 'CELL', length: H(-12), cut: '45° - 135°', purpose: 'Marco del vidrio: costados de cada celda'},
+    {code: '4506', pieces: 2, per: 'COLUMN_LINE', length: M({plusMm: 100}), cut: '90° - 90°', purpose: 'Anclajes arriba y abajo de cada montante'},
+    {code: '4209', inSeries: 'Serie 42', pieces: 2, per: 'PROJECTING_LEAF', length: W(-12), cut: '45° - 135°', purpose: 'Marco de la celda que abre: arriba y abajo'},
+    {code: '4209', inSeries: 'Serie 42', pieces: 2, per: 'PROJECTING_LEAF', length: H(-12), cut: '45° - 135°', purpose: 'Marco de la celda que abre: costados'},
+    {code: '4225', inSeries: 'Serie 42', pieces: 2, per: 'PROJECTING_LEAF', length: W(-30), cut: '45° - 135°', purpose: 'Nave de la celda que abre: arriba y abajo'},
+    {code: '4225', inSeries: 'Serie 42', pieces: 2, per: 'PROJECTING_LEAF', length: H(-30), cut: '45° - 135°', purpose: 'Nave de la celda que abre: costados'},
+  ],
+  glass: {panes: 1, per: 'CELL', width: W(-12), height: H(-12), thicknessesMm: [6, 8]},
+  glazing: {
+    per: 'CELL', meters: CELL_PERIMETER, purpose: 'Cinta que pega el vidrio al marco, por su contorno',
+    byThickness: [{thicknessMm: 6, name: 'Cinta Norton (cinta estructural)'}, {thicknessMm: 8, name: 'Cinta Norton (cinta estructural)'}],
+  },
+  hardware: [
+    {name: 'Silicona estructural', per: 'CELL', meters: CELL_PERIMETER, purpose: 'Pega el vidrio, por su contorno'},
+    {name: 'Burlete DC negro (Serie 3831)', per: 'CELL', meters: M({perWidth: 4, byColumns: true, perHeight: 4, byRows: true, plusMm: -96}), purpose: 'Burlete doble contacto a los dos lados del vidrio'},
+    {name: 'Silicona', per: 'COLUMN_LINE', meters: A(1), purpose: 'Sello de las juntas verticales entre vidrios'},
+    {name: 'Silicona', per: 'ROW_LINE', meters: W(), purpose: 'Sello de las juntas horizontales entre vidrios'},
+    {name: 'Backer rod', per: 'COLUMN_LINE', meters: A(1), purpose: 'Respaldo de las juntas verticales'},
+    {name: 'Backer rod', per: 'ROW_LINE', meters: W(), purpose: 'Respaldo de las juntas horizontales'},
+    {name: 'Perno expansivo', quantity: 4, per: 'COLUMN_LINE', purpose: 'Fijan los anclajes a la losa'},
+    {name: 'Perno hexagonal', quantity: 4, per: 'COLUMN_LINE', purpose: 'Unen los anclajes al montante'},
+    {name: 'Manija proyectante', brand: 'Fermax', quantity: 1, per: 'PROJECTING_LEAF', purpose: 'Manija de la celda que abre'},
+    WALL_ARM('Brazo proyectante de 40 cm', {upToHeightMm: 600}),
+    WALL_ARM('Brazo proyectante de 60 cm', {overHeightMm: 600, upToHeightMm: 1000}),
+    WALL_ARM('Brazo proyectante de 90 cm', {overHeightMm: 1000}),
+    {name: 'Esc. expansiva 38.2x9.5 cod 4209/4225', quantity: 4, per: 'PROJECTING_LEAF', purpose: 'Escuadras que arman el marco de la celda que abre'},
+  ],
+  silicone: 'Silicona',
+};
 const PROJECT_RECIPES = [{
   ...SERIE_25_SLIDING, kind: 'WINDOW', name: 'Ventana corrediza',
   glass: glassPanes([4, 5.5, 6]),
@@ -490,7 +549,7 @@ const PROJECT_RECIPES = [{
   },
 },
 // New recipes go at the end: a recipe's id is its place in this list, and saved sheets keep it.
-SERIE_20_WINDOW, SERIE_35_DOOR, SERIE_42_WINDOW, SERIE_3831_WINDOW, SERIE_80_MAMPARA, SERIE_62_WINDOW, SERIE_71_DOOR];
+SERIE_20_WINDOW, SERIE_35_DOOR, SERIE_42_WINDOW, SERIE_3831_WINDOW, SERIE_80_MAMPARA, SERIE_62_WINDOW, SERIE_71_DOOR, SERIE_45_WALL];
 
 function projectRecipe(data, {series, code, silicone, profiles, glazing, hardware, closures = [], ...recipe}, id) {
   const lower = (v) => String(v ?? '').trim().toLowerCase();
@@ -500,7 +559,8 @@ function projectRecipe(data, {series, code, silicone, profiles, glazing, hardwar
     && (code ? lower(p.code) === lower(code) : lower(p.name) === lower(name)))?.id ?? null;
   return {
     id, seriesId, ...recipe,
-    profiles: profiles.map(({code, ...line}) => ({productId: find({code}, seriesId), ...line})),
+    // A profile of another series (the projecting cells of the curtain wall use the Serie 42's) names it in `inSeries`.
+    profiles: profiles.map(({code, inSeries, ...line}) => ({productId: find({code}, inSeries ? data.series.find(s => lower(s.name) === lower(inSeries))?.id ?? null : seriesId), ...line})),
     glazing: {...glazing, byThickness: glazing.byThickness.map(({name, ...line}) => ({productId: find({name}), purpose: null, ...line}))},
     hardware: hardware.map(({code, name, brand, ...line}) => ({productId: find({code, name, brand}), quantity: null, per: 'WINDOW', meters: null, ...line})),
     siliconeProductId: find({name: silicone}),
