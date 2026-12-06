@@ -145,15 +145,20 @@
       </section>
     } @else if (store.loading()) {
       <section class="al-card al-empty"><p>{{ 'common.loading' | translate }}</p></section>
-    } @else if (problem(); as problem) {
-      <div class="al-alert al-alert--info" role="status"><mat-icon>info</mat-icon><span>{{ ('projects.problem.' + problem) | translate }}</span></div>
-    } @else if (result(); as r) {
-      <app-project-summary [result]="r" [thicknessMm]="glass()?.thicknessMm ?? 0" [units]="store.draft().units" [kind]="kind() ?? 'WINDOW'">
-        @if (r.missingPrices) {
+    } @else {
+      <!-- Always there, like the glass quoter's summary: it fills in as the seller types. -->
+      @let r = result();
+      <app-project-summary [result]="r" [widthMm]="store.draft().widthMm" [heightMm]="store.draft().heightMm" [leaves]="store.draft().leaves"
+                           [units]="store.draft().units" [unit]="store.measureUnit()" [kind]="kind() ?? 'WINDOW'">
+        @if (!r) {
+          <p class="al-alert al-alert--info pq-missing" role="status">
+            <mat-icon>info</mat-icon>{{ (problem() ? 'projects.problem.' + problem() : 'projects.empty') | translate }}
+          </p>
+        } @else if (r.missingPrices) {
           <p class="al-alert al-alert--error pq-missing"><mat-icon>warning</mat-icon>{{ 'projects.total.missing' | translate: {count: r.missingPrices} }}</p>
         }
         <div class="pq-add">
-          <button type="button" class="al-btn al-btn--primary" (click)="addToList()" [disabled]="r.missingPrices > 0">
+          <button type="button" class="al-btn al-btn--primary" (click)="addToList()" [disabled]="!r || r.missingPrices > 0">
             <mat-icon>{{ editing() ? 'check' : 'playlist_add' }}</mat-icon>{{ (editing() ? 'projects.list.save' : 'projects.list.add') | translate }}
           </button>
           @if (editing()) {
@@ -162,7 +167,7 @@
             <span class="al-hint">{{ 'projects.list.add-hint' | translate }}</span>
           }
         </div>
-        @if (isCeo) {
+        @if (isCeo && r) {
           <dl class="pq-breakdown">
             <div><dt>{{ 'projects.total.materials' | translate }}</dt><dd>S/ {{ r.materialsTotal | number:'1.2-2' }}</dd></div>
             <div><dt>{{ 'projects.total.risk' | translate: {percent: store.settings().riskPercent} }}</dt><dd>S/ {{ r.risk | number:'1.2-2' }}</dd></div>
@@ -172,12 +177,6 @@
           </dl>
         }
       </app-project-summary>
-
-    } @else {
-      <section class="al-card al-empty">
-        <mat-icon>straighten</mat-icon>
-        <p>{{ 'projects.empty' | translate }}</p>
-      </section>
     }
 
     <app-project-list [items]="list()" [total]="listTotal()" [editingId]="editing()?.id ?? null" [unit]="store.measureUnit()"

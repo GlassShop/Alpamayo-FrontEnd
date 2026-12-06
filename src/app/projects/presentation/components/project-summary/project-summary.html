@@ -1,4 +1,4 @@
-<section class="al-card ps" aria-live="polite" [attr.aria-label]="'projects.summary.title' | translate">
+<section class="al-card ps" [class.ps--empty]="!result()" aria-live="polite" [attr.aria-label]="'projects.summary.title' | translate">
   <div class="al-card-header">
     <h2 class="al-card-title"><mat-icon>analytics</mat-icon>{{ 'projects.summary.title' | translate }}</h2>
     @if (units() > 1) { <span class="ps-chip">{{ ('projects.summary.for.' + kind()) | translate: {count: units()} }}</span> }
@@ -7,28 +7,32 @@
   @let f = figures();
   <div class="ps-metrics">
     <div class="ps-metric ps-metric--primary">
-      <span class="ps-label">{{ 'projects.summary.glass' | translate }}</span>
-      <span class="ps-value">{{ f.areaM2 | number:'1.2-2' }} <small>m²</small></span>
-      <span class="ps-foot">{{ 'projects.summary.glass-foot' | translate: {feet: (f.squareFeet | number:'1.2-2'), panes: f.panes} }}</span>
+      <span class="ps-label">{{ 'projects.summary.area' | translate }}</span>
+      <span class="ps-value">{{ f.totalM2 | number:'1.2-2' }} <small>m²</small></span>
+      <span class="ps-foot">
+        @if (f.eachM2) {
+          {{ ('projects.summary.area-foot.' + kind()) | translate: {width: f.width, height: f.height, unit: unit(), each: (f.eachM2 | number:'1.2-2')} }}
+        } @else { {{ 'projects.summary.area-empty' | translate }} }
+      </span>
     </div>
     <div class="ps-metric ps-metric--slate">
-      <span class="ps-label">{{ 'projects.summary.weight' | translate }}</span>
-      <span class="ps-value">{{ f.weightKg | number:'1.1-1' }} <small>kg</small></span>
-      <span class="ps-foot">{{ 'quoting.summary.weight-hint' | translate }}</span>
+      <span class="ps-label">{{ 'projects.summary.leaves' | translate }}</span>
+      <span class="ps-value">{{ f.layout }}</span>
+      <span class="ps-foot">{{ 'projects.summary.leaves-foot' | translate: {sliding: f.sliding, fixed: f.fixed} }}</span>
     </div>
     <div class="ps-metric ps-metric--warm">
-      <span class="ps-label">{{ 'projects.summary.aluminium' | translate }}</span>
-      <span class="ps-value">{{ f.bars }} <small>{{ 'projects.summary.bars' | translate }}</small></span>
-      <span class="ps-foot">{{ 'projects.summary.aluminium-foot' | translate: {meters: (f.meters | number:'1.0-2'), profiles: f.profiles} }}</span>
+      <span class="ps-label">{{ 'projects.summary.per-m2' | translate }}</span>
+      <span class="ps-value">S/ {{ f.perM2 | number:'1.2-2' }}</span>
+      <span class="ps-foot">{{ 'projects.summary.per-m2-foot' | translate }}</span>
     </div>
     <div class="ps-total">
       <dl class="ps-lines">
-        <div><dt>{{ ('projects.total.per-unit.' + kind()) | translate }}</dt><dd>S/ {{ result().unitTotal | number:'1.2-2' }}</dd></div>
+        <div><dt>{{ ('projects.total.per-unit.' + kind()) | translate }}</dt><dd>S/ {{ money().unit | number:'1.2-2' }}</dd></div>
         <div><dt>{{ 'quoting.subtotal' | translate }}</dt><dd>S/ {{ money().subtotal | number:'1.2-2' }}</dd></div>
         <div><dt>{{ 'projects.summary.igv' | translate }}</dt><dd>S/ {{ money().igv | number:'1.2-2' }}</dd></div>
       </dl>
       <span class="ps-label">{{ 'projects.summary.total' | translate }}</span>
-      <span class="ps-total-value">S/ {{ result().total | number:'1.2-2' }}</span>
+      <span class="ps-total-value">S/ {{ money().total | number:'1.2-2' }}</span>
     </div>
   </div>
 

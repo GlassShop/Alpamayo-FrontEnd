@@ -19,6 +19,8 @@
 .ps-total .ps-label { text-align: right; }
 .ps-total-value { align-self: flex-end; white-space: nowrap; font-size: 2rem; font-weight: 800; letter-spacing: -.01em; color: var(--al-primary); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .ps-actions { padding: 0 24px 24px; }
+/* Before there is a price the figures are greyed, not hidden. */
+.ps--empty .ps-value, .ps--empty .ps-total-value { color: var(--al-text-muted); }
 .ps-actions:empty { display: none; }
 @media (max-width: 560px) {
   .ps-metrics { grid-template-columns: 1fr; gap: 20px; padding: 20px; }

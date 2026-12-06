@@ -21,7 +21,7 @@
 .pq-check { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
 .pq-form > .al-btn { align-self: flex-start; }
 
-.pq-missing { margin: 12px 0 0; }
+.pq-missing { margin: 0; }
 .pq-breakdown { margin: 16px 0 0; display: grid; gap: 6px; }
 .pq-breakdown > div { display: flex; justify-content: space-between; gap: 12px; }
 .pq-breakdown dt { color: var(--al-text-muted); }
