@@ -14,6 +14,9 @@
           {{ ('projects.summary.area-foot.' + kind()) | translate: {width: f.width, height: f.height, unit: unit(), each: (f.eachM2 | number:'1.2-2')} }}
         } @else { {{ 'projects.summary.area-empty' | translate }} }
       </span>
+      @if (f.billedWidth) {
+        <span class="ps-foot ps-billed">{{ 'projects.summary.billed' | translate: {width: f.billedWidth, height: f.billedHeight, unit: unit()} }}</span>
+      }
     </div>
     <div class="ps-metric ps-metric--slate">
       <span class="ps-label">{{ 'projects.summary.leaves' | translate }}</span>

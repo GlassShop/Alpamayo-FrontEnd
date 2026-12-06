@@ -10,6 +10,7 @@
 .ps-value { font-size: 1.75rem; font-weight: 700; color: var(--al-text); font-variant-numeric: tabular-nums; line-height: 1.2; }
 .ps-value small { font-size: 1rem; font-weight: 400; color: var(--al-text-muted); }
 .ps-foot { font-size: .75rem; color: var(--al-text-muted); }
+.ps-billed { color: var(--al-primary-strong); font-weight: 600; }
 .ps-total { display: flex; flex-direction: column; gap: 4px; padding: 16px; min-width: 0;
   background: var(--al-surface-muted); border: 1px solid var(--al-border); border-radius: var(--al-radius); }
 .ps-lines { margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--al-divider); display: grid; gap: 4px; font-size: .8125rem; }

@@ -9,7 +9,7 @@ import {measureIn, MeasureUnit} from '../../../application/projects.store';
 
 /**
  * Summary of the project being quoted, like the glass quoter's: the area of
- * the openings (width × height, not the materials), the leaves, the price per
+ * the openings as charged (width × height up to 5 cm, not the materials), the leaves, the price per
  * square metre, and the price: one unit, subtotal without IGV, IGV and total.
  * It is always there and fills in as the seller types. Whatever goes under it
  * (add to the list, the CEO's surcharges) is projected in.
@@ -23,8 +23,11 @@ import {measureIn, MeasureUnit} from '../../../application/projects.store';
 export class ProjectSummary {
   /** Null until the measures and the glass give a price: the prices stay at zero. */
   readonly result = input.required<ProjectResult | null>();
+  /** The real opening, as typed. */
   readonly widthMm = input.required<number | null>();
   readonly heightMm = input.required<number | null>();
+  /** The opening as it is charged: each side up to the next 5 cm. */
+  readonly billed = input<{widthMm: number; heightMm: number} | null>(null);
   readonly leaves = input.required<readonly Leaf[]>();
   readonly units = input.required<number>();
   /** The unit the seller types the measures in. */
@@ -41,13 +44,17 @@ export class ProjectSummary {
 
   readonly figures = computed(() => {
     const width = this.widthMm(), height = this.heightMm();
-    const eachM2 = width && height && width > 0 && height > 0 ? width * height / 1_000_000 : 0;
+    const billed = this.billed();
+    // The area is the one charged, so the price per m² matches it.
+    const eachM2 = billed && width && height && width > 0 && height > 0 ? billed.widthMm * billed.heightMm / 1_000_000 : 0;
+    const rounded = !!billed && (billed.widthMm !== width || billed.heightMm !== height);
     const totalM2 = eachM2 * this.units();
     const leaves = this.leaves();
     const total = this.money().total;
     return {
       eachM2, totalM2,
       width: width ? measureIn(width, this.unit()) : 0, height: height ? measureIn(height, this.unit()) : 0,
+      billedWidth: rounded ? measureIn(billed.widthMm, this.unit()) : null, billedHeight: rounded ? measureIn(billed.heightMm, this.unit()) : null,
       layout: leavesLabel(leaves),
       sliding: leaves.filter(l => l === 'C').length, fixed: leaves.filter(l => l === 'F').length,
       perM2: totalM2 > 0 && total > 0 ? roundMoney(total / totalM2) : 0,

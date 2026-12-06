@@ -11,12 +11,8 @@
       <thead>
         <tr>
           <th>{{ 'projects.materials.material' | translate }}</th>
-          @if (units() > 1) {
-            <th class="al-num">{{ ('projects.materials.each.' + sheet().kind) | translate }}</th>
-            <th class="al-num">{{ ('projects.materials.all.' + sheet().kind) | translate: {count: units()} }}</th>
-          } @else {
-            <th class="al-num">{{ 'projects.materials.quantity' | translate }}</th>
-          }
+          <th class="al-num">{{ ('projects.materials.each.' + sheet().kind) | translate }}</th>
+          <th class="al-num">{{ ('projects.materials.all.' + sheet().kind) | translate: {count: units()} }}</th>
           <th>{{ 'projects.materials.why' | translate }}</th>
         </tr>
       </thead>
@@ -24,13 +20,11 @@
         @for (m of sheet().materials; track $index) {
           <tr>
             <td class="pb-name">{{ m.name }}</td>
-            @if (units() > 1) {
-              <td class="al-num pb-qty">
-                @if (perUnit(m); as each) {
-                  {{ quantityKey(m) | translate: {quantity: (each | number:digits(m))} }}
-                } @else { — }
-              </td>
-            }
+            <td class="al-num pb-qty">
+              @if (perUnit(m); as each) {
+                {{ quantityKey(m) | translate: {quantity: (each | number:digits(m))} }}
+              } @else { — }
+            </td>
             <td class="al-num pb-qty">
               @if (m.bars) {
                 <strong>{{ 'projects.quantity.BARS' | translate: {count: m.bars} }}</strong>

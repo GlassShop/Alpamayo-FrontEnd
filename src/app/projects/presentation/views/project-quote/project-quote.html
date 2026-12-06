@@ -148,7 +148,7 @@
     } @else {
       <!-- Always there, like the glass quoter's summary: it fills in as the seller types. -->
       @let r = result();
-      <app-project-summary [result]="r" [widthMm]="store.draft().widthMm" [heightMm]="store.draft().heightMm" [leaves]="store.draft().leaves"
+      <app-project-summary [result]="r" [widthMm]="store.draft().widthMm" [heightMm]="store.draft().heightMm" [leaves]="store.draft().leaves" [billed]="store.billedSize()"
                            [units]="store.draft().units" [unit]="store.measureUnit()" [kind]="kind() ?? 'WINDOW'">
         @if (!r) {
           <p class="al-alert al-alert--info pq-missing" role="status">
@@ -173,6 +173,9 @@
             <div><dt>{{ 'projects.total.risk' | translate: {percent: store.settings().riskPercent} }}</dt><dd>S/ {{ r.risk | number:'1.2-2' }}</dd></div>
             <div><dt>{{ 'projects.total.labor' | translate: {percent: store.settings().laborPercent} }}</dt><dd>S/ {{ r.labor | number:'1.2-2' }}</dd></div>
             <div><dt>{{ 'projects.total.profit' | translate: {percent: store.settings().profitPercent} }}</dt><dd>S/ {{ r.profit | number:'1.2-2' }}</dd></div>
+            @if (r.rounding) {
+              <div><dt>{{ 'projects.total.rounding' | translate }}</dt><dd>S/ {{ r.rounding | number:'1.2-2' }}</dd></div>
+            }
             <div class="pq-breakdown-total"><dt>{{ 'projects.total.total' | translate }}</dt><dd>S/ {{ r.total | number:'1.2-2' }}</dd></div>
           </dl>
         }
