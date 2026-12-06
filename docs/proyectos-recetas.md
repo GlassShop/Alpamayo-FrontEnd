@@ -42,10 +42,10 @@ Todas las cantidades de abajo son **por ventana**; al final se multiplican por *
 - **Mano de obra:** el trabajo del técnico.
 - **Utilidad:** la ganancia de la vidriería.
 
-### Medidas
-- El Excel redondea ancho y alto **al múltiplo de 5 más cercano** (213 → 215, 212 → 210).
-- ⚠️ El cotizador de vidrios redondea **siempre hacia arriba** (212 → 215). Propongo usar la misma regla en los dos, **hacia arriba**.
-- ⚠️ El vidrio se calcula con la **medida completa de la ventana** (A × H), sin descontar el marco. Así está en el Excel; conviene confirmarlo.
+### Medidas y precio (decidido el 5 dic 2026)
+- **Para el precio**, el ancho y el alto se redondean **hacia arriba al siguiente múltiplo de 5 cm**, igual que en Cotizar vidrios: 123.3 × 122 cm se cobra como **125 × 125 cm**.
+- **La ficha del taller** usa las **medidas reales** (123.3 × 122 cm): los cortes, el vidrio y los materiales salen de ellas.
+- **El precio de cada ventana** se redondea **hacia arriba a los 10 céntimos**, así que siempre termina en un solo decimal: 1,223.23 → 1,223.30; 3,451.29 → 3,451.30; 403.12 → 403.20. El total es ese precio por la cantidad. El CEO ve en el desglose cuánto subió por el redondeo.
 
 ---
 
@@ -195,22 +195,35 @@ Ejemplo del Excel para comprobar: **A 200, H 220, Q 1, Ht 2, Hm 2**. Da material
 > ⚠️ **Error del Excel:** las garruchas, las guías y los cierres **no se multiplican por la cantidad Q**. Si cotizas 3 ventanas iguales, cobra garruchas para una sola. Lo corrijo.
 
 ### 2.2 Serie 20
-Igual a la 25, con sus códigos y **sin el perfil lateral 2510**.
 
-| Código | Perfil | Cuánto |
-| --- | --- | --- |
-| 2001 | Doble riel superior | A |
-| 2002 | Doble riel inferior | A |
-| 2004 | Cabezal corrediza | A |
-| 2005 | Zócalo | A |
-| 2011 | Traslape | H × Hm |
-| 2009 | Jamba | H × 2 |
+Sale del plano **"Ensamble Serie Básica 20"** (página 11 del PDF; los perfiles están en la 10), que trae **2 hojas corredizas**. Para más hojas y para las fijas se usan las mismas reglas que la Serie 25 (sección 1.1).
 
-**Accesorios:** burlete U-20 (2A + 2·H·Ht), garrucha 20 (2 × Hm), guía 20 (2 × Hm), felpa F10 (4A + 3·H·Ht), tornillos, tarugos y silicona como en la Serie 25.
+**Decidido el 5 dic 2026:**
+- **Solo ventana:** la Serie 20 no se usa para mamparas.
+- **Vidrio de 4, 5.5 o 6 mm:** el de 4 mm va con burlete negro p/4mm; el de 5.5 y el de 6 mm, con burlete p/6mm.
+- **Hojas:** de 2 a 8, cada una fija o corrediza, igual que la 25. Siempre doble riel.
 
-**Opciones:** cierre embutir 25-20 (1 × Hm) y/o cierre caracol 20 (1 × Hm).
+| Pieza | Plano (2 hojas) | Regla para n hojas | Ejemplo 2 hojas, B = 1500, A = 1200 |
+| --- | --- | --- | --- |
+| 2001 Riel superior | 1 × (B − 12) | Igual | 1 × 1488 |
+| 2002 Riel inferior | 1 × (B − 12) | Igual | 1 × 1488 |
+| 2009 Jamba | 2 × A | Igual | 2 × 1200 |
+| 2004 Zócalo sup. hoja (en el Catálogo: "Cabezal") | 2 × (B/2 − 1) | n × (B − 2·e) ÷ n | 2 × 749 |
+| 2005 Zócalo inf. hoja | 2 × (B/2 − 2) | n × (B − 4·e) ÷ n | 2 × 748 |
+| 2010 Parante hoja | 2 × (A − 28) | Igual: uno contra cada jamba | 2 × 1172 |
+| 2011 Traslapo | 2 × (A − 28) | 2·e × (A − 28) | 2 × 1172 |
+| Vidrio | 2 × (B/2 − 53) × (A − 102) | n paños de (zócalo sup. − 52) × (A − 102) | 2 × 697 × 1098 |
+| Burlete del vidrio | 4A + 2B | 2·n·A + 2B | 7.8 m |
+| Felpa F-10 China | 6A + 4B | 3·n·A + 4B | 13.2 m |
+| Guía superior 03 (Serie 20) | 4 | 2 × c | 4 |
+| Garrucha serie 20 | 4 | 2 × c | 4 |
+| Cierre automático MR625 | 2 | 1 × c | 2 |
+| Tornillo flat 8x1" (marco) | 8 | Igual | 8 |
+| Tornillo pan 8x1" (hojas) | 8 | 4 × n | 8 |
 
-> ⚠️ En la 25 el cierre va siempre; en la 20 es opcional. ¿Es así?
+- **Zócalos de la hoja:** con 2 hojas suman B − 2 (arriba) y B − 4 (abajo); como en la 25, esa diferencia se reparte en cada encuentro entre hojas.
+- **Vidrio:** en el plano, el paño mide 52 mm menos que el zócalo superior de su hoja (B/2 − 1 − 52 = B/2 − 53).
+- **Precios de prueba** (los cambia el CEO en el Catálogo): garrucha serie 20 S/ 5, guía superior 03 S/ 1.20 y felpa F-10 S/ 150 el rollo de 250 m.
 
 ### 2.3 Serie 80 (Hermetik)
 | Código | Perfil | Cuánto | Cuándo |
