@@ -1,7 +1,7 @@
 import {Product} from '../../../catalog/domain/model/product.entity';
 import {measure, Recipe} from '../model/recipe.entity';
 import {DEFAULT_PROJECT_SETTINGS} from '../model/project-settings.entity';
-import {barsForCuts, calculateProject, ProjectInput, ProjectMaterial} from './project-calculator';
+import {barsForCuts, billedMm, calculateProject, roundUpToTenth, ProjectInput, ProjectMaterial} from './project-calculator';
 
 /** Each leaf's share of the width plus the overlap at every joint, as in the plans: B/2 + 5 with 2 leaves. */
 const leafWidth = (perJointMm: number, plusMm = 0) => measure({perWidth: 1, perJointMm, splitByLeaves: true, plusMm});
@@ -94,7 +94,9 @@ describe('calculateProject', () => {
     expect(result!.glass.panes).toBe(6);
     expect(line(result!.materials, 335)).toMatchObject({quantity: 12, total: 36});
     expect(result!.materials.find(m => m.kind === 'SILICONE')).toMatchObject({quantity: 2, unit: 'TUBE', total: 36});
-    expect(result!.unitTotal).toBe(Math.round(result!.total / 3 * 100) / 100);
+    // The price of one window goes up to the next 10 céntimos and the total is 3 of them.
+    expect(Math.round(result!.unitTotal * 100) % 10).toBe(0);
+    expect(result!.total).toBe(Math.round(result!.unitTotal * 3 * 100) / 100);
   });
 
   it('adds risk, labour and profit on the materials', () => {
@@ -104,7 +106,19 @@ describe('calculateProject', () => {
     expect(r.materialsTotal).toBe(Math.round(r.materials.reduce((s, m) => s + m.total!, 0) * 100) / 100);
     expect(r.risk).toBe(Math.round(r.materialsTotal * 10) / 100);
     expect(r.profit).toBe(Math.round(r.materialsTotal * 15) / 100);
-    expect(r.total).toBeCloseTo(r.materialsTotal + r.risk + r.labor + r.profit, 2);
+    const exact = Math.round((r.materialsTotal + r.risk + r.labor + r.profit) * 100) / 100;
+    expect(r.total).toBe(Math.ceil(Math.round(exact * 1000) / 100) / 10);
+    expect(r.rounding).toBe(Math.round((r.total - exact) * 100) / 100);
+    expect(r.rounding).toBeGreaterThanOrEqual(0);
+    expect(r.rounding).toBeLessThan(0.1);
+  });
+
+  it('rounds the price of one unit up to the next 10 céntimos', () => {
+    expect([1223.23, 3451.29, 1223.3, 1223.31, 403.12, 1224, 0.1 + 0.2].map(roundUpToTenth)).toEqual([1223.3, 3451.3, 1223.3, 1223.4, 403.2, 1224, 0.3]);
+  });
+
+  it('charges the opening rounded up to the next 5 cm', () => {
+    expect([1233, 1220, 1200, 1201, 1250.0000001].map(billedMm)).toEqual([1250, 1250, 1200, 1250, 1250]);
   });
 
   it('leaves out of the totals, and counts, the materials still without price', () => {

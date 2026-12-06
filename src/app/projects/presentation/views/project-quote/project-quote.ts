@@ -68,8 +68,9 @@ export class ProjectQuote implements OnInit {
   /** Silicone for gaps in the wall: only when the seller ticks it. */
   readonly withSilicone = signal(this.store.draft().extraSiliconeTubes > 0);
 
-  readonly result = computed(() => this.store.outcome()?.result ?? null);
-  readonly problem = computed(() => this.store.outcome()?.problem ?? null);
+  /** The price, once both the charged and the real measures work for the recipe. */
+  readonly result = computed(() => this.store.sheetOutcome()?.result ? this.store.outcome()?.result ?? null : null);
+  readonly problem = computed(() => this.store.outcome()?.problem ?? this.store.sheetOutcome()?.problem ?? null);
   readonly glass = computed(() => this.catalog.glassTypes().find(g => g.id === this.store.draft().glassTypeId) ?? null);
 
   /** Models of this series and kind, e.g. "Ventana corrediza 2 hojas". */
@@ -136,12 +137,13 @@ export class ProjectQuote implements OnInit {
   addToList(): void {
     const recipe = this.store.recipe();
     const result = this.result();
+    const build = this.store.sheetOutcome()?.result;
     const glass = this.glass();
     const draft = this.store.draft();
-    if (!recipe || !result || !glass || result.missingPrices || draft.widthMm === null || draft.heightMm === null) return;
+    if (!recipe || !result || !build || !glass || result.missingPrices || draft.widthMm === null || draft.heightMm === null) return;
     const project = toQuoteProject({
       recipe, seriesName: this.seriesName(), leaves: draft.leaves, widthMm: draft.widthMm, heightMm: draft.heightMm,
-      units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes, glass, result,
+      units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes, glass, result, build,
     }, id => this.products.product(id), (key, params) => this.translate.instant(key, params));
     const editing = this.editing();
     if (editing) this.quoting.updateListedProject(editing.id, project);

@@ -19,9 +19,23 @@ import {ProjectSettings} from '../model/project-settings.entity';
  * - Pile and gaskets by the metre (roll price ÷ its metres); silicone by whole
  *   tubes (metres to seal ÷ metres one tube seals, rounded up); pieces by unit.
  * - Total = materials + risk + labour + profit, each a percentage of the
- *   materials. Money is rounded to cents per line and per surcharge only.
+ *   materials. Money is rounded to cents per line and per surcharge; then the
+ *   price of one unit goes up to the next 10 céntimos (1,223.23 → 1,223.30) and the
+ *   total is that price times the units.
+ * - The price is quoted on the opening rounded up to 5 cm (see billedMm); the
+ *   workshop's cuts and materials use the real measures.
  */
 export const BAR_LENGTH_M = 5.95;
+
+/** A measure as it is charged: rounded up to the next 5 cm (1233 mm → 1250 mm), like cut glass. */
+export function billedMm(mm: number): number {
+  return Math.ceil(Math.round(mm / 50 * 1e6) / 1e6) * 50;
+}
+
+/** A price up to the next 10 céntimos: 1,223.23 → 1,223.30; 1,223.30 stays. */
+export function roundUpToTenth(value: number): number {
+  return Math.ceil(Math.round(value * 10 * 1e6) / 1e6) / 10;
+}
 
 /** The glass chosen by the seller, with its public price per square foot. */
 export interface ProjectGlass {
@@ -87,8 +101,11 @@ export interface ProjectResult {
   risk: number;
   labor: number;
   profit: number;
+  /** What the price of each unit went up to reach the next 10 céntimos, for all the units. */
+  rounding: number;
+  /** Price of one window times the windows. */
   total: number;
-  /** Price of one window. */
+  /** Price of one window, rounded up to the next 10 céntimos. */
   unitTotal: number;
 }
 
@@ -228,12 +245,14 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
   const risk = roundMoney(materialsTotal * settings.riskPercent / 100);
   const labor = roundMoney(materialsTotal * settings.laborPercent / 100);
   const profit = roundMoney(materialsTotal * settings.profitPercent / 100);
-  const total = roundMoney(materialsTotal + risk + labor + profit);
+  const exact = roundMoney(materialsTotal + risk + labor + profit);
+  const unitTotal = roundUpToTenth(exact / units);
+  const total = roundMoney(unitTotal * units);
   return {
     problem: null,
     result: {
       cuts, glass: {panes, ...pane}, materials, missingPrices: materials.filter(m => m.total === null).length,
-      materialsTotal, risk, labor, profit, total, unitTotal: roundMoney(total / units),
+      materialsTotal, risk, labor, profit, rounding: roundMoney(total - exact), total, unitTotal,
     },
   };
 }

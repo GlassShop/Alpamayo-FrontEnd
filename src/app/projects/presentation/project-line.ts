@@ -14,7 +14,10 @@ export interface PricedProject {
   units: number;
   extraSiliconeTubes: number;
   glass: GlassType;
+  /** The price, quoted on the opening rounded up to 5 cm. */
   result: ProjectResult;
+  /** Cuts and materials of the real measures, for the workshop. */
+  build: ProjectResult;
 }
 
 /** Translates a key with its parameters (the sheet is written in the user's language). */
@@ -22,19 +25,21 @@ export type Translate = (key: string, params?: Record<string, unknown>) => strin
 
 /**
  * The quote line of a project with its sheet for the workshop: the price of
- * one unit, and the measures, cut list and materials written out, so they do
- * not change if a recipe or a product name changes later.
+ * one unit (charged on the opening rounded up to 5 cm), and the real
+ * measures, cut list and materials written out, so they do not change if a
+ * recipe or a product name changes later.
  */
 export function toQuoteProject(p: PricedProject, product: (id: number) => Product | undefined, t: Translate): Omit<QuoteProject, 'id'> {
   const leaves = p.leaves.length;
   const name = (id: number) => { const item = product(id); return item ? productLabel(item) : `#${id}`; };
   const glassName = glassTypeLabel(p.glass);
   const layout = leavesLabel(p.leaves);
-  const {glass, cuts, materials, total} = p.result;
+  const {glass, cuts, materials} = p.build;
+  const {total} = p.result;
   return {
     description: `${p.recipe.name} · ${p.seriesName} · ${layout} · ${p.widthMm} × ${p.heightMm} mm · ${glassName}`,
     quantity: p.units,
-    // Not rounded, like the price of a glass piece: the quote then charges exactly the project's total.
+    // The price of one unit, already up to the next 10 céntimos: unit price × units is the project's total.
     unitPrice: total / p.units,
     sheet: {
       seriesId: p.recipe.seriesId, seriesName: p.seriesName, kind: p.recipe.kind, recipeId: p.recipe.id, recipeName: p.recipe.name,

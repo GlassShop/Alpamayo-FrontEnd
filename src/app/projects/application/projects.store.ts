@@ -3,7 +3,7 @@ import {forkJoin} from 'rxjs';
 import {ProjectsApi} from '../infrastructure/projects-api';
 import {Leaf, Recipe, RecipeKind} from '../domain/model/recipe.entity';
 import {DEFAULT_PROJECT_SETTINGS, PROJECT_PERCENTS, ProjectSettings} from '../domain/model/project-settings.entity';
-import {calculateProject, ProjectOutcome} from '../domain/services/project-calculator';
+import {billedMm, calculateProject, ProjectOutcome} from '../domain/services/project-calculator';
 import {ProductsStore} from '../../catalog/application/products.store';
 import {CatalogStore} from '../../catalog/application/catalog.store';
 import {GlassType} from '../../catalog/domain/model/glass-type.entity';
@@ -91,18 +91,35 @@ export class ProjectsStore {
       .sort((a, b) => a.thicknessMm - b.thicknessMm || a.name.localeCompare(b.name, 'es') || a.color.localeCompare(b.color, 'es'));
   });
 
-  /** Cuts, materials and price; null until a recipe and both measures are typed. */
+  /** The opening as it is charged: each side rounded up to the next 5 cm. Null until both are typed. */
+  readonly billedSize = computed(() => {
+    const {widthMm, heightMm} = this.draftSignal();
+    return widthMm === null || heightMm === null ? null : {widthMm: billedMm(widthMm), heightMm: billedMm(heightMm)};
+  });
+
+  /** Price: the recipe on the opening rounded up to 5 cm; null until a recipe and both measures are typed. */
   readonly outcome = computed<ProjectOutcome | null>(() => {
+    const size = this.billedSize();
+    return size ? this.calculate(size.widthMm, size.heightMm) : null;
+  });
+
+  /** What the workshop builds: cuts and materials of the real measures, for the sheet. */
+  readonly sheetOutcome = computed<ProjectOutcome | null>(() => {
+    const {widthMm, heightMm} = this.draftSignal();
+    return widthMm === null || heightMm === null ? null : this.calculate(widthMm, heightMm);
+  });
+
+  private calculate(widthMm: number, heightMm: number): ProjectOutcome | null {
     const recipe = this.recipe();
+    if (!recipe) return null;
     const draft = this.draftSignal();
-    if (!recipe || draft.widthMm === null || draft.heightMm === null) return null;
     const glass = this.catalog.glassTypes().find(g => g.id === draft.glassTypeId);
     const listId = this.publicPriceListId();
     return calculateProject(recipe, {
-      widthMm: draft.widthMm, heightMm: draft.heightMm, leaves: draft.leaves, units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes,
+      widthMm, heightMm, leaves: draft.leaves, units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes,
       glass: glass ? {glassTypeId: glass.id, thicknessMm: glass.thicknessMm, pricePerSqFt: listId === null ? null : this.catalog.priceFor(glass.id, listId)} : null,
     }, id => this.products.product(id), this.settingsSignal());
-  });
+  }
 
   load(): void {
     this.loadingSignal.set(true);

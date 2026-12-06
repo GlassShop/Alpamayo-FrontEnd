@@ -84,8 +84,20 @@ describe('ProjectsStore', () => {
     const result = store.outcome()!.result!;
     // Jambas: 2.52 m with waste at S/ 59.50 ÷ 5.95 = S/ 25.20; glass 17.1111 ft² at S/ 4 = S/ 68.44; gasket 7.8 m = S/ 3.90.
     expect(result.materialsTotal).toBe(97.54);
-    // + 9.75 risk + 9.75 labour + 14.63 profit, each rounded to cents.
-    expect(result.total).toBe(131.67);
+    // + 9.75 risk + 9.75 labour + 14.63 profit = 131.67, up to the next 10 céntimos.
+    expect(result).toMatchObject({rounding: 0.03, unitTotal: 131.7, total: 131.7});
+  });
+
+  it('charges the opening rounded up to 5 cm and keeps the real measures for the sheet', () => {
+    load();
+    store.choose(6, 'WINDOW');
+    // 1493 × 1183 mm (149.3 × 118.3 cm) is charged as 1500 × 1200 mm.
+    store.update({widthMm: 1493, heightMm: 1183, glassTypeId: 18});
+    expect(store.billedSize()).toEqual({widthMm: 1500, heightMm: 1200});
+    expect(store.outcome()!.result!.total).toBe(131.7);
+    // The jambs are cut at the real height.
+    expect(store.sheetOutcome()!.result!.cuts.find(c => c.productId === 38)).toMatchObject({lengthMm: 1183});
+    expect(store.outcome()!.result!.cuts.find(c => c.productId === 38)).toMatchObject({lengthMm: 1200});
   });
 
   it('puts a listed project back in the form to correct it, until a new one starts', () => {
