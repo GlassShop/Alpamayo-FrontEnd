@@ -222,6 +222,41 @@ const SERIE_25_SLIDING = {
 };
 const glassPanes = (thicknessesMm) => ({panes: 1, per: 'LEAF', width: LEAF_WIDTH(10, -70), height: A(1, -127), thicknessesMm});
 const GLAZING_METERS = M({perWidth: 2, perLeafHeight: 2});
+// Serie 20 (plan "Ensamble Serie Básica 20", 2 sliding leaves), extended to any number of
+// leaves with the same rules as the Serie 25: the leaf rails share the width with their
+// overlap at every joint (B/2 − 1 and B/2 − 2 with 2 leaves), parante against each jamb,
+// traslapo at every joint. Only windows; double rail.
+const SERIE_20_WINDOW = {
+  series: 'Serie 20', kind: 'WINDOW', name: 'Ventana corrediza', leafCounts: [2, 3, 4, 5, 6, 7, 8],
+  profiles: [
+    {code: '2001', pieces: 1, per: 'WINDOW', length: B(1, -12), cut: '90°', purpose: 'Riel de arriba del marco'},
+    {code: '2002', pieces: 1, per: 'WINDOW', length: B(1, -12), cut: '90°', purpose: 'Riel de abajo del marco'},
+    {code: '2009', pieces: 2, per: 'WINDOW', length: A(1), cut: '90°', purpose: 'Los dos costados del marco'},
+    {code: '2004', pieces: 1, per: 'LEAF', length: LEAF_WIDTH(-2), cut: '90°', purpose: 'Parte de arriba de cada hoja'},
+    {code: '2005', pieces: 1, per: 'LEAF', length: LEAF_WIDTH(-4), cut: '90°', purpose: 'Parte de abajo de cada hoja'},
+    {code: '2010', pieces: 2, per: 'WINDOW', length: A(1, -28), cut: '90°', purpose: 'Costado de las hojas que cierran contra las jambas'},
+    {code: '2011', pieces: 2, per: 'JOINT', length: A(1, -28), cut: '90°', purpose: 'Donde se encuentran dos hojas: uno en cada hoja'},
+  ],
+  // The pane is 52 mm narrower than the top rail of its leaf (B/2 − 53 with 2 leaves).
+  glass: {panes: 1, per: 'LEAF', width: LEAF_WIDTH(-2, -52), height: A(1, -102), thicknessesMm: [4, 5.5, 6]},
+  glazing: {
+    meters: GLAZING_METERS, purpose: 'Sujeta el vidrio en cada hoja',
+    byThickness: [
+      {thicknessMm: 4, name: 'Burlete negro p/4mm'},
+      {thicknessMm: 5.5, name: 'Burlete p/6mm'},
+      {thicknessMm: 6, name: 'Burlete p/6mm'},
+    ],
+  },
+  hardware: [
+    {name: 'Felpa F-10 China', per: 'WINDOW', meters: M({perWidth: 4, perLeafHeight: 3}), purpose: 'Sella las hojas contra el marco y entre ellas'},
+    {code: '03TA00034', quantity: 2, per: 'SLIDING_LEAF', purpose: 'Guían las hojas que corren: 2 por hoja corrediza'},
+    {name: 'Garrucha serie 20', quantity: 2, per: 'SLIDING_LEAF', purpose: 'Ruedas de las hojas que corren: 2 por hoja corrediza'},
+    {name: 'Cierre automático MR625', quantity: 1, per: 'SLIDING_LEAF', purpose: 'Cierre de cada hoja corrediza'},
+    {code: 'TOR8x1"CPPH', quantity: 8, per: 'WINDOW', purpose: 'Armado del marco'},
+    {code: 'TOR8x1"CBPH', quantity: 4, per: 'LEAF', purpose: 'Armado de las hojas: 4 por hoja'},
+  ],
+  silicone: 'Silicona',
+};
 const SILICONE_GLAZING = 'Con vidrio de 8 mm o más no va burlete: el vidrio se pega con silicona en todas las hojas';
 const PROJECT_RECIPES = [{
   ...SERIE_25_SLIDING, kind: 'WINDOW', name: 'Ventana corrediza',
@@ -241,7 +276,9 @@ const PROJECT_RECIPES = [{
     meters: GLAZING_METERS, purpose: SILICONE_GLAZING,
     byThickness: [{thicknessMm: 8, name: 'Silicona'}, {thicknessMm: 10, name: 'Silicona'}],
   },
-}];
+},
+// New recipes go at the end: a recipe's id is its place in this list, and saved sheets keep it.
+SERIE_20_WINDOW];
 
 function projectRecipe(data, {series, code, silicone, profiles, glazing, hardware, ...recipe}, id) {
   const lower = (v) => String(v ?? '').trim().toLowerCase();

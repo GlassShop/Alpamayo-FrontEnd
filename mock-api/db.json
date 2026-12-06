@@ -4869,7 +4869,7 @@
       "category": "ACCESSORY",
       "name": "Garrucha serie 20",
       "brand": "Alemar",
-      "publicPrice": null
+      "publicPrice": 5
     },
     {
       "id": 335,
@@ -6345,8 +6345,8 @@
       "widthCm": null,
       "heightCm": null,
       "saleUnit": "ROLL",
-      "rollMeters": null,
-      "publicPrice": null
+      "rollMeters": 250,
+      "publicPrice": 150
     },
     {
       "id": 493,
@@ -6569,7 +6569,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 1.2
     },
     {
       "id": 508,
