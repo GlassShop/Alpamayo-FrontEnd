@@ -208,7 +208,8 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
   }
   const waste = 1 + settings.wastePercent / 100;
   const materials: ProjectMaterial[] = [...profiles].map(([id, {meters, purposes, cuts: own}]) => {
-    const line = byMeters('PROFILE', id, product(id), roundTo(meters * waste, 3), purposes.join(' · '));
+    // The same purpose of two cuts (the same piece with other angles) is said once.
+    const line = byMeters('PROFILE', id, product(id), roundTo(meters * waste, 3), [...new Set(purposes)].join(' · '));
     return {...line, meters: roundTo(meters, 4), bars: barsForCuts(own)};
   });
 
