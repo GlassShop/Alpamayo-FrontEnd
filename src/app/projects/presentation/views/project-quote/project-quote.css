@@ -53,7 +53,10 @@
 .pq-leaves .al-hint { margin: 0; }
 /* With many leaves only the icon fits; the label stays for screen readers. */
 .pq-panel span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.pq-widths { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 8px; }
+.pq-widths, .pq-grid-size { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 8px; }
+.pq-grid-size .al-field { flex: 0 0 88px; }
+.pq-cells { display: grid; gap: 4px; padding: 6px; border: 2px solid var(--al-slate); border-radius: var(--al-radius); background: var(--al-surface-muted); }
+.pq-cells .pq-panel { min-height: 40px; }
 .pq-widths > .al-label { flex-basis: 100%; }
 .pq-width { display: flex; flex-direction: column; gap: 2px; flex: 1 1 90px; max-width: 130px; font-size: 0.8rem; }
 .pq-panels--many .pq-panel { min-height: 60px; }

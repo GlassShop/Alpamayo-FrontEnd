@@ -29,10 +29,12 @@ export class ProjectSummary {
   /** The opening as it is charged: each side up to the next 5 cm. */
   readonly billed = input<{widthMm: number; heightMm: number} | null>(null);
   readonly leaves = input.required<readonly Leaf[]>();
+  /** Columns of a wall of cells; 0 for any other model. */
+  readonly columns = input<number>(0);
   readonly units = input.required<number>();
   /** The unit the seller types the measures in. */
   readonly unit = input<MeasureUnit>('cm');
-  /** WINDOW, MAMPARA or DOOR, for the wording. */
+  /** WINDOW, MAMPARA, DOOR or WALL, for the wording. */
   readonly kind = input.required<string>();
 
   /** Prices already include IGV: the subtotal and the IGV are taken out of the total. */
@@ -55,7 +57,7 @@ export class ProjectSummary {
       eachM2, totalM2,
       width: width ? measureIn(width, this.unit()) : 0, height: height ? measureIn(height, this.unit()) : 0,
       billedWidth: rounded ? measureIn(billed.widthMm, this.unit()) : null, billedHeight: rounded ? measureIn(billed.heightMm, this.unit()) : null,
-      layout: leavesLabel(leaves), swing: leaves.length > 0 && leaves.every(l => l === 'B'), count: leaves.length,
+      layout: this.columns() ? `${this.columns()} × ${leaves.length / this.columns()}` : leavesLabel(leaves), swing: leaves.length > 0 && leaves.every(l => l === 'B'), count: leaves.length,
       sliding: leaves.filter(l => l === 'C').length, projecting: leaves.filter(l => l === 'P').length, swinging: leaves.filter(l => l === 'B').length, fixed: leaves.filter(l => l === 'F').length,
       perM2: totalM2 > 0 && total > 0 ? roundMoney(total / totalM2) : 0,
     };

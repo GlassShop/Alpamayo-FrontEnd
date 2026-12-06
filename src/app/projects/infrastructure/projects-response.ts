@@ -26,6 +26,7 @@ export interface RecipeResource {
   siliconeProductId?: number | null;
   closures?: number[] | null;
   freeFixedWidth?: boolean | null;
+  grid?: {maxColumns: number; maxRows: number} | null;
 }
 
 /** The CEO's percentages for projects; a missing one takes its default. */

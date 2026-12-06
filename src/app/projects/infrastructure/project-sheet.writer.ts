@@ -35,9 +35,15 @@ export async function buildProjectSheet(quote: SavedQuote, t: Translate): Promis
     sheet.addRow([]);
     section(sheet, `${i + 1}. ${s.recipeName} · ${s.seriesName}`);
     labelled(sheet, t('projects.sheet.kind'), t(`projects.kind.${s.kind}`));
-    labelled(sheet, t('projects.leaves.count'), s.leaves);
+    labelled(sheet, t('projects.leaves.count'), s.columns ? t('projects.sheet.grid', {columns: s.columns, rows: s.leaves.split('/').length / s.columns}) : s.leaves);
     // Which leaf slides and which is fixed, left to right seen from inside.
-    labelled(sheet, t('projects.sheet.layout'), s.leaves.split('/').map(leaf => t(`projects.leaves.${leaf}`)).join(' · '));
+    const cells = s.leaves.split('/').map(leaf => t(`projects.leaves.${leaf}`));
+    if (s.columns) {
+      // A wall of cells: one line for each row, from the top.
+      for (let row = 0; row < cells.length / s.columns; row++) {
+        labelled(sheet, `${t('projects.grid.row')} ${row + 1}`, cells.slice(row * s.columns, (row + 1) * s.columns).join(' · '));
+      }
+    } else labelled(sheet, t('projects.sheet.layout'), cells.join(' · '));
     labelled(sheet, t('projects.form.width'), s.widthMm);
     labelled(sheet, t('projects.form.height'), s.heightMm);
     labelled(sheet, t('projects.sheet.quantity'), units);

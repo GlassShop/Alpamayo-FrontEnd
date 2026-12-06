@@ -145,6 +145,19 @@ describe('ProjectsStore', () => {
     expect(store.draft().leaves).toEqual(['B']);
   });
 
+  it('resizes a wall of cells keeping the cells that stay, within its limits', () => {
+    load([recipe, {...recipe, id: 5, kind: 'WALL', name: 'Muro cortina', leafCounts: Array.from({length: 100}, (_, i) => i + 1), opens: 'PROJECT', grid: {maxColumns: 4, maxRows: 3}}]);
+    store.choose(6, 'WALL');
+    expect(store.draft().columns).toBe(2);
+    expect(store.draft().leaves).toEqual(['F', 'F', 'F', 'F']);
+    store.toggleLeaf(3);
+    store.setGrid(3, 2);
+    expect(store.draft().leaves).toEqual(['F', 'F', 'F', 'F', 'P', 'F']);
+    expect(store.rows()).toBe(2);
+    store.setGrid(9, 9);
+    expect([store.draft().columns, store.rows()]).toEqual([4, 3]);
+  });
+
   it('keeps the lock only while the model offers it', () => {
     load([{...recipe, closures: [531]}, {...recipe, id: 2}]);
     store.choose(6, 'WINDOW');
@@ -155,7 +168,7 @@ describe('ProjectsStore', () => {
   });
 
   it('puts a listed project back in the form to correct it, until a new one starts', () => {
-    const draft = {recipeId: 1, widthMm: 1500, heightMm: 1200, leaves: ['F', 'C'] as ('F' | 'C')[], units: 2, glassTypeId: 18, extraSiliconeTubes: 0, closureProductId: null, leafWidthsMm: []};
+    const draft = {recipeId: 1, widthMm: 1500, heightMm: 1200, leaves: ['F', 'C'] as ('F' | 'C')[], units: 2, glassTypeId: 18, extraSiliconeTubes: 0, closureProductId: null, leafWidthsMm: [], columns: 1};
     store.startEditing(7, draft);
     expect(store.editing()).toBe(7);
     expect(store.draft()).toEqual(draft);
@@ -176,7 +189,7 @@ describe('ProjectsStore', () => {
     store.choose(6, 'WINDOW');
     store.update({widthMm: 1500, heightMm: 1200, glassTypeId: 18, units: 2});
     store.reset();
-    expect(store.draft()).toEqual({recipeId: 1, widthMm: null, heightMm: null, leaves: ['F', 'F'], units: 1, glassTypeId: null, extraSiliconeTubes: 0, closureProductId: null, leafWidthsMm: []});
+    expect(store.draft()).toEqual({recipeId: 1, widthMm: null, heightMm: null, leaves: ['F', 'F'], units: 1, glassTypeId: null, extraSiliconeTubes: 0, closureProductId: null, leafWidthsMm: [], columns: 1});
   });
 
   it('starts with fixed leaves, keeps the ones already marked when the count changes, and toggles a leaf', () => {

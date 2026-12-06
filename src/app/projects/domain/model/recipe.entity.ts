@@ -29,6 +29,8 @@ export interface Opening {
   /** A, in mm. */
   heightMm: number;
   leaves: readonly Leaf[];
+  /** Columns of a wall of cells (the leaves go row by row); one when missing. */
+  columns?: number;
 }
 
 /**
@@ -53,6 +55,10 @@ export interface Measure {
   perJointMm: number;
   /** True when the result is shared among the leaves (÷ n). */
   splitByLeaves: boolean;
+  /** In a wall of cells: the width is that of one column (B ÷ columns). */
+  byColumns?: boolean;
+  /** In a wall of cells: the height is that of one row (A ÷ rows). */
+  byRows?: boolean;
 }
 
 /** A measure with only the given parts; the rest are zero. */
@@ -61,35 +67,41 @@ export function measure(parts: Partial<Measure>): Measure {
 }
 
 /** B, A and constant of a measure once the number of leaves is known. */
-function resolve(m: Measure, leaves: number): {b: number; a: number; mm: number} {
+function resolve(m: Measure, leaves: number, columns = 1): {b: number; a: number; mm: number} {
   const divisor = m.splitByLeaves ? leaves : 1;
+  const rows = leaves / columns;
   return {
-    b: m.perWidth / divisor,
-    a: (m.perHeight + m.perLeafHeight * leaves) / divisor,
+    b: m.perWidth / (m.byColumns ? columns : 1) / divisor,
+    a: (m.perHeight / (m.byRows ? rows : 1) + m.perLeafHeight * leaves) / divisor,
     mm: m.perJointMm * (leaves - 1) / divisor + m.plusMm,
   };
 }
 
 /** Value of a measure for an opening, in mm. */
 export function measureMm(m: Measure, opening: Opening): number {
-  const {b, a, mm} = resolve(m, opening.leaves.length);
+  const {b, a, mm} = resolve(m, opening.leaves.length, opening.columns);
   return b * opening.widthMm + a * opening.heightMm + mm;
 }
 
 /** How many times a line of the recipe goes in one window. */
-export type RecipeCount = 'WINDOW' | 'LEAF' | 'SLIDING_LEAF' | 'PROJECTING_LEAF' | 'SWINGING_LEAF' | 'FIXED_LEAF' | 'JOINT';
+export type RecipeCount = 'WINDOW' | 'LEAF' | 'COLUMN_LINE' | 'ROW_LINE' | 'CELL' | 'SLIDING_LEAF' | 'PROJECTING_LEAF' | 'SWINGING_LEAF' | 'FIXED_LEAF' | 'JOINT';
 
 /** The lines counted once for each leaf of a kind: the ones whose measures follow the width of that leaf. */
-export const LEAF_COUNTS: readonly RecipeCount[] = ['LEAF', 'SLIDING_LEAF', 'PROJECTING_LEAF', 'SWINGING_LEAF', 'FIXED_LEAF'];
+export const LEAF_COUNTS: readonly RecipeCount[] = ['LEAF', 'SLIDING_LEAF', 'PROJECTING_LEAF', 'SWINGING_LEAF', 'FIXED_LEAF', 'CELL'];
 
 /** Times a line counted `per` goes in one window with these leaves. */
-export function countOf(per: RecipeCount, leaves: readonly Leaf[]): number {
+export function countOf(per: RecipeCount, leaves: readonly Leaf[], columns = 1): number {
   switch (per) {
     case 'WINDOW': return 1;
     case 'LEAF': return leaves.length;
     case 'SLIDING_LEAF': return leaves.filter(l => l === 'C').length;
     case 'PROJECTING_LEAF': return leaves.filter(l => l === 'P').length;
     case 'SWINGING_LEAF': return leaves.filter(l => l === 'B').length;
+    // A wall of cells: the lines of columns (one more than the columns), the stretches between them
+    // of every line of rows (one more than the rows), and the cells.
+    case 'COLUMN_LINE': return columns + 1;
+    case 'ROW_LINE': return (leaves.length / columns + 1) * columns;
+    case 'CELL': return leaves.length;
     case 'FIXED_LEAF': return leaves.filter(l => l === 'F').length;
     case 'JOINT': return Math.max(leaves.length - 1, 0);
   }
@@ -155,12 +167,12 @@ export interface RecipeHardware {
 }
 
 /** What the seller builds with a recipe: a window, a mampara (sliding glass partition) or a door. */
-export type RecipeKind = 'WINDOW' | 'MAMPARA' | 'DOOR';
+export type RecipeKind = 'WINDOW' | 'MAMPARA' | 'DOOR' | 'WALL';
 
-export const RECIPE_KINDS: readonly RecipeKind[] = ['WINDOW', 'MAMPARA', 'DOOR'];
+export const RECIPE_KINDS: readonly RecipeKind[] = ['WINDOW', 'MAMPARA', 'DOOR', 'WALL'];
 
 /** Spanish URL segment of each kind: /proyectos/6/ventana. */
-export const RECIPE_KIND_SLUG: Readonly<Record<RecipeKind, string>> = {WINDOW: 'ventana', MAMPARA: 'mampara', DOOR: 'puerta'};
+export const RECIPE_KIND_SLUG: Readonly<Record<RecipeKind, string>> = {WINDOW: 'ventana', MAMPARA: 'mampara', DOOR: 'puerta', WALL: 'muro'};
 
 export function kindFromSlug(slug: string | null): RecipeKind | null {
   return RECIPE_KINDS.find(k => RECIPE_KIND_SLUG[k] === slug) ?? null;
@@ -189,6 +201,8 @@ export interface Recipe extends BaseEntity {
   closures?: number[];
   /** The seller may give a width to each fixed leaf; the others share what is left (a door with fixed side panels). */
   freeFixedWidth?: boolean;
+  /** A wall of cells (columns × rows, each fixed or projecting) up to this size; the leaves go row by row. */
+  grid?: {maxColumns: number; maxRows: number};
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -197,8 +211,8 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
  * A measure written as in the plans for this number of leaves, A first, then B:
  * "B − 16", "B/2 + 5", "A − 34", "6A + 4B"; with 4 leaves "B/4 + 7.5".
  */
-export function formatMeasure(m: Measure, leaves: number): string {
-  const {b, a, mm} = resolve(m, leaves);
+export function formatMeasure(m: Measure, leaves: number, columns = 1): string {
+  const {b, a, mm} = resolve(m, leaves, columns);
   const term = (factor: number, letter: string): string | null => {
     if (factor === 0) return null;
     if (factor === 1) return letter;

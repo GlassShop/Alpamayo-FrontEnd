@@ -88,6 +88,45 @@ describe('calculateProject', () => {
     expect(locks(335, serie25)).toEqual([]);
   });
 
+  describe('a wall of cells', () => {
+    const w = (plusMm: number) => measure({perWidth: 1, byColumns: true, plusMm});
+    const h = (plusMm: number) => measure({perHeight: 1, byRows: true, plusMm});
+    const wall: Recipe = {
+      ...serie25, kind: 'WALL', opens: 'PROJECT', leafCounts: Array.from({length: 100}, (_, i) => i + 1), grid: {maxColumns: 10, maxRows: 10},
+      profiles: [
+        {productId: 32, pieces: 1, per: 'COLUMN_LINE', length: measure({perHeight: 1}), cut: '90°', purpose: 'Montantes'},
+        {productId: 33, pieces: 1, per: 'ROW_LINE', length: w(-44.45), cut: '90°', purpose: 'Travesaños'},
+        {productId: 34, pieces: 2, per: 'PROJECTING_LEAF', length: h(-12), cut: '45°', purpose: 'Marco de la celda que abre'},
+      ],
+      glass: {panes: 1, per: 'CELL', width: w(-12), height: h(-12), thicknessesMm: [6]},
+      glazing: {meters: measure({perWidth: 2, byColumns: true, perHeight: 2, byRows: true, plusMm: -48}), per: 'CELL', purpose: 'Cinta', byThickness: [{thicknessMm: 6, productId: 531, purpose: null}]},
+      hardware: [{productId: 508, quantity: 1, per: 'PROJECTING_LEAF', meters: null, purpose: 'Brazo', upToHeightMm: 800}],
+    };
+    // 3 columns × 2 rows of 1000 × 1000 mm in a wall of 3000 × 2000 mm; the cell 5 (second row, second column) opens.
+    const quote = (leaves: ('F' | 'P')[], columns = 3, heightMm = 2000) => calculateProject(wall,
+      {...window150x120, widthMm: 3000, heightMm, leaves, columns, glass: {glassTypeId: 1, thicknessMm: 6, pricePerSqFt: 4}}, find, DEFAULT_PROJECT_SETTINGS);
+    const cells: ('F' | 'P')[] = ['F', 'F', 'F', 'F', 'P', 'F'];
+
+    it('counts a mullion on every line of columns, the transoms of every line of rows, and a pane in every cell', () => {
+      const {result} = quote(cells);
+      expect(result!.cuts.map(c => [c.productId, c.pieces, c.lengthMm])).toEqual([[32, 4, 2000], [33, 9, 955.6], [34, 2, 988]]);
+      expect(result!.glass).toEqual({panes: 6, widthMm: 988, heightMm: 988});
+      // Every cell: 2 × 988 + 2 × 988 = 3.952 m of tape.
+      expect(line(result!.materials, 531).quantity).toBe(23.712);
+    });
+
+    it('chooses the arm by the height of one row, not of the whole wall', () => {
+      // 2 rows of 1000 mm: over 800 mm, so the arm of up to 800 mm does not go; with 1 row of 700 mm it does.
+      expect(quote(cells).result!.materials.some(m => m.productId === 508)).toBe(false);
+      expect(quote(['F', 'P', 'F'], 3, 700).result!.materials.some(m => m.productId === 508)).toBe(true);
+    });
+
+    it('refuses cells that do not make a whole grid within the limits', () => {
+      expect(quote(cells, 4).problem).toBe('invalid-leaves');
+      expect(quote(Array.from({length: 11}, () => 'F'), 1).problem).toBe('invalid-leaves');
+    });
+  });
+
   describe('a door with fixed side panels', () => {
     const share = (plusMm: number) => measure({perWidth: 1, splitByLeaves: true, plusMm});
     const door: Recipe = {

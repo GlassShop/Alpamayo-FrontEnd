@@ -17,7 +17,7 @@
         @for (item of items(); track item.id) {
           <tr [class.pq-list-row--editing]="editingId() === item.id">
             <td>
-              <span class="pq-list-name">{{ item.sheet.recipeName }} · {{ item.sheet.seriesName }}@if (!swings(item.sheet.leaves)) { · {{ item.sheet.leaves }} }</span>
+              <span class="pq-list-name">{{ item.sheet.recipeName }} · {{ item.sheet.seriesName }}@if (item.sheet.columns) { · {{ item.sheet.columns }} × {{ rowsOf(item.sheet) }} } @else if (!swings(item.sheet.leaves)) { · {{ item.sheet.leaves }} }</span>
               <span class="pq-list-meta">{{ shown(item.sheet.widthMm) }} × {{ shown(item.sheet.heightMm) }} {{ unit() }} · {{ item.sheet.glassName }}</span>
             </td>
             <td class="al-num">{{ item.quantity }}</td>

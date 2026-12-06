@@ -19,7 +19,7 @@
       }
     </div>
     <div class="ps-metric ps-metric--slate">
-      <span class="ps-label">{{ 'projects.summary.leaves' | translate }}</span>
+      <span class="ps-label">{{ (columns() ? 'projects.summary.cells' : 'projects.summary.leaves') | translate }}</span>
       @if (f.swing) {
         <span class="ps-value">{{ f.count }}</span>
         <span class="ps-foot">{{ 'projects.summary.leaves-swing' | translate: {count: f.count} }}</span>

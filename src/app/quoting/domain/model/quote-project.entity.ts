@@ -44,7 +44,7 @@ export interface ProjectSheet {
   seriesId: number;
   /** "Serie 25". */
   seriesName: string;
-  /** WINDOW, MAMPARA or DOOR. */
+  /** WINDOW, MAMPARA, DOOR or WALL. */
   kind: string;
   recipeId: number;
   /** "Ventana corrediza". */
@@ -62,6 +62,8 @@ export interface ProjectSheet {
   closureProductId?: number | null;
   /** The width of each fixed leaf the seller gave one (a door with side panels), by leaf; empty when they all share the width. */
   leafWidthsMm?: (number | null)[];
+  /** Columns of a wall of cells (the leaves go row by row); missing for any other model. */
+  columns?: number;
   /** Glass panes for all the units and the size of each one. */
   panes: {count: number; widthMm: number; heightMm: number; formula: string};
   /** Panes of other sizes, when a fixed leaf has a width of its own; missing in older sheets. */

@@ -23,6 +23,8 @@ export interface ProjectDraft {
   closureProductId: number | null;
   /** The width given to a fixed leaf of a door, by leaf; null (or missing) for the ones that share what is left. */
   leafWidthsMm: (number | null)[];
+  /** Columns of a wall of cells (the leaves go row by row); 1 for any other model. */
+  columns: number;
 }
 
 /** How the seller types the measures: mostly in cm, sometimes in mm. They are kept in mm. */
@@ -36,7 +38,7 @@ export function measureIn(mm: number, unit: MeasureUnit): number {
 /** Mirrors ("Espejo simple", "Espejo doble"...) are sold cut, never fitted in a window or a mampara. */
 const isMirror = (glass: GlassType) => /^espejo\b/i.test(glass.name.trim());
 
-const EMPTY_DRAFT: ProjectDraft = {recipeId: null, widthMm: null, heightMm: null, leaves: ['F', 'F'], units: 1, glassTypeId: null, extraSiliconeTubes: 0, closureProductId: null, leafWidthsMm: []};
+const EMPTY_DRAFT: ProjectDraft = {recipeId: null, widthMm: null, heightMm: null, leaves: ['F', 'F'], units: 1, glassTypeId: null, extraSiliconeTubes: 0, closureProductId: null, leafWidthsMm: [], columns: 1};
 
 /** All fixed leaves: what a new window starts with; the seller then marks the ones that slide. */
 const fixed = (count: number): Leaf[] => Array.from({length: count}, () => 'F');
@@ -46,11 +48,19 @@ function startLeaves(recipe: Recipe, count = recipe.leafCounts[0]): Leaf[] {
   return recipe.opens === 'SWING' ? Array.from({length: count}, (_, i) => i === 0 ? 'B' : 'F') : fixed(count);
 }
 
+/** A wall of cells starts as 2 columns × 2 rows, all fixed. */
+const START_GRID = {columns: 2, rows: 2};
+
 /** A door of one leaf only has that swinging leaf; a door of several lets the seller mark which ones swing, the rest are fixed. */
 const swingsAlone = (recipe: Recipe) => recipe.opens === 'SWING' && recipe.leafCounts.length === 1;
 
 /** Whether the leaves fit the model: a number it is made with, and the kind of leaf it opens with. */
-function fits(recipe: Recipe, leaves: readonly Leaf[]): boolean {
+function fits(recipe: Recipe, leaves: readonly Leaf[], columns = 1): boolean {
+  if (recipe.grid) {
+    const rows = leaves.length / columns;
+    return Number.isInteger(rows) && columns >= 1 && rows >= 1 && columns <= recipe.grid.maxColumns && rows <= recipe.grid.maxRows
+      && leaves.every(l => l === 'F' || l === OPENING_LEAF[recipe.opens]);
+  }
   const moving = OPENING_LEAF[recipe.opens];
   // A door of one leaf, even among models of several, is always its swinging leaf.
   const allowed = swingsAlone(recipe) || (recipe.opens === 'SWING' && leaves.length === 1) ? leaves.every(l => l === 'B')
@@ -137,7 +147,7 @@ export class ProjectsStore {
     const glass = this.catalog.glassTypes().find(g => g.id === draft.glassTypeId);
     const listId = this.publicPriceListId();
     return calculateProject(recipe, {
-      widthMm, heightMm, leaves: draft.leaves, units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes, closureProductId: draft.closureProductId, leafWidthsMm: draft.leafWidthsMm,
+      widthMm, heightMm, leaves: draft.leaves, columns: recipe.grid ? draft.columns : undefined, units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes, closureProductId: draft.closureProductId, leafWidthsMm: draft.leafWidthsMm,
       glass: glass ? {glassTypeId: glass.id, thicknessMm: glass.thicknessMm, pricePerSqFt: listId === null ? null : this.catalog.priceFor(glass.id, listId)} : null,
     }, id => this.products.product(id), this.settingsSignal());
   }
@@ -202,6 +212,25 @@ export class ProjectsStore {
     }));
   }
 
+  /** Rows of a wall of cells. */
+  readonly rows = computed(() => this.draftSignal().leaves.length / this.draftSignal().columns);
+
+  /** Resizes a wall of cells to columns × rows, within the model's limits; the cells that stay keep their kind and the new ones are fixed. */
+  setGrid(columns: number, rows: number): void {
+    const grid = this.recipe()?.grid;
+    if (!grid || !Number.isInteger(columns) || !Number.isInteger(rows)) return;
+    const cols = Math.min(Math.max(columns, 1), grid.maxColumns);
+    const rws = Math.min(Math.max(rows, 1), grid.maxRows);
+    this.draftSignal.update(d => {
+      const oldColumns = d.columns;
+      const leaves = Array.from({length: cols * rws}, (_, i) => {
+        const row = Math.floor(i / cols), col = i % cols;
+        return col < oldColumns ? d.leaves[row * oldColumns + col] ?? 'F' : 'F';
+      });
+      return {...d, columns: cols, leaves, leafWidthsMm: []};
+    });
+  }
+
   /** Gives a fixed leaf a width of its own, or null to share what is left with the others. */
   setLeafWidth(index: number, widthMm: number | null): void {
     this.draftSignal.update(d => {
@@ -213,8 +242,11 @@ export class ProjectsStore {
 
   /** Changes what the seller typed; another model drops a glass or a number of leaves the new one does not take. */
   update(changes: Partial<ProjectDraft>): void {
+    const wasGrid = !!this.recipe()?.grid;
     this.draftSignal.update(d => ({...d, ...changes}));
     if (changes.recipeId === undefined) return;
+    // A wall of cells starts as a small grid, not as the row of leaves another model had.
+    if (this.recipe()?.grid && !wasGrid) this.startGrid();
     const glassId = this.draftSignal().glassTypeId;
     if (glassId !== null && !this.glassOptions().some(g => g.id === glassId)) this.draftSignal.update(d => ({...d, glassTypeId: null}));
     const closure = this.draftSignal().closureProductId;
@@ -225,7 +257,14 @@ export class ProjectsStore {
   /** Leaves another model cannot take (another number, or sliding leaves in a door) go back to its start. */
   private fitLeaves(): void {
     const recipe = this.recipe();
-    if (recipe && !fits(recipe, this.draftSignal().leaves)) this.draftSignal.update(d => ({...d, leaves: startLeaves(recipe), leafWidthsMm: []}));
+    if (!recipe || fits(recipe, this.draftSignal().leaves, this.draftSignal().columns)) return;
+    if (recipe.grid) this.startGrid();
+    else this.draftSignal.update(d => ({...d, columns: 1, leaves: startLeaves(recipe), leafWidthsMm: []}));
+  }
+
+  /** The grid a wall of cells starts with: all cells fixed. */
+  private startGrid(): void {
+    this.draftSignal.update(d => ({...d, columns: START_GRID.columns, leaves: fixed(START_GRID.columns * START_GRID.rows), leafWidthsMm: []}));
   }
 
   /** Types the measures in cm or in mm; what was typed keeps its size. */
@@ -235,6 +274,7 @@ export class ProjectsStore {
   reset(): void {
     this.draftSignal.update(d => ({...EMPTY_DRAFT, recipeId: d.recipeId}));
     this.editingSignal.set(null);
+    if (this.recipe()?.grid) this.startGrid();
     this.fitLeaves();
   }
 

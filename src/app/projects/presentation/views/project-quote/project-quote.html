@@ -51,8 +51,36 @@
       }
 
       @if (store.recipe(); as recipe) {
+        @if (recipe.grid; as grid) {
+          <fieldset class="pq-leaves">
+            <legend class="al-label">{{ 'projects.grid.title' | translate }}</legend>
+            <div class="pq-grid-size">
+              <div class="al-field">
+                <label class="al-label" for="pq-columns">{{ 'projects.grid.columns' | translate }}</label>
+                <input class="al-input" id="pq-columns" type="number" min="1" [max]="grid.maxColumns" step="1" inputmode="numeric"
+                       [value]="store.draft().columns" (change)="onGrid('columns', $event)"/>
+              </div>
+              <div class="al-field">
+                <label class="al-label" for="pq-rows">{{ 'projects.grid.rows' | translate }}</label>
+                <input class="al-input" id="pq-rows" type="number" min="1" [max]="grid.maxRows" step="1" inputmode="numeric"
+                       [value]="store.rows()" (change)="onGrid('rows', $event)"/>
+              </div>
+              <span class="al-hint">{{ 'projects.grid.range' | translate: {columns: grid.maxColumns, rows: grid.maxRows} }}</span>
+            </div>
+            <div class="pq-cells" [style.grid-template-columns]="'repeat(' + store.draft().columns + ', minmax(0, 1fr))'"
+                 [attr.aria-label]="'projects.grid.label' | translate: {columns: store.draft().columns, rows: store.rows()}">
+              @for (leaf of store.draft().leaves; track $index) {
+                <button type="button" class="pq-panel" [class.pq-panel--fixed]="leaf === 'F'" [attr.aria-pressed]="leaf === 'F'"
+                        [attr.aria-label]="('projects.grid.cell-' + leaf) | translate: {n: $index + 1}" (click)="store.toggleLeaf($index)">
+                  <mat-icon aria-hidden="true">{{ leaf === 'F' ? 'lock' : 'open_in_full' }}</mat-icon>
+                </button>
+              }
+            </div>
+            <p class="al-hint">{{ 'projects.grid.hint' | translate }}</p>
+          </fieldset>
+        }
         <!-- A door of one leaf always swings: nothing to choose. -->
-        @if (recipe.opens !== 'SWING' || recipe.leafCounts.length > 1) {
+        @if (!recipe.grid && (recipe.opens !== 'SWING' || recipe.leafCounts.length > 1)) {
           @let pj = recipe.opens === 'PROJECT' ? '-P' : recipe.opens === 'SWING' ? '-B' : '';
           <fieldset class="pq-leaves">
             <legend class="al-label">{{ 'projects.leaves.count' | translate }}</legend>
@@ -180,7 +208,7 @@
     } @else {
       <!-- Always there, like the glass quoter's summary: it fills in as the seller types. -->
       @let r = result();
-      <app-project-summary [result]="r" [widthMm]="store.draft().widthMm" [heightMm]="store.draft().heightMm" [leaves]="store.draft().leaves" [billed]="store.billedSize()"
+      <app-project-summary [result]="r" [widthMm]="store.draft().widthMm" [heightMm]="store.draft().heightMm" [leaves]="store.draft().leaves" [columns]="store.recipe()?.grid ? store.draft().columns : 0" [billed]="store.billedSize()"
                            [units]="store.draft().units" [unit]="store.measureUnit()" [kind]="kind() ?? 'WINDOW'">
         @if (!r) {
           <p class="al-alert al-alert--info pq-missing" role="status">

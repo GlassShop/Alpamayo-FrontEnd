@@ -32,4 +32,7 @@ export class ProjectList {
 
   /** A door's swinging leaves ("B") say nothing worth repeating in the list. */
   swings(layout: string): boolean { return swingsLayout(layout); }
+
+  /** Rows of a wall of cells: its cells ÷ its columns. */
+  rowsOf(sheet: {leaves: string; columns?: number}): number { return sheet.leaves.split('/').length / (sheet.columns ?? 1); }
 }

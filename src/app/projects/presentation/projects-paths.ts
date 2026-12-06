@@ -7,4 +7,4 @@ export const PROJECTS_PATH = '/proyectos/cotizar';
 export const SHEETS_PATH = '/proyectos/fichas';
 
 /** Material icon of each kind of project. */
-export const RECIPE_KIND_ICON: Readonly<Record<RecipeKind, string>> = {WINDOW: 'window', MAMPARA: 'door_sliding', DOOR: 'door_front'};
+export const RECIPE_KIND_ICON: Readonly<Record<RecipeKind, string>> = {WINDOW: 'window', MAMPARA: 'door_sliding', DOOR: 'door_front', WALL: 'grid_view'};

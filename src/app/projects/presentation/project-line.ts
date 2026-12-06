@@ -17,6 +17,8 @@ export interface PricedProject {
   closureProductId?: number | null;
   /** The width of each fixed leaf the seller gave one, by leaf. */
   leafWidthsMm?: (number | null)[];
+  /** Columns of a wall of cells (the leaves go row by row). */
+  columns?: number | null;
   glass: GlassType;
   /** The price, quoted on the opening rounded up to 5 cm. */
   result: ProjectResult;
@@ -35,6 +37,7 @@ export type Translate = (key: string, params?: Record<string, unknown>) => strin
  */
 export function toQuoteProject(p: PricedProject, product: (id: number) => Product | undefined, t: Translate): Omit<QuoteProject, 'id'> {
   const leaves = p.leaves.length;
+  const columns = p.recipe.grid ? p.columns ?? 1 : 0;
   const name = (id: number) => { const item = product(id); return item ? productLabel(item) : `#${id}`; };
   const glassName = glassTypeLabel(p.glass);
   const layout = leavesLabel(p.leaves);
@@ -43,22 +46,22 @@ export function toQuoteProject(p: PricedProject, product: (id: number) => Produc
   const ownWidths = !!p.leafWidthsMm?.some(w => w !== null);
   return {
     // A door's only swinging leaf ("B") adds nothing to the description.
-    description: [p.recipe.name, p.seriesName, ...(swingsLayout(layout) ? [] : [layout]), `${p.widthMm} × ${p.heightMm} mm`, glassName].join(' · '),
+    description: [p.recipe.name, p.seriesName, ...(columns ? [t('projects.sheet.grid', {columns, rows: leaves / columns})] : swingsLayout(layout) ? [] : [layout]), `${p.widthMm} × ${p.heightMm} mm`, glassName].join(' · '),
     quantity: p.units,
     // The price of one unit, already up to the next 10 céntimos: unit price × units is the project's total.
     unitPrice: total / p.units,
     sheet: {
       seriesId: p.recipe.seriesId, seriesName: p.seriesName, kind: p.recipe.kind, recipeId: p.recipe.id, recipeName: p.recipe.name,
       leaves: layout, widthMm: p.widthMm, heightMm: p.heightMm, glassTypeId: p.glass.id, glassName,
-      extraSiliconeTubes: p.extraSiliconeTubes, closureProductId: p.closureProductId ?? null, leafWidthsMm: p.leafWidthsMm?.some(w => w !== null) ? p.leafWidthsMm : [],
+      extraSiliconeTubes: p.extraSiliconeTubes, closureProductId: p.closureProductId ?? null, columns: columns || undefined, leafWidthsMm: p.leafWidthsMm?.some(w => w !== null) ? p.leafWidthsMm : [],
       panes: {
         count: glass.panes, widthMm: glass.widthMm, heightMm: glass.heightMm,
         // A fixed leaf with a width of its own has no B ÷ n formula.
-        formula: ownWidths ? '' : `(${formatMeasure(p.recipe.glass.width, leaves)}) × (${formatMeasure(p.recipe.glass.height, leaves)})`,
+        formula: ownWidths ? '' : `(${formatMeasure(p.recipe.glass.width, leaves, columns || 1)}) × (${formatMeasure(p.recipe.glass.height, leaves, columns || 1)})`,
       },
       morePanes: p.build.moreGlass.map(g => ({count: g.panes, widthMm: g.widthMm, heightMm: g.heightMm, formula: ''})),
       cuts: cuts.map(c => ({
-        profile: name(c.productId), pieces: c.pieces, lengthMm: c.lengthMm, formula: formatMeasure(c.length, leaves), angle: c.cut, purpose: c.purpose,
+        profile: name(c.productId), pieces: c.pieces, lengthMm: c.lengthMm, formula: formatMeasure(c.length, leaves, columns || 1), angle: c.cut, purpose: c.purpose,
       })),
       materials: materials.map(m => ({
         name: m.productId === null ? glassName : name(m.productId),

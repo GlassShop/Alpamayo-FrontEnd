@@ -58,6 +58,8 @@ export interface ProjectInput {
   closureProductId?: number | null;
   /** The width the seller gave to a fixed leaf, by leaf; null or missing for the ones that share what is left. */
   leafWidthsMm?: (number | null)[];
+  /** Columns of a wall of cells; the leaves go row by row, so the rows are leaves ÷ columns. */
+  columns?: number;
 }
 
 export type ProjectProblem = 'invalid-measures' | 'invalid-leaves' | 'invalid-units' | 'too-small' | 'no-glass' | 'glass-not-allowed' | 'invalid-silicone' | 'invalid-widths';
@@ -193,23 +195,30 @@ function leafGroups(input: ProjectInput): LeafGroup[] | null {
 
 /** Millimetres of a measure counted `per` times: once for the window, or once for each leaf of a kind with its own width. */
 function totalMm(m: Measure, per: RecipeCount, input: ProjectInput, groups: readonly LeafGroup[]): number {
-  if (!LEAF_COUNTS.includes(per)) return measureMm(m, input) * countOf(per, input.leaves);
-  return groups.reduce((sum, g) => sum + countOf(per, g.leaves) * measureMm(m, {...input, widthMm: g.basisMm}), 0);
+  if (!LEAF_COUNTS.includes(per)) return measureMm(m, input) * countOf(per, input.leaves, input.columns);
+  return groups.reduce((sum, g) => sum + countOf(per, g.leaves, input.columns) * measureMm(m, {...input, widthMm: g.basisMm}), 0);
 }
 
 /** Whether a profile line goes in this project: the sliding leaves and the glass thickness it depends on, when it says so. */
 function profileApplies(p: RecipeProfile, input: ProjectInput): boolean {
-  if (countOf(p.per, input.leaves) <= 0) return false;
-  const sliding = countOf('SLIDING_LEAF', input.leaves);
+  if (countOf(p.per, input.leaves, input.columns) <= 0) return false;
+  const sliding = countOf('SLIDING_LEAF', input.leaves, input.columns);
   if (sliding < (p.minSliding ?? 0) || sliding > (p.maxSliding ?? Infinity)) return false;
   const thickness = input.glass?.thicknessMm;
   return thickness === undefined || (thickness >= (p.minGlassMm ?? 0) && thickness <= (p.maxGlassMm ?? Infinity));
 }
 
+/** Whether the cells make a whole grid of columns × rows within the model's limits. */
+function gridFits(grid: NonNullable<Recipe['grid']>, input: ProjectInput): boolean {
+  const columns = input.columns ?? 0;
+  const rows = columns > 0 ? input.leaves.length / columns : 0;
+  return Number.isInteger(columns) && Number.isInteger(rows) && columns >= 1 && rows >= 1 && columns <= grid.maxColumns && rows <= grid.maxRows;
+}
+
 function problemOf(recipe: Recipe, input: ProjectInput): ProjectProblem | null {
   const positive = (v: number) => Number.isFinite(v) && v > 0;
   if (!positive(input.widthMm) || !positive(input.heightMm)) return 'invalid-measures';
-  if (!recipe.leafCounts.includes(input.leaves.length)) return 'invalid-leaves';
+  if (!recipe.leafCounts.includes(input.leaves.length) || (recipe.grid && !gridFits(recipe.grid, input))) return 'invalid-leaves';
   if (!Number.isInteger(input.units) || input.units < 1) return 'invalid-units';
   if (!Number.isInteger(input.extraSiliconeTubes) || input.extraSiliconeTubes < 0) return 'invalid-silicone';
   const groups = leafGroups(input);
@@ -245,7 +254,7 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
     .filter(p => profileApplies(p, input))
     .flatMap(p => (LEAF_COUNTS.includes(p.per) ? groups : [{leaves, basisMm: input.widthMm}])
       .map(g => ({
-        productId: p.productId, pieces: p.pieces * countOf(p.per, g.leaves) * units, lengthMm: roundTo(measureMm(p.length, {...opening, widthMm: g.basisMm}), 1),
+        productId: p.productId, pieces: p.pieces * countOf(p.per, g.leaves, input.columns) * units, lengthMm: roundTo(measureMm(p.length, {...opening, widthMm: g.basisMm}), 1),
         length: p.length, cut: p.cut, purpose: p.purpose,
       })))
     .filter(cut => cut.pieces > 0);
@@ -270,7 +279,7 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
   // Glass, charged like cut glass.
   const sizes = groups
     .map(g => ({
-      panes: recipe.glass.panes * countOf(recipe.glass.per, g.leaves) * units,
+      panes: recipe.glass.panes * countOf(recipe.glass.per, g.leaves, input.columns) * units,
       widthMm: roundTo(measureMm(recipe.glass.width, {...opening, widthMm: g.basisMm}), 1),
       heightMm: roundTo(measureMm(recipe.glass.height, {...opening, widthMm: g.basisMm}), 1),
     }))
@@ -286,16 +295,18 @@ export function calculateProject(recipe: Recipe, input: ProjectInput, product: (
   const glazingMeters = roundTo(totalMm(recipe.glazing.meters, recipe.glazing.per ?? 'WINDOW', input, groups) / 1000 * units, 4);
   materials.push(byMeters('GLAZING', glazing.productId, product(glazing.productId), glazingMeters, glazing.purpose ?? recipe.glazing.purpose));
 
+  // The height a piece depends on is the leaf's: in a wall of cells, one row.
+  const rangeHeight = recipe.grid && input.columns ? opening.heightMm / (leaves.length / input.columns) : opening.heightMm;
   for (const h of recipe.hardware) {
     // A piece that depends on the height (the arm of a projecting window) goes only in its range.
-    if (opening.heightMm <= (h.overHeightMm ?? 0) || opening.heightMm > (h.upToHeightMm ?? Infinity)) continue;
+    if (rangeHeight <= (h.overHeightMm ?? 0) || rangeHeight > (h.upToHeightMm ?? Infinity)) continue;
     const item = product(h.productId);
     if (h.meters) {
       materials.push(byMeters('HARDWARE', h.productId, item, roundTo(totalMm(h.meters, h.per, input, groups) / 1000 * units, 4), h.purpose));
       continue;
     }
     // Fixed leaves take no rollers, guides nor locks: a line per sliding leaf may be zero.
-    const pieces = (h.quantity ?? 0) * countOf(h.per, leaves) * units;
+    const pieces = (h.quantity ?? 0) * countOf(h.per, leaves, input.columns) * units;
     if (pieces > 0) materials.push(byPieces('HARDWARE', h.productId, item, pieces, h.purpose));
   }
 
