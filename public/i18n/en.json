@@ -1080,6 +1080,9 @@
         "DOOR": "Number of doors"
       },
       "glass": "Glass",
+      "closure": "Lock",
+      "no-closure": "No lock",
+      "closure-hint": "One for each sliding leaf.",
       "choose-glass": "Choose the glass",
       "glass-hint": "This series takes {{ thicknesses }} mm glass.",
       "silicone": "Needs silicone (gaps in the wall)",
@@ -1122,6 +1125,7 @@
       "why": "What for",
       "to-seal": "to seal {{ meters }} m",
       "glass-why": "{{ panes }} pane(s) of {{ width }} × {{ height }} mm",
+      "closure-why": "A lock on each sliding leaf",
       "silicone-why": "Gaps between the window and the wall, ticked by the seller",
       "each": {
         "WINDOW": "Per window",

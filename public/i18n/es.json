@@ -1080,6 +1080,9 @@
         "DOOR": "Cantidad de puertas"
       },
       "glass": "Vidrio",
+      "closure": "Cierre",
+      "no-closure": "Sin cierre",
+      "closure-hint": "Uno por cada hoja que corre.",
       "choose-glass": "Elige el vidrio",
       "glass-hint": "Esta serie lleva vidrio de {{ thicknesses }} mm.",
       "silicone": "Lleva silicona (huecos en la pared)",
@@ -1122,6 +1125,7 @@
       "why": "Para qué",
       "to-seal": "para sellar {{ meters }} m",
       "glass-why": "{{ panes }} paño(s) de {{ width }} × {{ height }} mm",
+      "closure-why": "Cierre de cada hoja que corre",
       "silicone-why": "Huecos entre la ventana y la pared, marcado por la vendedora",
       "each": {
         "WINDOW": "Por ventana",
