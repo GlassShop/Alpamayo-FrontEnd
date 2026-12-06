@@ -5051,14 +5051,14 @@
       "category": "ACCESSORY",
       "name": "Brazo proyectante de 40 cm",
       "brand": "Fermax",
-      "publicPrice": null
+      "publicPrice": 18
     },
     {
       "id": 361,
       "category": "ACCESSORY",
       "name": "Brazo proyectante de 60 cm",
       "brand": "Fermax",
-      "publicPrice": null
+      "publicPrice": 22
     },
     {
       "id": 362,
@@ -5072,7 +5072,7 @@
       "category": "ACCESSORY",
       "name": "Brazo proyectante de 90 cm",
       "brand": "Fermax",
-      "publicPrice": null
+      "publicPrice": 30
     },
     {
       "id": 364,
@@ -5086,7 +5086,7 @@
       "category": "ACCESSORY",
       "name": "Manija proyectante",
       "brand": "Fermax",
-      "publicPrice": null
+      "publicPrice": 25
     },
     {
       "id": 366,
@@ -6495,8 +6495,8 @@
       "widthCm": null,
       "heightCm": null,
       "saleUnit": "ROLL",
-      "rollMeters": null,
-      "publicPrice": null
+      "rollMeters": 100,
+      "publicPrice": 120
     },
     {
       "id": 503,
@@ -6510,8 +6510,8 @@
       "widthCm": null,
       "heightCm": null,
       "saleUnit": "ROLL",
-      "rollMeters": null,
-      "publicPrice": null
+      "rollMeters": 100,
+      "publicPrice": 130
     },
     {
       "id": 504,
@@ -6634,7 +6634,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 3.5
     },
     {
       "id": 513,
@@ -6647,7 +6647,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 3.5
     },
     {
       "id": 514,
@@ -6884,6 +6884,21 @@
       "saleUnit": "ROLL",
       "rollMeters": 100,
       "publicPrice": 120
+    },
+    {
+      "id": 532,
+      "category": "ACCESSORY",
+      "code": "03BU00003",
+      "name": "Burlete base negro (Serie 42)",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": null,
+      "widthCm": null,
+      "heightCm": null,
+      "saleUnit": "ROLL",
+      "rollMeters": 100,
+      "publicPrice": 110
     }
   ],
   "inventory-items": [

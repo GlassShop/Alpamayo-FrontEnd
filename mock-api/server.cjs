@@ -122,6 +122,7 @@ const PROJECT_PRODUCTS = [
     ['', 'Burlete base negro (Serie 3831)'],
     ['03BU00004', 'Burlete cuña p/4mm (Serie 3831)'],
     ['03BU00005', 'Burlete DC negro (Serie 3831)'],
+    ['03BU00003', 'Burlete base negro (Serie 42)'],
     ['03BU00010', 'Burlete cuña 6mm (Serie 42)'],
     ['03BU00100', 'Burlete EPDM burbuja nave (Serie 42)'],
     ['', 'Burlete cuña EPDM'],
@@ -295,6 +296,49 @@ const SERIE_35_DOOR = {
   ],
   silicone: 'Silicona',
 };
+// Serie 42 (plan "Ensamble Serie Básica 42", one projecting leaf). The plan writes B for the width
+// and A for the height, like the app. Agreed with the shop for 1 to 8 leaves side by side: each
+// takes B ÷ n, with a divisor 4204 between them; the seller marks which leaves project and the
+// rest are fixed, glass straight into the frame with its junquillos (no marco hoja, handle nor
+// arm). The projecting leaf is the plan's: 4202 at B/n − 18 and A − 18, glass 101 mm less, and
+// an arm that goes by the height, as in the Excel (up to 60 cm the 40 cm arm, up to 100 cm the
+// 60 cm arm, taller the 90 cm arm), because the plan only says "DA35/14-900".
+const SHARE = (perWidth, plusMm = 0) => M({perWidth, splitByLeaves: true, plusMm});
+const ARM = (name, extra) => ({name, brand: 'Fermax', quantity: 1, per: 'PROJECTING_LEAF', purpose: 'Brazo que abre la hoja hacia afuera', ...extra});
+const SERIE_42_WINDOW = {
+  series: 'Serie 42', kind: 'WINDOW', name: 'Ventana proyectante', leafCounts: [1, 2, 3, 4, 5, 6, 7, 8], opens: 'PROJECT',
+  profiles: [
+    {code: '4209', pieces: 2, per: 'WINDOW', length: B(1), cut: '45° - 135°', purpose: 'Arriba y abajo del marco'},
+    {code: '4209', pieces: 2, per: 'WINDOW', length: A(1), cut: '45° - 135°', purpose: 'Costados del marco'},
+    {code: '4204', pieces: 1, per: 'JOINT', length: A(1), cut: '90° - 90°', purpose: 'Divisor entre dos hojas'},
+    {code: '4202', pieces: 2, per: 'PROJECTING_LEAF', length: SHARE(1, -18), cut: '45° - 135°', purpose: 'Arriba y abajo de la hoja que abre'},
+    {code: '4202', pieces: 2, per: 'PROJECTING_LEAF', length: A(1, -18), cut: '45° - 135°', purpose: 'Costados de la hoja que abre'},
+    {code: '4203', pieces: 2, per: 'LEAF', length: SHARE(1, -91), cut: '90° - 90°', purpose: 'Sujetan el vidrio: arriba y abajo'},
+    {code: '4203', pieces: 2, per: 'LEAF', length: A(1, -85), cut: '45° - 135°', purpose: 'Sujetan el vidrio: costados'},
+  ],
+  glass: {panes: 1, per: 'LEAF', width: SHARE(1, -101), height: A(1, -101), thicknessesMm: [5.5, 6]},
+  glazing: {
+    // 2 × (B/n) + 2 × A for each leaf.
+    meters: M({perWidth: 2, perLeafHeight: 2}), purpose: 'Sujeta el vidrio por afuera de la hoja',
+    byThickness: [
+      {thicknessMm: 5.5, name: 'Burlete cuña 6mm (Serie 42)'},
+      {thicknessMm: 6, name: 'Burlete cuña 6mm (Serie 42)'},
+    ],
+  },
+  hardware: [
+    {name: 'Burlete base negro (Serie 42)', per: 'WINDOW', meters: M({perWidth: 2, perLeafHeight: 2}), purpose: 'Base del vidrio, por adentro de cada hoja'},
+    // Meters of one leaf (4 × B/n + 4 × A), counted once per projecting leaf.
+    {name: 'Burlete EPDM burbuja nave (Serie 42)', per: 'PROJECTING_LEAF', meters: M({perWidth: 4, perLeafHeight: 4, splitByLeaves: true}), purpose: 'Sella la hoja que abre contra el marco'},
+    {name: 'Manija proyectante', brand: 'Fermax', quantity: 1, per: 'PROJECTING_LEAF', purpose: 'Manija de la hoja que abre'},
+    ARM('Brazo proyectante de 40 cm', {upToHeightMm: 600}),
+    ARM('Brazo proyectante de 60 cm', {overHeightMm: 600, upToHeightMm: 1000}),
+    ARM('Brazo proyectante de 90 cm', {overHeightMm: 1000}),
+    {name: 'Esc. expansiva 38.2x9.7 cod 4202', quantity: 4, per: 'PROJECTING_LEAF', purpose: 'Escuadras que arman las esquinas de la hoja que abre'},
+    {name: 'Esc. expansiva 38.2x9.5 cod 4209/4225', quantity: 4, per: 'WINDOW', purpose: 'Escuadras que arman las esquinas del marco'},
+    {name: 'Tornillo flat de 8x1/2"', quantity: 10, per: 'PROJECTING_LEAF', purpose: 'Tornillos de la hoja que abre'},
+  ],
+  silicone: 'Silicona',
+};
 const PROJECT_RECIPES = [{
   ...SERIE_25_SLIDING, kind: 'WINDOW', name: 'Ventana corrediza',
   glass: glassPanes([4, 5.5, 6]),
@@ -315,18 +359,19 @@ const PROJECT_RECIPES = [{
   },
 },
 // New recipes go at the end: a recipe's id is its place in this list, and saved sheets keep it.
-SERIE_20_WINDOW, SERIE_35_DOOR];
+SERIE_20_WINDOW, SERIE_35_DOOR, SERIE_42_WINDOW];
 
 function projectRecipe(data, {series, code, silicone, profiles, glazing, hardware, ...recipe}, id) {
   const lower = (v) => String(v ?? '').trim().toLowerCase();
   const seriesId = data.series.find(s => lower(s.name) === lower(series))?.id ?? null;
-  const find = ({code, name}, inSeries = null) => data.products.find(p => (inSeries === null || p.seriesId === inSeries)
+  const find = ({code, name, brand}, inSeries = null) => data.products.find(p => (inSeries === null || p.seriesId === inSeries)
+    && (!brand || lower(p.brand) === lower(brand))
     && (code ? lower(p.code) === lower(code) : lower(p.name) === lower(name)))?.id ?? null;
   return {
     id, seriesId, ...recipe,
     profiles: profiles.map(({code, ...line}) => ({productId: find({code}, seriesId), ...line})),
     glazing: {...glazing, byThickness: glazing.byThickness.map(({name, ...line}) => ({productId: find({name}), purpose: null, ...line}))},
-    hardware: hardware.map(({code, name, ...line}) => ({productId: find({code, name}), quantity: null, per: 'WINDOW', meters: null, ...line})),
+    hardware: hardware.map(({code, name, brand, ...line}) => ({productId: find({code, name, brand}), quantity: null, per: 'WINDOW', meters: null, ...line})),
     siliconeProductId: find({name: silicone}),
   };
 }
