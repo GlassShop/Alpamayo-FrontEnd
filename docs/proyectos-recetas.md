@@ -275,6 +275,16 @@ Misma estructura que la 80.
 
 Aquí **Hm** = hojas que se abren (proyectantes) y **Ht** = paños en total.
 
+### 3.0 Serie 42 ya programada (plan "Ensamble Serie Básica 42")
+Decidido con el taller: **de 1 a 8 hojas** una al lado de otra. El vendedor elige cuántas hojas y marca cuáles **abren (proyectantes)**; las demás quedan **fijas**. Vidrio de **5.5 y 6 mm** con burlete cuña 6 mm. B = ancho, A = alto, n = hojas:
+- Marco 4209: 2×B + 2×A. Divisor 4204: (n−1) × A.
+- Hoja que abre (marco 4202): 2×(B/n − 18) y 2×(A − 18). Lleva manija Fermax, brazo, escuadras 4202 ×4, burlete EPDM burbuja (4×B/n + 4×A) y 10 tornillos 8x1/2".
+- Hoja fija: el vidrio va directo al marco, sin 4202, manija ni brazo.
+- Todas las hojas: junquillo 4203 2×(B/n − 91) a 90° y 2×(A − 85) a 45°; vidrio (B/n − 101) × (A − 101); burlete cuña y base negro 2×B/n + 2×A.
+- Escuadras 4209/4225 ×4 por ventana.
+**Brazo por el alto** (el plano solo dice "DA35/14-900"): hasta 60 cm → 40 cm; hasta 100 cm → 60 cm; más → 90 cm.
+⚠️ Sin confirmar con el taller: el ancho que ocupa el divisor 4204 en el reparto B/n y el puente sobre 125 cm de alto.
+
 ### 3.1 Serie 42 (Hermetik) y Serie 3831
 Las dos tienen la misma receta con distintos códigos.
 
