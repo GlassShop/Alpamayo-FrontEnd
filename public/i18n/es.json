@@ -1077,6 +1077,7 @@
       "units": {
         "WINDOW": "Cantidad de ventanas",
         "MAMPARA": "Cantidad de mamparas",
+        "WALL": "Cantidad de muros",
         "DOOR": "Cantidad de puertas"
       },
       "glass": "Vidrio",
@@ -1104,6 +1105,7 @@
       "all": {
         "WINDOW": "Total de {{ units }} ventanas",
         "MAMPARA": "Total de {{ units }} mamparas",
+        "WALL": "Total de {{ units }} muros",
         "DOOR": "Total de {{ units }} puertas"
       },
       "materials": "Materiales",
@@ -1115,6 +1117,7 @@
       "per-unit": {
         "WINDOW": "Precio por ventana",
         "MAMPARA": "Precio por mampara",
+        "WALL": "Precio por muro",
         "DOOR": "Precio por puerta"
       },
       "rounding": "Redondeo a 10 céntimos por unidad"
@@ -1130,11 +1133,13 @@
       "each": {
         "WINDOW": "Por ventana",
         "MAMPARA": "Por mampara",
+        "WALL": "Por muro",
         "DOOR": "Por puerta"
       },
       "all": {
         "WINDOW": "Total · {{ count }} ventana(s)",
         "MAMPARA": "Total · {{ count }} mampara(s)",
+        "WALL": "Total · {{ count }} muro(s)",
         "DOOR": "Total · {{ count }} puerta(s)"
       },
       "cut-meters": "{{ meters }} m de corte"
@@ -1173,6 +1178,7 @@
     "kind": {
       "WINDOW": "Ventana",
       "MAMPARA": "Mampara",
+      "WALL": "Muro cortina",
       "DOOR": "Puerta"
     },
     "start": {
@@ -1182,6 +1188,17 @@
       "no-recipe": "Aún no tiene receta",
       "back": "Elegir otro tipo",
       "back-series": "Elegir otra serie"
+    },
+    "grid": {
+      "title": "Celdas del muro",
+      "columns": "Columnas",
+      "rows": "Filas",
+      "range": "Hasta {{ columns }} columnas × {{ rows }} filas",
+      "label": "Muro de {{ columns }} × {{ rows }} celdas",
+      "cell-F": "Celda {{ n }}: fija. Toca para hacerla proyectante.",
+      "cell-P": "Celda {{ n }}: proyectante. Toca para hacerla fija.",
+      "hint": "Las celdas se leen de izquierda a derecha y de arriba hacia abajo, mirando desde adentro. Todas empiezan fijas: toca las que abren.",
+      "row": "Fila"
     },
     "leaves": {
       "count": "Hojas",
@@ -1252,6 +1269,7 @@
         "TUBE": "tubos",
         "CUT": "m de corte"
       },
+      "grid": "{{ columns }} × {{ rows }} celdas",
       "layout": "Hojas de izquierda a derecha (vistas desde adentro)"
     },
     "list": {
@@ -1277,6 +1295,7 @@
       "for": {
         "WINDOW": "{{ count }} ventanas",
         "MAMPARA": "{{ count }} mamparas",
+        "WALL": "{{ count }} muros",
         "DOOR": "{{ count }} puertas"
       },
       "igv": "IGV (18%)",
@@ -1285,11 +1304,13 @@
       "area-foot": {
         "WINDOW": "{{ width }} × {{ height }} {{ unit }} · {{ each }} m² cada ventana",
         "MAMPARA": "{{ width }} × {{ height }} {{ unit }} · {{ each }} m² cada mampara",
+        "WALL": "{{ width }} × {{ height }} {{ unit }} · {{ each }} m² cada muro",
         "DOOR": "{{ width }} × {{ height }} {{ unit }} · {{ each }} m² cada puerta"
       },
       "area-empty": "Ancho × alto del vano",
       "leaves": "Hojas",
       "leaves-foot": "{{ sliding }} corre(n) · {{ fixed }} fija(s)",
+      "cells": "Celdas",
       "leaves-foot-swing": "{{ swinging }} batiente(s) · {{ fixed }} fija(s)",
       "leaves-foot-project": "{{ projecting }} abre(n) · {{ fixed }} fija(s)",
       "per-m2": "Precio por m²",

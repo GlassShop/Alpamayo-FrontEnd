@@ -1077,6 +1077,7 @@
       "units": {
         "WINDOW": "Number of windows",
         "MAMPARA": "Number of mamparas",
+        "WALL": "Number of walls",
         "DOOR": "Number of doors"
       },
       "glass": "Glass",
@@ -1104,6 +1105,7 @@
       "all": {
         "WINDOW": "Total for {{ units }} windows",
         "MAMPARA": "Total for {{ units }} mamparas",
+        "WALL": "Total for {{ units }} walls",
         "DOOR": "Total for {{ units }} doors"
       },
       "materials": "Materials",
@@ -1115,6 +1117,7 @@
       "per-unit": {
         "WINDOW": "Price per window",
         "MAMPARA": "Price per mampara",
+        "WALL": "Price per wall",
         "DOOR": "Price per door"
       },
       "rounding": "Rounded up to 10 céntimos per unit"
@@ -1130,11 +1133,13 @@
       "each": {
         "WINDOW": "Per window",
         "MAMPARA": "Per mampara",
+        "WALL": "Per wall",
         "DOOR": "Per door"
       },
       "all": {
         "WINDOW": "Total · {{ count }} window(s)",
         "MAMPARA": "Total · {{ count }} mampara(s)",
+        "WALL": "Total · {{ count }} wall(s)",
         "DOOR": "Total · {{ count }} door(s)"
       },
       "cut-meters": "{{ meters }} m to cut"
@@ -1173,6 +1178,7 @@
     "kind": {
       "WINDOW": "Window",
       "MAMPARA": "Mampara",
+      "WALL": "Curtain wall",
       "DOOR": "Door"
     },
     "start": {
@@ -1182,6 +1188,17 @@
       "no-recipe": "No recipe yet",
       "back": "Choose another type",
       "back-series": "Choose another series"
+    },
+    "grid": {
+      "title": "Wall cells",
+      "columns": "Columns",
+      "rows": "Rows",
+      "range": "Up to {{ columns }} columns × {{ rows }} rows",
+      "label": "Wall of {{ columns }} × {{ rows }} cells",
+      "cell-F": "Cell {{ n }}: fixed. Tap to make it projecting.",
+      "cell-P": "Cell {{ n }}: projecting. Tap to make it fixed.",
+      "hint": "Cells read from left to right and from top to bottom, seen from inside. They all start fixed: tap the ones that open.",
+      "row": "Row"
     },
     "leaves": {
       "count": "Leaves",
@@ -1252,6 +1269,7 @@
         "TUBE": "tubes",
         "CUT": "m to cut"
       },
+      "grid": "{{ columns }} × {{ rows }} cells",
       "layout": "Leaves left to right (seen from inside)"
     },
     "list": {
@@ -1277,6 +1295,7 @@
       "for": {
         "WINDOW": "{{ count }} windows",
         "MAMPARA": "{{ count }} mamparas",
+        "WALL": "{{ count }} walls",
         "DOOR": "{{ count }} doors"
       },
       "igv": "IGV (18%)",
@@ -1285,11 +1304,13 @@
       "area-foot": {
         "WINDOW": "{{ width }} × {{ height }} {{ unit }} · {{ each }} m² each window",
         "MAMPARA": "{{ width }} × {{ height }} {{ unit }} · {{ each }} m² each mampara",
+        "WALL": "{{ width }} × {{ height }} {{ unit }} · {{ each }} m² each wall",
         "DOOR": "{{ width }} × {{ height }} {{ unit }} · {{ each }} m² each door"
       },
       "area-empty": "Width × height of the opening",
       "leaves": "Leaves",
       "leaves-foot": "{{ sliding }} sliding · {{ fixed }} fixed",
+      "cells": "Cells",
       "leaves-foot-swing": "{{ swinging }} swinging · {{ fixed }} fixed",
       "leaves-foot-project": "{{ projecting }} open · {{ fixed }} fixed",
       "per-m2": "Price per m²",
