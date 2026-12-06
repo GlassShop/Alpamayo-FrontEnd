@@ -126,6 +126,9 @@ const PROJECT_PRODUCTS = [
     ['03BU00010', 'Burlete cuña 6mm (Serie 42)'],
     ['03BU00100', 'Burlete EPDM burbuja nave (Serie 42)'],
     ['', 'Burlete cuña EPDM'],
+    ['', 'Burlete cuña EPDM 2mm'],
+    ['', 'Burlete cuña EPDM 3mm'],
+    ['', 'Burlete cuña EPDM 4mm'],
     ['', 'Burlete honguito EPDM'],
     ['', 'Burlete base junquillo EPDM'],
   ].map(([code, name]) => ({category: 'ACCESSORY', code, name, saleUnit: 'ROLL'})),
@@ -173,6 +176,17 @@ function addProjectCatalog(data, nextIn) {
     const exists = data.products.some(p => p.category === product.category && (p.seriesId ?? null) === product.seriesId
       && (product.code ? lower(p.code) === lower(product.code) : !lower(p.code) && lower(p.name) === lower(product.name)));
     if (!exists) data.products.push({id: nextIn(data.products), ...product});
+  }
+  // Insulated glass (a unit of two panes, 24 mm) for the mampara of the Serie 80: a glass type with test prices.
+  data['glass-types'] ??= [];
+  data.prices ??= [];
+  if (!data['glass-types'].some(g => lower(g.name) === 'insulado' && Number(g.thicknessMm) === 24)) {
+    const glass = {id: nextIn(data['glass-types']), name: 'Insulado', thicknessMm: 24, color: 'incoloro'};
+    data['glass-types'].push(glass);
+    for (const [listName, pricePerSqFt] of [['Pública', 16], ['Vidriero', 12]]) {
+      const list = (data['price-lists'] ?? []).find(l => lower(l.name) === lower(listName));
+      if (list) data.prices.push({id: nextIn(data.prices), glassTypeId: glass.id, priceListId: list.id, pricePerSqFt});
+    }
   }
   // Silicone is sold by the tube; the CEO sets how many metres one tube seals.
   for (const p of data.products) {
@@ -354,6 +368,50 @@ const SERIE_3831_WINDOW = projectingWindow({
   wedge: 'Burlete cuña p/4mm (Serie 3831)', wedgeThicknesses: [5.5, 6], doubleContact: 'Burlete DC negro (Serie 3831)',
   frameSquare: 'Esc. expansiva int. 34.5x10 (Serie 38)', leafSquare: 'Esc. expansiva ext. 35x9.5 (Serie 38)',
 });
+// Serie 80 (plan "Mampara Corredora Serie Europea MP 80", Hermeti-K): the plan gives the cuts of 2
+// sliding leaves; the other numbers of leaves follow the rules of the Serie 25 (docs/proyectos-recetas.md,
+// 1.1) and the accessories the Excel's, as agreed with the shop. The frame is double rail up to 2 sliding
+// leaves and triple from 3; the leaf frame is the insulated one (8006) for insulated glass (24 mm).
+// The EPDM wedge changes with the glass, from the plan's table: 6 mm → 4 mm, 8 mm → 3 mm, 10 mm and
+// insulated → 2 mm. The seller chooses the lock, one for each sliding leaf.
+const SERIE_80_MAMPARA = {
+  series: 'Serie 80', kind: 'MAMPARA', name: 'Mampara corrediza', leafCounts: [2, 3, 4, 5, 6, 7, 8], opens: 'SLIDE',
+  profiles: [
+    ...[['8001', {maxSliding: 2}], ['8002', {minSliding: 3}]].flatMap(([code, rail]) => [
+      {code, pieces: 2, per: 'WINDOW', length: B(1), cut: '45° - 135°', purpose: 'Arriba y abajo del marco', ...rail},
+      {code, pieces: 2, per: 'WINDOW', length: A(1), cut: '45° - 135°', purpose: 'Costados del marco', ...rail},
+    ]),
+    ...[['8005', {maxGlassMm: 10}], ['8006', {minGlassMm: 20}]].flatMap(([code, glass]) => [
+      {code, pieces: 2, per: 'LEAF', length: LEAF_WIDTH(22), cut: '45° - 135°', purpose: 'Arriba y abajo de cada hoja', ...glass},
+      {code, pieces: 2, per: 'LEAF', length: A(1, -56), cut: '45° - 135°', purpose: 'Costados de cada hoja', ...glass},
+    ]),
+    {code: '8003', pieces: 2, per: 'JOINT', length: A(1, -56), cut: '90° - 90°', purpose: 'Traslape donde se juntan dos hojas'},
+  ],
+  glass: {panes: 1, per: 'LEAF', width: LEAF_WIDTH(22, -135), height: A(1, -190), thicknessesMm: [6, 8, 10, 24]},
+  glazing: {
+    // 4 × (B/n) + 4 × A for each leaf: a wedge on each side of every pane.
+    meters: M({perWidth: 4, perLeafHeight: 4}), purpose: 'Sujeta el vidrio de cada hoja',
+    byThickness: [
+      {thicknessMm: 6, name: 'Burlete cuña EPDM 4mm'},
+      {thicknessMm: 8, name: 'Burlete cuña EPDM 3mm'},
+      {thicknessMm: 10, name: 'Burlete cuña EPDM 2mm'},
+      {thicknessMm: 24, name: 'Burlete cuña EPDM 2mm'},
+    ],
+  },
+  hardware: [
+    {name: 'Garrucha regulable Europeo / Español', quantity: 2, per: 'SLIDING_LEAF', purpose: 'Ruedas de cada hoja que corre'},
+    {name: 'Guía plástica Hermeti-k', quantity: 2, per: 'SLIDING_LEAF', purpose: 'Guías de cada hoja que corre'},
+    {name: 'Escuadra de precisión', quantity: 4, per: 'WINDOW', purpose: 'Escuadras que arman el marco'},
+    {name: 'Escuadra de alineamiento', quantity: 8, per: 'LEAF', purpose: 'Alinean las esquinas de cada hoja'},
+    {name: 'Escuadra de ensamble italiana', quantity: 4, per: 'LEAF', purpose: 'Arman las esquinas de cada hoja'},
+    // As in the Excel: 4 × B + 4 × A for each leaf.
+    {name: 'Felpa Hermeti-k con barrera', per: 'LEAF', meters: M({perWidth: 4, perHeight: 4}), purpose: 'Cierra el paso de aire y polvo'},
+    {code: 'TOR8x1"CPPH', quantity: 8, per: 'WINDOW', purpose: 'Armado del marco'},
+    {code: 'TOR8x1"CBPH', quantity: 4, per: 'LEAF', purpose: 'Armado de las hojas: 4 por hoja'},
+  ],
+  closures: ['Cierre de embutir español', 'STAC cierre multipunto 600mm', 'STAC cierre multipunto con llave 1.8 m'],
+  silicone: 'Silicona',
+};
 const PROJECT_RECIPES = [{
   ...SERIE_25_SLIDING, kind: 'WINDOW', name: 'Ventana corrediza',
   glass: glassPanes([4, 5.5, 6]),
@@ -374,9 +432,9 @@ const PROJECT_RECIPES = [{
   },
 },
 // New recipes go at the end: a recipe's id is its place in this list, and saved sheets keep it.
-SERIE_20_WINDOW, SERIE_35_DOOR, SERIE_42_WINDOW, SERIE_3831_WINDOW];
+SERIE_20_WINDOW, SERIE_35_DOOR, SERIE_42_WINDOW, SERIE_3831_WINDOW, SERIE_80_MAMPARA];
 
-function projectRecipe(data, {series, code, silicone, profiles, glazing, hardware, ...recipe}, id) {
+function projectRecipe(data, {series, code, silicone, profiles, glazing, hardware, closures = [], ...recipe}, id) {
   const lower = (v) => String(v ?? '').trim().toLowerCase();
   const seriesId = data.series.find(s => lower(s.name) === lower(series))?.id ?? null;
   const find = ({code, name, brand}, inSeries = null) => data.products.find(p => (inSeries === null || p.seriesId === inSeries)
@@ -388,6 +446,7 @@ function projectRecipe(data, {series, code, silicone, profiles, glazing, hardwar
     glazing: {...glazing, byThickness: glazing.byThickness.map(({name, ...line}) => ({productId: find({name}), purpose: null, ...line}))},
     hardware: hardware.map(({code, name, brand, ...line}) => ({productId: find({code, name, brand}), quantity: null, per: 'WINDOW', meters: null, ...line})),
     siliconeProductId: find({name: silicone}),
+    closures: closures.map(name => find({name})),
   };
 }
 applyInventorySeed(DB_FILE);

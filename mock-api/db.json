@@ -293,6 +293,12 @@
       "name": "Arenado",
       "thicknessMm": 8,
       "color": ""
+    },
+    {
+      "id": 50,
+      "name": "Insulado",
+      "thicknessMm": 24,
+      "color": "incoloro"
     }
   ],
   "price-lists": [
@@ -875,6 +881,18 @@
       "glassTypeId": 49,
       "priceListId": 2,
       "pricePerSqFt": 6.5
+    },
+    {
+      "id": 96,
+      "glassTypeId": 50,
+      "priceListId": 1,
+      "pricePerSqFt": 16
+    },
+    {
+      "id": 97,
+      "glassTypeId": 50,
+      "priceListId": 2,
+      "pricePerSqFt": 12
     }
   ],
   "users": [
@@ -6390,8 +6408,8 @@
       "widthCm": null,
       "heightCm": null,
       "saleUnit": "ROLL",
-      "rollMeters": null,
-      "publicPrice": null
+      "rollMeters": 250,
+      "publicPrice": 120
     },
     {
       "id": 496,
@@ -6660,7 +6678,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 6
     },
     {
       "id": 515,
@@ -6673,7 +6691,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 1.5
     },
     {
       "id": 516,
@@ -6686,7 +6704,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 10
     },
     {
       "id": 517,
@@ -6699,7 +6717,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 4
     },
     {
       "id": 518,
@@ -6712,7 +6730,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 2
     },
     {
       "id": 519,
@@ -6738,7 +6756,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 60
     },
     {
       "id": 521,
@@ -6764,7 +6782,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 200
     },
     {
       "id": 523,
@@ -6777,7 +6795,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 380
     },
     {
       "id": 524,
@@ -6899,6 +6917,51 @@
       "saleUnit": "ROLL",
       "rollMeters": 100,
       "publicPrice": 110
+    },
+    {
+      "id": 533,
+      "category": "ACCESSORY",
+      "code": "",
+      "name": "Burlete cuña EPDM 2mm",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": null,
+      "widthCm": null,
+      "heightCm": null,
+      "saleUnit": "ROLL",
+      "rollMeters": 100,
+      "publicPrice": 100
+    },
+    {
+      "id": 534,
+      "category": "ACCESSORY",
+      "code": "",
+      "name": "Burlete cuña EPDM 3mm",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": null,
+      "widthCm": null,
+      "heightCm": null,
+      "saleUnit": "ROLL",
+      "rollMeters": 100,
+      "publicPrice": 110
+    },
+    {
+      "id": 535,
+      "category": "ACCESSORY",
+      "code": "",
+      "name": "Burlete cuña EPDM 4mm",
+      "seriesId": null,
+      "brand": "",
+      "weightClass": null,
+      "glassTypeId": null,
+      "widthCm": null,
+      "heightCm": null,
+      "saleUnit": "ROLL",
+      "rollMeters": 100,
+      "publicPrice": 120
     }
   ],
   "inventory-items": [
