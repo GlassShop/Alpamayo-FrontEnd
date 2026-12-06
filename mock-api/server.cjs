@@ -374,20 +374,27 @@ const SERIE_3831_WINDOW = projectingWindow({
 // leaves and triple from 3; the leaf frame is the insulated one (8006) for insulated glass (24 mm).
 // The EPDM wedge changes with the glass, from the plan's table: 6 mm → 4 mm, 8 mm → 3 mm, 10 mm and
 // insulated → 2 mm. The seller chooses the lock, one for each sliding leaf.
-const SERIE_80_MAMPARA = {
-  series: 'Serie 80', kind: 'MAMPARA', name: 'Mampara corrediza', leafCounts: [2, 3, 4, 5, 6, 7, 8], opens: 'SLIDE',
+/**
+ * A Hermeti-K sliding model (the mampara of the Serie 80 or the window of the Serie 62): the same layout
+ * with other profiles and discounts. `codes` are the double and the triple rail, the monolithic and the
+ * insulated leaf frame and the overlap; `leafJoint` is the mm added at every joint to the leaf frame
+ * (and so to the glass), `side` the mm taken off the height of the leaf frame and the overlap and
+ * `glassLess` / `glassHigh` the mm taken off the glass.
+ */
+const hermetiSliding = ({series, kind, name, codes, leafJoint, side, glassLess, glassHigh, felpa, closures}) => ({
+  series, kind, name, leafCounts: [2, 3, 4, 5, 6, 7, 8], opens: 'SLIDE',
   profiles: [
-    ...[['8001', {maxSliding: 2}], ['8002', {minSliding: 3}]].flatMap(([code, rail]) => [
+    ...[[codes.rail2, {maxSliding: 2}], [codes.rail3, {minSliding: 3}]].flatMap(([code, rail]) => [
       {code, pieces: 2, per: 'WINDOW', length: B(1), cut: '45° - 135°', purpose: 'Arriba y abajo del marco', ...rail},
       {code, pieces: 2, per: 'WINDOW', length: A(1), cut: '45° - 135°', purpose: 'Costados del marco', ...rail},
     ]),
-    ...[['8005', {maxGlassMm: 10}], ['8006', {minGlassMm: 20}]].flatMap(([code, glass]) => [
-      {code, pieces: 2, per: 'LEAF', length: LEAF_WIDTH(22), cut: '45° - 135°', purpose: 'Arriba y abajo de cada hoja', ...glass},
-      {code, pieces: 2, per: 'LEAF', length: A(1, -56), cut: '45° - 135°', purpose: 'Costados de cada hoja', ...glass},
+    ...[[codes.leaf, {maxGlassMm: 10}], [codes.leafInsulated, {minGlassMm: 20}]].flatMap(([code, glass]) => [
+      {code, pieces: 2, per: 'LEAF', length: LEAF_WIDTH(leafJoint), cut: '45° - 135°', purpose: 'Arriba y abajo de cada hoja', ...glass},
+      {code, pieces: 2, per: 'LEAF', length: A(1, -side), cut: '45° - 135°', purpose: 'Costados de cada hoja', ...glass},
     ]),
-    {code: '8003', pieces: 2, per: 'JOINT', length: A(1, -56), cut: '90° - 90°', purpose: 'Traslape donde se juntan dos hojas'},
+    {code: codes.overlap, pieces: 2, per: 'JOINT', length: A(1, -side), cut: '90° - 90°', purpose: 'Traslape donde se juntan dos hojas'},
   ],
-  glass: {panes: 1, per: 'LEAF', width: LEAF_WIDTH(22, -135), height: A(1, -190), thicknessesMm: [6, 8, 10, 24]},
+  glass: {panes: 1, per: 'LEAF', width: LEAF_WIDTH(leafJoint, -glassLess), height: A(1, -glassHigh), thicknessesMm: [6, 8, 10, 24]},
   glazing: {
     // 4 × (B/n) + 4 × A for each leaf: a wedge on each side of every pane.
     meters: M({perWidth: 4, perLeafHeight: 4}), purpose: 'Sujeta el vidrio de cada hoja',
@@ -404,14 +411,27 @@ const SERIE_80_MAMPARA = {
     {name: 'Escuadra de precisión', quantity: 4, per: 'WINDOW', purpose: 'Escuadras que arman el marco'},
     {name: 'Escuadra de alineamiento', quantity: 8, per: 'LEAF', purpose: 'Alinean las esquinas de cada hoja'},
     {name: 'Escuadra de ensamble italiana', quantity: 4, per: 'LEAF', purpose: 'Arman las esquinas de cada hoja'},
-    // As in the Excel: 4 × B + 4 × A for each leaf.
-    {name: 'Felpa Hermeti-k con barrera', per: 'LEAF', meters: M({perWidth: 4, perHeight: 4}), purpose: 'Cierra el paso de aire y polvo'},
+    // As in the Excel, for each leaf.
+    {name: 'Felpa Hermeti-k con barrera', per: 'LEAF', meters: felpa, purpose: 'Cierra el paso de aire y polvo'},
     {code: 'TOR8x1"CPPH', quantity: 8, per: 'WINDOW', purpose: 'Armado del marco'},
     {code: 'TOR8x1"CBPH', quantity: 4, per: 'LEAF', purpose: 'Armado de las hojas: 4 por hoja'},
   ],
-  closures: ['Cierre de embutir español', 'STAC cierre multipunto 600mm', 'STAC cierre multipunto con llave 1.8 m'],
+  closures,
   silicone: 'Silicona',
-};
+});
+const SERIE_80_MAMPARA = hermetiSliding({
+  series: 'Serie 80', kind: 'MAMPARA', name: 'Mampara corrediza', codes: {rail2: '8001', rail3: '8002', leaf: '8005', leafInsulated: '8006', overlap: '8003'},
+  leafJoint: 22, side: 56, glassLess: 135, glassHigh: 190, felpa: M({perWidth: 4, perHeight: 4}),
+  closures: ['Cierre de embutir español', 'STAC cierre multipunto 600mm', 'STAC cierre multipunto con llave 1.8 m'],
+});
+// Serie 62 (plan "Ensamble Serie Europea VT 62", Hermeti-K): the window version, with its own discounts:
+// leaf frame B/2 + 7, sides and overlap A − 48, glass (B/2 − 94) × (A − 149). Its felpa is 4B + 3A for
+// each leaf in the Excel, and it offers two locks (embutir and the STAC multipoint).
+const SERIE_62_WINDOW = hermetiSliding({
+  series: 'Serie 62', kind: 'WINDOW', name: 'Ventana corrediza', codes: {rail2: '6001', rail3: '6005', leaf: '6003', leafInsulated: '6004', overlap: '6002'},
+  leafJoint: 14, side: 48, glassLess: 101, glassHigh: 149, felpa: M({perWidth: 4, perHeight: 3}),
+  closures: ['Cierre de embutir español', 'STAC cierre multipunto 600mm'],
+});
 const PROJECT_RECIPES = [{
   ...SERIE_25_SLIDING, kind: 'WINDOW', name: 'Ventana corrediza',
   glass: glassPanes([4, 5.5, 6]),
@@ -432,7 +452,7 @@ const PROJECT_RECIPES = [{
   },
 },
 // New recipes go at the end: a recipe's id is its place in this list, and saved sheets keep it.
-SERIE_20_WINDOW, SERIE_35_DOOR, SERIE_42_WINDOW, SERIE_3831_WINDOW, SERIE_80_MAMPARA];
+SERIE_20_WINDOW, SERIE_35_DOOR, SERIE_42_WINDOW, SERIE_3831_WINDOW, SERIE_80_MAMPARA, SERIE_62_WINDOW];
 
 function projectRecipe(data, {series, code, silicone, profiles, glazing, hardware, closures = [], ...recipe}, id) {
   const lower = (v) => String(v ?? '').trim().toLowerCase();
