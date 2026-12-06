@@ -18,7 +18,7 @@ Las recetas ya salen de los **planos del proveedor** (PDF *Plano-Alpamayo*), no 
 | Serie 3831 | Ventana proyectante | 1 a 8, fijas o proyectantes | 3.2 |
 | Serie 62 | Ventana corrediza | 2 a 8, fijas o corredizas | 2.4 |
 | Serie 71 | Puerta batiente | 1 a 8, fijas o batientes (una fija puede tener otro ancho) | 4.4 |
-| Serie 45 | Sin receta todavía | — | — |
+| Serie 45 | Muro cortina (columnas × filas de celdas, fijas o proyectantes) | hasta 10 × 10 | 4.5 |
 
 **Cómo funciona en la app** (Proyectos → Cotizar):
 - El vendedor elige la serie y el tipo, escribe las medidas (en **cm** por defecto, con cambio a mm), el número de hojas, cuáles son fijas o corredizas/proyectantes, la cantidad y el vidrio.
@@ -579,6 +579,45 @@ El montante de hoja **7180** (80 mm), el junquillo insulado **7169** (24 mm) y e
 - ⚠️ En el dibujo vertical aparece el perfil 4220 (ángulo de 50.8) arriba y abajo de la hoja; no está en la tabla del plano y no se incluyó.
 
 **Precios de prueba** (los cambia el CEO en el Catálogo): bisagra S/ 25, manija S/ 60, cerradura S/ 90, burlete honguito y base junquillo S/ 100 el rollo de 100 m.
+
+## 4.5 Muro cortina Serie 45
+
+Sale del plano **"Muro Cortina Serie Básica 45"** (páginas 18 a 20 del PDF). A diferencia de las otras series, el cliente da el **tamaño general del muro** (ancho B y alto A) y el vendedor elige **cuántas columnas y filas** de celdas lleva, como una tabla (3 × 2, 7 × 5…), y **cuáles celdas son proyectantes**; las demás quedan fijas. Empieza como 2 × 2 todo fijo, hasta **10 columnas × 10 filas**.
+
+El plano trae los perfiles y los cortes de montaje, pero **no una tabla de fórmulas**. Se acordó que no hace falta: se **cuenta según la medida** de cada celda y se suman los perfiles, siliconas y vidrios. Las reglas de abajo son una **primera propuesta**, todas por confirmar con el taller.
+
+Letras: **c** columnas, **r** filas, **w** = B ÷ c y **h** = A ÷ r (ancho y alto de una celda), **p** celdas proyectantes. Todas las celdas son iguales.
+
+| Pieza | Cuánto | Ejemplo 3 × 2 en 450 × 300 cm (w = 1500, h = 1500) |
+| --- | --- | --- |
+| 4501 Mullion (montante vertical) | (c + 1) × A, uno en cada línea de columnas | 4 × 3000 |
+| 4502 Mullion (travesaño) | (r + 1) × c piezas de (w − 44.45) | 9 × 1455.6 |
+| 4503 Clip de sujeción vertical | (c + 1) × A | 4 × 3000 |
+| 4504 Clip de sujeción horizontal | (r + 1) × c piezas de (w − 44.45) | 9 × 1455.6 |
+| 4505 Marco (por celda) | 2 × (w − 12) y 2 × (h − 12) | 6 × 2 × 1488 |
+| 4506 Anclaje | 2 por montante, de 100 mm | 8 × 100 |
+| 4209 Marco y 4225 Nave (Serie 42), por celda que abre | 2 × (w − 12) y 2 × (h − 12) el marco; 2 × (w − 30) y 2 × (h − 30) la nave | por cada celda proyectante |
+| Vidrio de 6 u 8 mm | un paño por celda de (w − 12) × (h − 12): la junta de silicona de 12 mm del plano | 6 × 1488 × 1488 |
+| Cinta Norton | contorno de cada paño: 2 × (w − 12) + 2 × (h − 12) | 6 × 5.95 m |
+| Silicona estructural | contorno de cada paño | 6 × 5.95 m |
+| Burlete DC negro | el doble del contorno de cada paño (los dos lados) | 6 × 11.9 m |
+| Silicona de sello y backer rod | (c + 1) × A + (r + 1) × B, todas las juntas | 25.5 m cada uno |
+| Perno expansivo y perno hexagonal | 4 de cada uno por montante | 16 de cada uno |
+| Manija proyectante | 1 por celda que abre | p |
+| Brazo proyectante | 1 por celda que abre, **por el alto de una fila** (h): hasta 60 cm → 40; hasta 100 cm → 60; más → 90 | p |
+| Escuadra expansiva 4209/4225 | 4 por celda que abre | 4 × p |
+
+En el Catálogo se agregaron "Cinta Norton (cinta estructural)", "Backer rod", "Silicona estructural", "Perno expansivo" y "Perno hexagonal" con precios de prueba (cinta S/ 45 el rollo de 33 m, backer rod S/ 40 el rollo de 100 m, silicona estructural S/ 35 el tubo de 8 m, pernos S/ 4 y S/ 3).
+
+En la ficha del taller el muro sale como "3 × 2 celdas", con una línea por fila (por ejemplo "Fila 2: fija · proyectante · fija"), el dibujo de la cuadrícula y la lista de materiales y cortes.
+
+**Para confirmar con el taller (todo):**
+- ⚠️ Cuántos montantes y travesaños lleva (con o sin los del borde) y su largo exacto; si los clips 4503 y 4504 van por toda la longitud.
+- ⚠️ El tamaño del vidrio (12 mm menos que la celda) y del marco 4505.
+- ⚠️ La celda proyectante: sus medidas con 4209 y 4225 (hoy 12 y 30 mm menos), si el vidrio de la proyectante es más chico, y el perfil 4220 (ángulo) que aparece en su dibujo y no se incluyó.
+- ⚠️ Los metros de cinta, silicona estructural, burlete, silicona de sello y backer rod, y las cantidades de anclajes y pernos (el 4507, anclaje pesado, tampoco se usa).
+- ⚠️ La nota del plano: el perfil 4225 no se recomienda en muro cortina con pintura electrostática.
+- ⚠️ Si el cliente puede pedir celdas de distinto tamaño (hoy todas iguales).
 
 ---
 
