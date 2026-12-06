@@ -305,40 +305,55 @@ const SERIE_35_DOOR = {
 // 60 cm arm, taller the 90 cm arm), because the plan only says "DA35/14-900".
 const SHARE = (perWidth, plusMm = 0) => M({perWidth, splitByLeaves: true, plusMm});
 const ARM = (name, extra) => ({name, brand: 'Fermax', quantity: 1, per: 'PROJECTING_LEAF', purpose: 'Brazo que abre la hoja hacia afuera', ...extra});
-const SERIE_42_WINDOW = {
-  series: 'Serie 42', kind: 'WINDOW', name: 'Ventana proyectante', leafCounts: [1, 2, 3, 4, 5, 6, 7, 8], opens: 'PROJECT',
+/**
+ * A projecting window of the Serie 42 or the Serie 3831 (same layout, other profiles and offsets):
+ * `codes` are the frame, the divisor, the leaf frame and the junquillo; `leaf`, `strip` (across and
+ * along) and `glassLess` are the mm taken off the leaf frame, the junquillos and the glass.
+ */
+const projectingWindow = ({series, codes, leaf, strip, glassLess, wedge, wedgeThicknesses, doubleContact, frameSquare, leafSquare}) => ({
+  series, kind: 'WINDOW', name: 'Ventana proyectante', leafCounts: [1, 2, 3, 4, 5, 6, 7, 8], opens: 'PROJECT',
   profiles: [
-    {code: '4209', pieces: 2, per: 'WINDOW', length: B(1), cut: '45° - 135°', purpose: 'Arriba y abajo del marco'},
-    {code: '4209', pieces: 2, per: 'WINDOW', length: A(1), cut: '45° - 135°', purpose: 'Costados del marco'},
-    {code: '4204', pieces: 1, per: 'JOINT', length: A(1), cut: '90° - 90°', purpose: 'Divisor entre dos hojas'},
-    {code: '4202', pieces: 2, per: 'PROJECTING_LEAF', length: SHARE(1, -18), cut: '45° - 135°', purpose: 'Arriba y abajo de la hoja que abre'},
-    {code: '4202', pieces: 2, per: 'PROJECTING_LEAF', length: A(1, -18), cut: '45° - 135°', purpose: 'Costados de la hoja que abre'},
-    {code: '4203', pieces: 2, per: 'LEAF', length: SHARE(1, -91), cut: '90° - 90°', purpose: 'Sujetan el vidrio: arriba y abajo'},
-    {code: '4203', pieces: 2, per: 'LEAF', length: A(1, -85), cut: '45° - 135°', purpose: 'Sujetan el vidrio: costados'},
+    {code: codes.frame, pieces: 2, per: 'WINDOW', length: B(1), cut: '45° - 135°', purpose: 'Arriba y abajo del marco'},
+    {code: codes.frame, pieces: 2, per: 'WINDOW', length: A(1), cut: '45° - 135°', purpose: 'Costados del marco'},
+    {code: codes.divisor, pieces: 1, per: 'JOINT', length: A(1), cut: '90° - 90°', purpose: 'Divisor entre dos hojas'},
+    {code: codes.leaf, pieces: 2, per: 'PROJECTING_LEAF', length: SHARE(1, -leaf), cut: '45° - 135°', purpose: 'Arriba y abajo de la hoja que abre'},
+    {code: codes.leaf, pieces: 2, per: 'PROJECTING_LEAF', length: A(1, -leaf), cut: '45° - 135°', purpose: 'Costados de la hoja que abre'},
+    {code: codes.strip, pieces: 2, per: 'LEAF', length: SHARE(1, -strip.across), cut: '90° - 90°', purpose: 'Sujetan el vidrio: arriba y abajo'},
+    {code: codes.strip, pieces: 2, per: 'LEAF', length: A(1, -strip.along), cut: '45° - 135°', purpose: 'Sujetan el vidrio: costados'},
   ],
-  glass: {panes: 1, per: 'LEAF', width: SHARE(1, -101), height: A(1, -101), thicknessesMm: [5.5, 6]},
+  glass: {panes: 1, per: 'LEAF', width: SHARE(1, -glassLess), height: A(1, -glassLess), thicknessesMm: wedgeThicknesses},
   glazing: {
     // 2 × (B/n) + 2 × A for each leaf.
     meters: M({perWidth: 2, perLeafHeight: 2}), purpose: 'Sujeta el vidrio por afuera de la hoja',
-    byThickness: [
-      {thicknessMm: 5.5, name: 'Burlete cuña 6mm (Serie 42)'},
-      {thicknessMm: 6, name: 'Burlete cuña 6mm (Serie 42)'},
-    ],
+    byThickness: wedgeThicknesses.map(thicknessMm => ({thicknessMm, name: wedge})),
   },
   hardware: [
     {name: 'Burlete base negro (Serie 42)', per: 'WINDOW', meters: M({perWidth: 2, perLeafHeight: 2}), purpose: 'Base del vidrio, por adentro de cada hoja'},
     // Meters of one leaf (4 × B/n + 4 × A), counted once per projecting leaf.
-    {name: 'Burlete EPDM burbuja nave (Serie 42)', per: 'PROJECTING_LEAF', meters: M({perWidth: 4, perLeafHeight: 4, splitByLeaves: true}), purpose: 'Sella la hoja que abre contra el marco'},
+    {name: doubleContact, per: 'PROJECTING_LEAF', meters: M({perWidth: 4, perLeafHeight: 4, splitByLeaves: true}), purpose: 'Sella la hoja que abre contra el marco'},
     {name: 'Manija proyectante', brand: 'Fermax', quantity: 1, per: 'PROJECTING_LEAF', purpose: 'Manija de la hoja que abre'},
     ARM('Brazo proyectante de 40 cm', {upToHeightMm: 600}),
     ARM('Brazo proyectante de 60 cm', {overHeightMm: 600, upToHeightMm: 1000}),
     ARM('Brazo proyectante de 90 cm', {overHeightMm: 1000}),
-    {name: 'Esc. expansiva 38.2x9.7 cod 4202', quantity: 4, per: 'PROJECTING_LEAF', purpose: 'Escuadras que arman las esquinas de la hoja que abre'},
-    {name: 'Esc. expansiva 38.2x9.5 cod 4209/4225', quantity: 4, per: 'WINDOW', purpose: 'Escuadras que arman las esquinas del marco'},
+    {name: leafSquare, quantity: 4, per: 'PROJECTING_LEAF', purpose: 'Escuadras que arman las esquinas de la hoja que abre'},
+    {name: frameSquare, quantity: 4, per: 'WINDOW', purpose: 'Escuadras que arman las esquinas del marco'},
     {name: 'Tornillo flat de 8x1/2"', quantity: 10, per: 'PROJECTING_LEAF', purpose: 'Tornillos de la hoja que abre'},
   ],
   silicone: 'Silicona',
-};
+});
+const SERIE_42_WINDOW = projectingWindow({
+  series: 'Serie 42', codes: {frame: '4209', divisor: '4204', leaf: '4202', strip: '4203'}, leaf: 18, strip: {across: 91, along: 85}, glassLess: 101,
+  wedge: 'Burlete cuña 6mm (Serie 42)', wedgeThicknesses: [5.5, 6], doubleContact: 'Burlete EPDM burbuja nave (Serie 42)',
+  frameSquare: 'Esc. expansiva 38.2x9.5 cod 4209/4225', leafSquare: 'Esc. expansiva 38.2x9.7 cod 4202',
+});
+// Serie 3831 (plan "Ensamble Serie Básica 3831"): the plan's drawing puts A across and B up, the other
+// way round from the Serie 42; agreed with the shop that the junquillos still go (width − 84) on top and
+// below and (height − 78) at the sides. Its base gasket is the same 03BU00003 as the Serie 42's.
+const SERIE_3831_WINDOW = projectingWindow({
+  series: 'Serie 3831', codes: {frame: '173', divisor: '292', leaf: '176', strip: '177'}, leaf: 22, strip: {across: 84, along: 78}, glassLess: 95,
+  wedge: 'Burlete cuña p/4mm (Serie 3831)', wedgeThicknesses: [5.5, 6], doubleContact: 'Burlete DC negro (Serie 3831)',
+  frameSquare: 'Esc. expansiva int. 34.5x10 (Serie 38)', leafSquare: 'Esc. expansiva ext. 35x9.5 (Serie 38)',
+});
 const PROJECT_RECIPES = [{
   ...SERIE_25_SLIDING, kind: 'WINDOW', name: 'Ventana corrediza',
   glass: glassPanes([4, 5.5, 6]),
@@ -359,7 +374,7 @@ const PROJECT_RECIPES = [{
   },
 },
 // New recipes go at the end: a recipe's id is its place in this list, and saved sheets keep it.
-SERIE_20_WINDOW, SERIE_35_DOOR, SERIE_42_WINDOW];
+SERIE_20_WINDOW, SERIE_35_DOOR, SERIE_42_WINDOW, SERIE_3831_WINDOW];
 
 function projectRecipe(data, {series, code, silicone, profiles, glazing, hardware, ...recipe}, id) {
   const lower = (v) => String(v ?? '').trim().toLowerCase();

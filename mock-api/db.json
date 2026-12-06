@@ -6465,8 +6465,8 @@
       "widthCm": null,
       "heightCm": null,
       "saleUnit": "ROLL",
-      "rollMeters": null,
-      "publicPrice": null
+      "rollMeters": 100,
+      "publicPrice": 100
     },
     {
       "id": 501,
@@ -6480,8 +6480,8 @@
       "widthCm": null,
       "heightCm": null,
       "saleUnit": "ROLL",
-      "rollMeters": null,
-      "publicPrice": null
+      "rollMeters": 100,
+      "publicPrice": 130
     },
     {
       "id": 502,
@@ -6608,7 +6608,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 3.5
     },
     {
       "id": 511,
@@ -6621,7 +6621,7 @@
       "glassTypeId": null,
       "widthCm": null,
       "heightCm": null,
-      "publicPrice": null
+      "publicPrice": 3.5
     },
     {
       "id": 512,
