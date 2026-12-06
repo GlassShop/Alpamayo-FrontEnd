@@ -1186,11 +1186,15 @@
       "F": "Fija",
       "leaf-C": "Hoja {{ n }}: corrediza. Toca para hacerla fija.",
       "leaf-F": "Hoja {{ n }}: fija. Toca para hacerla corrediza.",
+      "leaf-P": "Hoja {{ n }}: proyectante. Toca para hacerla fija.",
+      "leaf-F-P": "Hoja {{ n }}: fija. Toca para hacerla proyectante.",
+      "hint-P": "{{ layout }} · De izquierda a derecha, mirando desde adentro. Toca una hoja para cambiarla entre proyectante y fija.",
       "hint": "{{ layout }} · De izquierda a derecha, mirando desde adentro. Toca una hoja para cambiarla entre corrediza y fija.",
       "less": "Una hoja menos",
       "more": "Una hoja más",
       "range": "De {{ min }} a {{ max }}",
-      "B": "Batiente"
+      "B": "Batiente",
+      "P": "Proyectante"
     },
     "tabs": {
       "quote": "Cotizar",
@@ -1274,6 +1278,7 @@
       "area-empty": "Ancho × alto del vano",
       "leaves": "Hojas",
       "leaves-foot": "{{ sliding }} corre(n) · {{ fixed }} fija(s)",
+      "leaves-foot-project": "{{ projecting }} abre(n) · {{ fixed }} fija(s)",
       "per-m2": "Precio por m²",
       "per-m2-foot": "Del total, IGV incluido",
       "billed": "Se cobra como {{ width }} × {{ height }} {{ unit }} (múltiplo de 5 cm)",

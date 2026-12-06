@@ -1186,11 +1186,15 @@
       "F": "Fixed",
       "leaf-C": "Leaf {{ n }}: sliding. Tap to make it fixed.",
       "leaf-F": "Leaf {{ n }}: fixed. Tap to make it sliding.",
+      "leaf-P": "Leaf {{ n }}: projecting. Tap to make it fixed.",
+      "leaf-F-P": "Leaf {{ n }}: fixed. Tap to make it projecting.",
+      "hint-P": "{{ layout }} · From left to right, seen from inside. Tap a leaf to switch it between projecting and fixed.",
       "hint": "{{ layout }} · From left to right, seen from inside. Tap a leaf to switch it between sliding and fixed.",
       "less": "One leaf less",
       "more": "One leaf more",
       "range": "From {{ min }} to {{ max }}",
-      "B": "Swing"
+      "B": "Swing",
+      "P": "Projecting"
     },
     "tabs": {
       "quote": "Quote",
@@ -1274,6 +1278,7 @@
       "area-empty": "Width × height of the opening",
       "leaves": "Leaves",
       "leaves-foot": "{{ sliding }} sliding · {{ fixed }} fixed",
+      "leaves-foot-project": "{{ projecting }} open · {{ fixed }} fixed",
       "per-m2": "Price per m²",
       "per-m2-foot": "Of the total, IGV included",
       "billed": "Charged as {{ width }} × {{ height }} {{ unit }} (5 cm steps)",
