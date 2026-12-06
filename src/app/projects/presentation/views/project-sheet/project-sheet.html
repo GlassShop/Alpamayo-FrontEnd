@@ -65,6 +65,9 @@
             @if (project.sheet.extraSiliconeTubes) {
               <div><dt>{{ 'projects.form.tubes' | translate }}</dt><dd>{{ project.sheet.extraSiliconeTubes }}</dd></div>
             }
+            @if (ownWidths(project.sheet.leafWidthsMm); as widths) {
+              <div><dt>{{ 'projects.leaves.widths-sheet' | translate }}</dt><dd>{{ widths }}</dd></div>
+            }
           </dl>
         </div>
 

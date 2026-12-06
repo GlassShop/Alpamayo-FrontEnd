@@ -51,9 +51,9 @@
       }
 
       @if (store.recipe(); as recipe) {
-        <!-- A door's leaf always swings: nothing to choose. -->
-        @if (recipe.opens !== 'SWING') {
-          @let pj = recipe.opens === 'PROJECT' ? '-P' : '';
+        <!-- A door of one leaf always swings: nothing to choose. -->
+        @if (recipe.opens !== 'SWING' || recipe.leafCounts.length > 1) {
+          @let pj = recipe.opens === 'PROJECT' ? '-P' : recipe.opens === 'SWING' ? '-B' : '';
           <fieldset class="pq-leaves">
             <legend class="al-label">{{ 'projects.leaves.count' | translate }}</legend>
             <div class="pq-stepper">
@@ -69,12 +69,27 @@
               @for (leaf of store.draft().leaves; track $index) {
                 <button type="button" class="pq-panel" [class.pq-panel--fixed]="leaf === 'F'" [attr.aria-pressed]="leaf === 'F'"
                         [attr.aria-label]="('projects.leaves.leaf-' + leaf + pj) | translate: {n: $index + 1}" (click)="store.toggleLeaf($index)">
-                  <mat-icon aria-hidden="true">{{ leaf === 'F' ? 'lock' : leaf === 'P' ? 'open_in_full' : 'swap_horiz' }}</mat-icon>
+                  <mat-icon aria-hidden="true">{{ leaf === 'F' ? 'lock' : leaf === 'P' ? 'open_in_full' : leaf === 'B' ? 'door_front' : 'swap_horiz' }}</mat-icon>
                   <span>{{ ('projects.leaves.' + leaf) | translate }}</span>
                 </button>
               }
             </div>
             <p class="al-hint">{{ ('projects.leaves.hint' + pj) | translate: {layout: leavesText()} }}</p>
+            @if (recipe.freeFixedWidth && store.draft().leaves.includes('F')) {
+              <div class="pq-widths" role="group" [attr.aria-label]="'projects.leaves.widths' | translate">
+                <span class="al-label">{{ 'projects.leaves.widths' | translate }}</span>
+                @for (leaf of store.draft().leaves; track $index) {
+                  @if (leaf === 'F') {
+                    <label class="pq-width">
+                      <span>{{ 'projects.leaves.leaf-n' | translate: {n: $index + 1} }}</span>
+                      <input class="al-input" type="number" min="0" [step]="store.measureUnit() === 'cm' ? 0.1 : 1" [placeholder]="'projects.leaves.width-auto' | translate"
+                             [value]="shown(store.draft().leafWidthsMm[$index] ?? null)" (input)="onLeafWidth($index, $event)"/>
+                    </label>
+                  }
+                }
+                <span class="al-hint">{{ 'projects.leaves.widths-hint' | translate: {unit: store.measureUnit()} }}</span>
+              </div>
+            }
           </fieldset>
         }
       }

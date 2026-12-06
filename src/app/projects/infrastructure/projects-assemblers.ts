@@ -2,7 +2,7 @@ import {measure, Recipe, RECIPE_KINDS, RecipeCount} from '../domain/model/recipe
 import {DEFAULT_PROJECT_SETTINGS, PROJECT_PERCENTS, ProjectSettings} from '../domain/model/project-settings.entity';
 import {MeasureResource, ProjectSettingsResource, RecipeResource} from './projects-response';
 
-const COUNTS: readonly RecipeCount[] = ['WINDOW', 'LEAF', 'SLIDING_LEAF', 'PROJECTING_LEAF', 'JOINT'];
+const COUNTS: readonly RecipeCount[] = ['WINDOW', 'LEAF', 'SLIDING_LEAF', 'PROJECTING_LEAF', 'SWINGING_LEAF', 'FIXED_LEAF', 'JOINT'];
 const per = (value: RecipeCount | null | undefined): RecipeCount => value && COUNTS.includes(value) ? value : 'WINDOW';
 const toMeasure = (m: MeasureResource | null | undefined) => measure({
   perWidth: Number(m?.perWidth ?? 0), perHeight: Number(m?.perHeight ?? 0), plusMm: Number(m?.plusMm ?? 0),
@@ -24,7 +24,7 @@ export function toRecipe(r: RecipeResource): Recipe {
       thicknessesMm: r.glass.thicknessesMm ?? [],
     },
     glazing: {
-      meters: toMeasure(r.glazing.meters), purpose: r.glazing.purpose ?? '',
+      meters: toMeasure(r.glazing.meters), per: per(r.glazing.per), purpose: r.glazing.purpose ?? '',
       byThickness: (r.glazing.byThickness ?? []).map(o => ({thicknessMm: o.thicknessMm, productId: o.productId, purpose: o.purpose ?? null})),
     },
     hardware: (r.hardware ?? []).map(h => ({
@@ -33,6 +33,7 @@ export function toRecipe(r: RecipeResource): Recipe {
     })),
     siliconeProductId: r.siliconeProductId ?? null,
     closures: r.closures ?? [],
+    freeFixedWidth: r.freeFixedWidth === true,
   };
 }
 

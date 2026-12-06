@@ -1,4 +1,4 @@
-import {Component, input, signal} from '@angular/core';
+import {Component, computed, input, signal} from '@angular/core';
 import {DecimalPipe} from '@angular/common';
 import {MatIconModule} from '@angular/material/icon';
 import {TranslatePipe} from '@ngx-translate/core';
@@ -21,6 +21,8 @@ let nextId = 0;
 })
 export class ProjectBreakdown {
   readonly sheet = input.required<ProjectSheet>();
+  /** The panes of the sheet: of the first width, then the ones of other widths. */
+  readonly allPanes = computed(() => [this.sheet().panes, ...(this.sheet().morePanes ?? [])]);
   /** How many windows (or mamparas) the sheet is for; the materials are for all of them. */
   readonly units = input(1);
 

@@ -43,6 +43,9 @@ export async function buildProjectSheet(quote: SavedQuote, t: Translate): Promis
     labelled(sheet, t('projects.sheet.quantity'), units);
     labelled(sheet, t('projects.form.glass'), s.glassName);
     if (s.extraSiliconeTubes) labelled(sheet, t('projects.form.tubes'), s.extraSiliconeTubes);
+    if (s.leafWidthsMm?.some(width => width !== null)) {
+      labelled(sheet, t('projects.leaves.widths-sheet'), s.leafWidthsMm.map((width, k) => width === null ? '' : `${k + 1}: ${width}`).filter(Boolean).join(' · '));
+    }
 
     sheet.addRow([]);
     subsection(sheet, t('projects.materials.title'));
@@ -62,7 +65,9 @@ export async function buildProjectSheet(quote: SavedQuote, t: Translate): Promis
     for (const cut of s.cuts) {
       sheet.addRow([cut.profile, cut.pieces, cut.lengthMm, cut.angle, cut.formula, cut.purpose]);
     }
-    sheet.addRow([s.glassName, s.panes.count, `${s.panes.widthMm} × ${s.panes.heightMm}`, '—', s.panes.formula, t('projects.cuts.glass')]);
+    for (const pane of [s.panes, ...(s.morePanes ?? [])]) {
+      sheet.addRow([s.glassName, pane.count, `${pane.widthMm} × ${pane.heightMm}`, '—', pane.formula, t('projects.cuts.glass')]);
+    }
   });
 
   const buffer = await workbook.xlsx.writeBuffer();

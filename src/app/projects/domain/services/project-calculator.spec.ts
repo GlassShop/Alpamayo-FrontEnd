@@ -88,6 +88,42 @@ describe('calculateProject', () => {
     expect(locks(335, serie25)).toEqual([]);
   });
 
+  describe('a door with fixed side panels', () => {
+    const share = (plusMm: number) => measure({perWidth: 1, splitByLeaves: true, plusMm});
+    const door: Recipe = {
+      ...serie25, kind: 'DOOR', opens: 'SWING', leafCounts: [1, 2, 3], freeFixedWidth: true,
+      profiles: [{productId: 32, pieces: 2, per: 'SWINGING_LEAF', length: share(-61), cut: '45°', purpose: 'Hoja'}],
+      glass: {panes: 1, per: 'LEAF', width: share(-230), height: measure({perHeight: 1, plusMm: -207}), thicknessesMm: [6]},
+      glazing: {meters: measure({perWidth: 4, perLeafHeight: 4, splitByLeaves: true}), per: 'LEAF', purpose: 'Burlete', byThickness: [{thicknessMm: 6, productId: 531, purpose: null}]},
+      hardware: [{productId: 508, quantity: 3, per: 'SWINGING_LEAF', meters: null, purpose: 'Bisagras'}],
+    };
+    const quote = (leaves: ('F' | 'B')[], leafWidthsMm?: (number | null)[]) => calculateProject(door,
+      {...window150x120, widthMm: 3000, heightMm: 2000, leaves, leafWidthsMm, glass: {glassTypeId: 1, thicknessMm: 6, pricePerSqFt: 4}}, find, DEFAULT_PROJECT_SETTINGS);
+
+    it('shares the width among all the leaves, and only the swinging one takes the leaf frame and the hinges', () => {
+      const {result} = quote(['F', 'B', 'F']);
+      expect(result!.cuts.map(c => [c.productId, c.pieces, c.lengthMm])).toEqual([[32, 2, 939]]);
+      expect(result!.glass).toEqual({panes: 3, widthMm: 770, heightMm: 1793});
+      expect(result!.moreGlass).toEqual([]);
+      expect(line(result!.materials, 508).quantity).toBe(3);
+    });
+
+    it('gives a fixed leaf the width the seller typed and shares the rest among the others', () => {
+      const {result} = quote(['F', 'B', 'F'], [600, null, null]);
+      // 600 for the first leaf; the other two share 2400: 1200 each.
+      expect(result!.cuts.map(c => [c.productId, c.pieces, c.lengthMm])).toEqual([[32, 2, 1139]]);
+      expect(result!.glass).toEqual({panes: 1, widthMm: 370, heightMm: 1793});
+      expect(result!.moreGlass).toEqual([{panes: 2, widthMm: 970, heightMm: 1793}]);
+      // The gasket of each leaf (4 × its width + 4 × the height) counted for every leaf: 10.4 + 2 × 12.8 m.
+      expect(line(result!.materials, 531).quantity).toBe(36);
+    });
+
+    it('refuses widths that leave nothing for the others', () => {
+      expect(quote(['F', 'B'], [3000, null]).problem).toBe('invalid-widths');
+      expect(quote(['F', 'F'], [1000, 2000]).problem).toBe('invalid-widths');
+    });
+  });
+
   it('counts the metres of a gasket once per projecting leaf', () => {
     const gasket: Recipe = {...serie25, leafCounts: [1, 2, 3], opens: 'PROJECT', hardware: [
       {productId: 494, quantity: null, per: 'PROJECTING_LEAF', meters: measure({perWidth: 4, perLeafHeight: 4, splitByLeaves: true}), purpose: 'Burlete'}]};

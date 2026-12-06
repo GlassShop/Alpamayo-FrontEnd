@@ -50,6 +50,11 @@ export class ProjectSheet {
   /** A door's leaves swing ("B"): the sheet says "1 hoja batiente" instead of the letters. */
   swings(layout: string): boolean { return swingsLayout(layout); }
 
+  /** "2: 60 · 4: 80": the widths the seller gave to fixed leaves, or '' when they all share the width. */
+  ownWidths(widths: (number | null)[] | undefined): string {
+    return (widths ?? []).map((w, i) => w === null ? '' : `${i + 1}: ${w}`).filter(Boolean).join(' · ');
+  }
+
   private readonly translate = inject(TranslateService);
   readonly excelBusy = signal(false);
   readonly excelFailed = signal(false);

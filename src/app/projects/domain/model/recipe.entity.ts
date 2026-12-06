@@ -9,7 +9,7 @@ export type Leaf = 'F' | 'C' | 'B' | 'P';
 /** How the leaves of a model open: they slide (fixed or sliding, chosen one by one), swing on hinges or project outwards on arms. */
 export type RecipeOpening = 'SLIDE' | 'SWING' | 'PROJECT';
 
-/** The leaf a model opens with: the seller marks which leaves slide or project, the rest are fixed; a door's leaves all swing. */
+/** The leaf a model opens with: the seller marks which leaves slide, project or swing; the rest are fixed (a door of one leaf always swings). */
 export const OPENING_LEAF: Readonly<Record<RecipeOpening, Leaf>> = {SLIDE: 'C', PROJECT: 'P', SWING: 'B'};
 
 /** "F/C/C/F": the leaves from left to right, seen from inside. */
@@ -77,7 +77,10 @@ export function measureMm(m: Measure, opening: Opening): number {
 }
 
 /** How many times a line of the recipe goes in one window. */
-export type RecipeCount = 'WINDOW' | 'LEAF' | 'SLIDING_LEAF' | 'PROJECTING_LEAF' | 'JOINT';
+export type RecipeCount = 'WINDOW' | 'LEAF' | 'SLIDING_LEAF' | 'PROJECTING_LEAF' | 'SWINGING_LEAF' | 'FIXED_LEAF' | 'JOINT';
+
+/** The lines counted once for each leaf of a kind: the ones whose measures follow the width of that leaf. */
+export const LEAF_COUNTS: readonly RecipeCount[] = ['LEAF', 'SLIDING_LEAF', 'PROJECTING_LEAF', 'SWINGING_LEAF', 'FIXED_LEAF'];
 
 /** Times a line counted `per` goes in one window with these leaves. */
 export function countOf(per: RecipeCount, leaves: readonly Leaf[]): number {
@@ -86,6 +89,8 @@ export function countOf(per: RecipeCount, leaves: readonly Leaf[]): number {
     case 'LEAF': return leaves.length;
     case 'SLIDING_LEAF': return leaves.filter(l => l === 'C').length;
     case 'PROJECTING_LEAF': return leaves.filter(l => l === 'P').length;
+    case 'SWINGING_LEAF': return leaves.filter(l => l === 'B').length;
+    case 'FIXED_LEAF': return leaves.filter(l => l === 'F').length;
     case 'JOINT': return Math.max(leaves.length - 1, 0);
   }
 }
@@ -126,7 +131,10 @@ export interface RecipeGlazingOption {
 
 /** Glazing: metres per window, and the product used for each glass thickness. */
 export interface RecipeGlazing {
+  /** Metres of the whole window, or of one leaf when `per` counts leaves. */
   meters: Measure;
+  /** How many times `meters` goes in a window; once when missing. */
+  per?: RecipeCount;
   purpose: string;
   byThickness: RecipeGlazingOption[];
 }
@@ -179,6 +187,8 @@ export interface Recipe extends BaseEntity {
   siliconeProductId: number | null;
   /** Locks the seller can choose from, one for each sliding leaf; empty when the model takes none. */
   closures?: number[];
+  /** The seller may give a width to each fixed leaf; the others share what is left (a door with fixed side panels). */
+  freeFixedWidth?: boolean;
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;

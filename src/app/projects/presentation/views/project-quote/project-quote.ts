@@ -137,6 +137,13 @@ export class ProjectQuote implements OnInit {
     this.store.update({closureProductId: value === '' ? null : Number(value)});
   }
 
+  /** The width of a fixed leaf typed in the chosen unit; empty goes back to sharing what is left. */
+  onLeafWidth(index: number, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const value = input.value === '' || Number.isNaN(input.valueAsNumber) ? null : input.valueAsNumber;
+    this.store.setLeafWidth(index, value !== null && this.store.measureUnit() === 'cm' ? Math.round(value * 100) / 10 : value);
+  }
+
   onSilicone(checked: boolean): void {
     this.withSilicone.set(checked);
     this.store.update({extraSiliconeTubes: checked ? 1 : 0});
@@ -152,7 +159,7 @@ export class ProjectQuote implements OnInit {
     if (!recipe || !result || !build || !glass || result.missingPrices || draft.widthMm === null || draft.heightMm === null) return;
     const project = toQuoteProject({
       recipe, seriesName: this.seriesName(), leaves: draft.leaves, widthMm: draft.widthMm, heightMm: draft.heightMm,
-      units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes, closureProductId: draft.closureProductId, glass, result, build,
+      units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes, closureProductId: draft.closureProductId, leafWidthsMm: draft.leafWidthsMm, glass, result, build,
     }, id => this.products.product(id), (key, params) => this.translate.instant(key, params));
     const editing = this.editing();
     if (editing) this.quoting.updateListedProject(editing.id, project);
@@ -168,7 +175,7 @@ export class ProjectQuote implements OnInit {
     const s = item.sheet;
     this.store.startEditing(item.id, {
       recipeId: s.recipeId, widthMm: s.widthMm, heightMm: s.heightMm, leaves: s.leaves.split('/') as Leaf[],
-      units: item.quantity, glassTypeId: s.glassTypeId, extraSiliconeTubes: s.extraSiliconeTubes, closureProductId: s.closureProductId ?? null,
+      units: item.quantity, glassTypeId: s.glassTypeId, extraSiliconeTubes: s.extraSiliconeTubes, closureProductId: s.closureProductId ?? null, leafWidthsMm: s.leafWidthsMm ?? [],
     });
     this.withSilicone.set(s.extraSiliconeTubes > 0);
     this.movedToQuote.set(null);

@@ -60,8 +60,12 @@ export interface ProjectSheet {
   extraSiliconeTubes: number;
   /** The lock chosen for each sliding leaf; null or missing when none. */
   closureProductId?: number | null;
+  /** The width of each fixed leaf the seller gave one (a door with side panels), by leaf; empty when they all share the width. */
+  leafWidthsMm?: (number | null)[];
   /** Glass panes for all the units and the size of each one. */
   panes: {count: number; widthMm: number; heightMm: number; formula: string};
+  /** Panes of other sizes, when a fixed leaf has a width of its own; missing in older sheets. */
+  morePanes?: {count: number; widthMm: number; heightMm: number; formula: string}[];
   cuts: ProjectSheetCut[];
   materials: ProjectSheetMaterial[];
 }

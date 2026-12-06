@@ -56,7 +56,7 @@ export class ProjectSummary {
       width: width ? measureIn(width, this.unit()) : 0, height: height ? measureIn(height, this.unit()) : 0,
       billedWidth: rounded ? measureIn(billed.widthMm, this.unit()) : null, billedHeight: rounded ? measureIn(billed.heightMm, this.unit()) : null,
       layout: leavesLabel(leaves), swing: leaves.length > 0 && leaves.every(l => l === 'B'), count: leaves.length,
-      sliding: leaves.filter(l => l === 'C').length, projecting: leaves.filter(l => l === 'P').length, fixed: leaves.filter(l => l === 'F').length,
+      sliding: leaves.filter(l => l === 'C').length, projecting: leaves.filter(l => l === 'P').length, swinging: leaves.filter(l => l === 'B').length, fixed: leaves.filter(l => l === 'F').length,
       perM2: totalM2 > 0 && total > 0 ? roundMoney(total / totalM2) : 0,
     };
   });

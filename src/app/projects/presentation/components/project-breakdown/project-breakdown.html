@@ -75,14 +75,16 @@
             <td class="pb-why">{{ c.purpose }}</td>
           </tr>
         }
-        <tr class="pb-glass-row">
-          <td class="pb-name">{{ sheet().glassName }}</td>
-          <td class="al-num">{{ sheet().panes.count }}</td>
-          <td class="al-num"><strong>{{ sheet().panes.widthMm | number:'1.0-1' }} × {{ sheet().panes.heightMm | number:'1.0-1' }}</strong> mm</td>
-          <td class="pb-formula">{{ sheet().panes.formula }}</td>
-          <td>—</td>
-          <td class="pb-why">{{ 'projects.cuts.glass' | translate }}</td>
-        </tr>
+        @for (pane of allPanes(); track $index) {
+          <tr class="pb-glass-row">
+            <td class="pb-name">{{ sheet().glassName }}</td>
+            <td class="al-num">{{ pane.count }}</td>
+            <td class="al-num"><strong>{{ pane.widthMm | number:'1.0-1' }} × {{ pane.heightMm | number:'1.0-1' }}</strong> mm</td>
+            <td class="pb-formula">{{ pane.formula }}</td>
+            <td>—</td>
+            <td class="pb-why">{{ 'projects.cuts.glass' | translate }}</td>
+          </tr>
+        }
       </tbody>
     </table>
   </div>

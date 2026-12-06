@@ -21,6 +21,8 @@ export interface ProjectDraft {
   extraSiliconeTubes: number;
   /** The lock chosen for each sliding leaf (a mampara); null when none. */
   closureProductId: number | null;
+  /** The width given to a fixed leaf of a door, by leaf; null (or missing) for the ones that share what is left. */
+  leafWidthsMm: (number | null)[];
 }
 
 /** How the seller types the measures: mostly in cm, sometimes in mm. They are kept in mm. */
@@ -34,20 +36,26 @@ export function measureIn(mm: number, unit: MeasureUnit): number {
 /** Mirrors ("Espejo simple", "Espejo doble"...) are sold cut, never fitted in a window or a mampara. */
 const isMirror = (glass: GlassType) => /^espejo\b/i.test(glass.name.trim());
 
-const EMPTY_DRAFT: ProjectDraft = {recipeId: null, widthMm: null, heightMm: null, leaves: ['F', 'F'], units: 1, glassTypeId: null, extraSiliconeTubes: 0, closureProductId: null};
+const EMPTY_DRAFT: ProjectDraft = {recipeId: null, widthMm: null, heightMm: null, leaves: ['F', 'F'], units: 1, glassTypeId: null, extraSiliconeTubes: 0, closureProductId: null, leafWidthsMm: []};
 
 /** All fixed leaves: what a new window starts with; the seller then marks the ones that slide. */
 const fixed = (count: number): Leaf[] => Array.from({length: count}, () => 'F');
 
 /** The leaves a model starts with: all fixed (the seller marks the ones that slide or project), all swinging ("B") in a door. */
 function startLeaves(recipe: Recipe, count = recipe.leafCounts[0]): Leaf[] {
-  return recipe.opens === 'SWING' ? Array.from({length: count}, () => 'B') : fixed(count);
+  return recipe.opens === 'SWING' ? Array.from({length: count}, (_, i) => i === 0 ? 'B' : 'F') : fixed(count);
 }
+
+/** A door of one leaf only has that swinging leaf; a door of several lets the seller mark which ones swing, the rest are fixed. */
+const swingsAlone = (recipe: Recipe) => recipe.opens === 'SWING' && recipe.leafCounts.length === 1;
 
 /** Whether the leaves fit the model: a number it is made with, and the kind of leaf it opens with. */
 function fits(recipe: Recipe, leaves: readonly Leaf[]): boolean {
   const moving = OPENING_LEAF[recipe.opens];
-  return recipe.leafCounts.includes(leaves.length) && leaves.every(l => l === moving || (moving !== 'B' && l === 'F'));
+  // A door of one leaf, even among models of several, is always its swinging leaf.
+  const allowed = swingsAlone(recipe) || (recipe.opens === 'SWING' && leaves.length === 1) ? leaves.every(l => l === 'B')
+    : leaves.every(l => l === moving || l === 'F') && (recipe.opens !== 'SWING' || leaves.includes('B'));
+  return recipe.leafCounts.includes(leaves.length) && allowed;
 }
 
 /**
@@ -129,7 +137,7 @@ export class ProjectsStore {
     const glass = this.catalog.glassTypes().find(g => g.id === draft.glassTypeId);
     const listId = this.publicPriceListId();
     return calculateProject(recipe, {
-      widthMm, heightMm, leaves: draft.leaves, units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes, closureProductId: draft.closureProductId,
+      widthMm, heightMm, leaves: draft.leaves, units: draft.units, extraSiliconeTubes: draft.extraSiliconeTubes, closureProductId: draft.closureProductId, leafWidthsMm: draft.leafWidthsMm,
       glass: glass ? {glassTypeId: glass.id, thicknessMm: glass.thicknessMm, pricePerSqFt: listId === null ? null : this.catalog.priceFor(glass.id, listId)} : null,
     }, id => this.products.product(id), this.settingsSignal());
   }
@@ -174,16 +182,33 @@ export class ProjectsStore {
   setLeafCount(count: number): void {
     const recipe = this.recipe();
     if (!recipe?.leafCounts.includes(count)) return;
-    if (recipe.opens === 'SWING') { this.draftSignal.update(d => ({...d, leaves: startLeaves(recipe, count)})); return; }
-    this.draftSignal.update(d => ({...d, leaves: Array.from({length: count}, (_, i) => d.leaves[i] ?? 'F')}));
+    if (swingsAlone(recipe)) { this.draftSignal.update(d => ({...d, leaves: startLeaves(recipe, count)})); return; }
+    this.draftSignal.update(d => ({
+      ...d, leafWidthsMm: d.leafWidthsMm.slice(0, count),
+      // A door of one leaf is its swinging leaf; the leaves that are kept stay as they were and new ones start fixed.
+      leaves: recipe.opens === 'SWING' && count === 1 ? ['B'] : Array.from({length: count}, (_, i) => d.leaves[i] ?? 'F'),
+    }));
   }
 
   /** Turns a leaf from sliding (or projecting) to fixed, or back; a door's leaves always swing. */
   toggleLeaf(index: number): void {
-    const opens = this.recipe()?.opens;
-    if (!opens || opens === 'SWING') return;
-    const moving = OPENING_LEAF[opens];
-    this.draftSignal.update(d => ({...d, leaves: d.leaves.map((leaf, i) => i === index ? (leaf === moving ? 'F' : moving) : leaf)}));
+    const recipe = this.recipe();
+    if (!recipe || swingsAlone(recipe) || (recipe.opens === 'SWING' && this.draftSignal().leaves.length === 1)) return;
+    const moving = OPENING_LEAF[recipe.opens];
+    // A leaf that opens takes its share of the width, not a width of its own.
+    this.draftSignal.update(d => ({
+      ...d, leaves: d.leaves.map((leaf, i) => i === index ? (leaf === moving ? 'F' : moving) : leaf),
+      leafWidthsMm: d.leafWidthsMm.map((w, i) => i === index ? null : w),
+    }));
+  }
+
+  /** Gives a fixed leaf a width of its own, or null to share what is left with the others. */
+  setLeafWidth(index: number, widthMm: number | null): void {
+    this.draftSignal.update(d => {
+      const widths = Array.from({length: d.leaves.length}, (_, i) => d.leafWidthsMm[i] ?? null);
+      widths[index] = widthMm;
+      return {...d, leafWidthsMm: widths};
+    });
   }
 
   /** Changes what the seller typed; another model drops a glass or a number of leaves the new one does not take. */
@@ -200,7 +225,7 @@ export class ProjectsStore {
   /** Leaves another model cannot take (another number, or sliding leaves in a door) go back to its start. */
   private fitLeaves(): void {
     const recipe = this.recipe();
-    if (recipe && !fits(recipe, this.draftSignal().leaves)) this.draftSignal.update(d => ({...d, leaves: startLeaves(recipe)}));
+    if (recipe && !fits(recipe, this.draftSignal().leaves)) this.draftSignal.update(d => ({...d, leaves: startLeaves(recipe), leafWidthsMm: []}));
   }
 
   /** Types the measures in cm or in mm; what was typed keeps its size. */
@@ -215,7 +240,7 @@ export class ProjectsStore {
 
   /** Puts a listed project back in the form to correct it. */
   startEditing(listId: number, draft: ProjectDraft): void {
-    this.draftSignal.set({...draft, leaves: [...draft.leaves]});
+    this.draftSignal.set({...draft, leaves: [...draft.leaves], leafWidthsMm: [...draft.leafWidthsMm]});
     this.editingSignal.set(listId);
   }
 

@@ -53,6 +53,9 @@
 .pq-leaves .al-hint { margin: 0; }
 /* With many leaves only the icon fits; the label stays for screen readers. */
 .pq-panel span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.pq-widths { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 8px; }
+.pq-widths > .al-label { flex-basis: 100%; }
+.pq-width { display: flex; flex-direction: column; gap: 2px; flex: 1 1 90px; max-width: 130px; font-size: 0.8rem; }
 .pq-panels--many .pq-panel { min-height: 60px; }
 .pq-panels--many .pq-panel span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
