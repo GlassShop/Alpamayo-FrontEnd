@@ -432,6 +432,44 @@ const SERIE_62_WINDOW = hermetiSliding({
   leafJoint: 14, side: 48, glassLess: 101, glassHigh: 149, felpa: M({perWidth: 4, perHeight: 3}),
   closures: ['Cierre de embutir español', 'STAC cierre multipunto 600mm'],
 });
+// Serie 71 (plan "Puerta Batiente Serie Europea PB 71", Hermeti-K): a door of 1 to 8 leaves side by
+// side whose glass is one whole pane per leaf (no middle rail). The seller marks which leaves swing;
+// the rest are fixed, glass straight into the frame with its junquillos (no montante 100, hinges, handle
+// nor lock). Each leaf is B ÷ n, with a marco fijo 7111 between leaves; the seller can give a fixed leaf
+// a width of its own and the others share what is left (the measures follow the width of each leaf).
+// The plan gives the frame, the montante 100 and the glass of 1 leaf; the junquillos (not in its table)
+// take the length of each side of the glass, a fixed leaf's glass is the swinging leaf's, and the
+// accessories are agreed with the shop. The EPDM wedge goes by the glass, from the plan's table:
+// 6 mm → 3 mm, 8 mm → 2 mm.
+const LEAF_GLASS_PERIMETER_X2 = M({perWidth: 4, perLeafHeight: 4, splitByLeaves: true, plusMm: -1748}); // 2 × 2 × ((B/n − 230) + (A − 207))
+const SERIE_71_DOOR = {
+  series: 'Serie 71', kind: 'DOOR', name: 'Puerta batiente', leafCounts: [1, 2, 3, 4, 5, 6, 7, 8], opens: 'SWING', freeFixedWidth: true,
+  profiles: [
+    {code: '7171', pieces: 1, per: 'WINDOW', length: B(1), cut: '45° - 135°', purpose: 'Parte de arriba del marco'},
+    {code: '7171', pieces: 2, per: 'WINDOW', length: A(1), cut: '45° - 135°', purpose: 'Costados del marco'},
+    {code: '7111', pieces: 1, per: 'JOINT', length: A(1), cut: '90° - 90°', purpose: 'Marco fijo entre dos hojas'},
+    {code: '7110', pieces: 2, per: 'SWINGING_LEAF', length: SHARE(1, -61), cut: '45° - 135°', purpose: 'Arriba y abajo de la hoja que abre'},
+    {code: '7110', pieces: 2, per: 'SWINGING_LEAF', length: A(1, -38.4), cut: '45° - 135°', purpose: 'Costados de la hoja que abre'},
+    {code: '7168', pieces: 2, per: 'LEAF', length: SHARE(1, -230), cut: '45° - 135°', purpose: 'Sujetan el vidrio: arriba y abajo'},
+    {code: '7168', pieces: 2, per: 'LEAF', length: A(1, -207), cut: '45° - 135°', purpose: 'Sujetan el vidrio: costados'},
+  ],
+  glass: {panes: 1, per: 'LEAF', width: SHARE(1, -230), height: A(1, -207), thicknessesMm: [6, 8]},
+  glazing: {
+    per: 'LEAF', meters: LEAF_GLASS_PERIMETER_X2, purpose: 'Sujeta el vidrio por los dos lados',
+    byThickness: [
+      {thicknessMm: 6, name: 'Burlete cuña EPDM 3mm'},
+      {thicknessMm: 8, name: 'Burlete cuña EPDM 2mm'},
+    ],
+  },
+  hardware: [
+    {name: 'Burlete base junquillo EPDM', per: 'LEAF', meters: LEAF_GLASS_PERIMETER_X2, purpose: 'Base de los junquillos, por los dos lados del vidrio'},
+    {name: 'Burlete honguito EPDM', per: 'SWINGING_LEAF', meters: M({perWidth: 1, perLeafHeight: 2, splitByLeaves: true}), purpose: 'Sella la hoja que abre contra el marco'},
+    {name: 'Bisagra Herratek 71', quantity: 3, per: 'SWINGING_LEAF', purpose: 'Bisagras de la hoja que abre'},
+    {name: 'Manija Herratek 71 Europeo / Español', quantity: 1, per: 'SWINGING_LEAF', purpose: 'Manija de la hoja que abre'},
+    {name: 'Cerradura Hermeti-k i71 Europeo / Español', quantity: 1, per: 'SWINGING_LEAF', purpose: 'Cerradura de la hoja que abre'},
+  ],
+  silicone: 'Silicona',
+};
 const PROJECT_RECIPES = [{
   ...SERIE_25_SLIDING, kind: 'WINDOW', name: 'Ventana corrediza',
   glass: glassPanes([4, 5.5, 6]),
@@ -452,7 +490,7 @@ const PROJECT_RECIPES = [{
   },
 },
 // New recipes go at the end: a recipe's id is its place in this list, and saved sheets keep it.
-SERIE_20_WINDOW, SERIE_35_DOOR, SERIE_42_WINDOW, SERIE_3831_WINDOW, SERIE_80_MAMPARA, SERIE_62_WINDOW];
+SERIE_20_WINDOW, SERIE_35_DOOR, SERIE_42_WINDOW, SERIE_3831_WINDOW, SERIE_80_MAMPARA, SERIE_62_WINDOW, SERIE_71_DOOR];
 
 function projectRecipe(data, {series, code, silicone, profiles, glazing, hardware, closures = [], ...recipe}, id) {
   const lower = (v) => String(v ?? '').trim().toLowerCase();
