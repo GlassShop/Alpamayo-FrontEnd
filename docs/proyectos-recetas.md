@@ -340,6 +340,45 @@ Son unos 20 accesorios; el detalle lo armo cuando confirmemos los precios.
 
 ---
 
+## 4.3 Puerta batiente Serie 35
+
+Sale del plano **"Ensamble Serie Básica 35"** (página 15 del PDF; los perfiles están en la 14): una **puerta batiente de 1 hoja** con **2 paños**, uno arriba y otro abajo de un travesaño.
+
+> ⚠️ En este plano la **A es el ancho y la B el alto** (al revés que en las otras series). En la app se usa siempre **B = ancho, A = alto**, así que las fórmulas de abajo ya están traducidas.
+
+**Decidido el 5 dic 2026:**
+- La Serie 35 **solo es puerta**, de **1 hoja**: no se eligen hojas fijas o corredizas.
+- **Bastidor:** el plano pone todo por el ancho; los 2 costados de la hoja van por el **alto**.
+- **Vidrio:** los 2 paños son **iguales**, cada uno la mitad del alto que da el plano.
+- **Vidrio de 4 mm** con burlete cuña negro p/4mm (Serie 35); **5.5 y 6 mm** con burlete cuña EPDM; **8 mm** solo con silicona.
+
+| Pieza | Plano (A = ancho, B = alto) | En la app (B = ancho, A = alto) | Corte | Ejemplo 90 × 210 cm |
+| --- | --- | --- | --- | --- |
+| 3502 Marco (arriba) | 1 × (A − 1.4) | 1 × (B − 1.4) | 45° - 135° | 898.6 |
+| 3502 Marco (costados) | 1 × B y 1 × B | 2 × A | 45° - 90° y 90° - 135° | 2100 |
+| 3501 Bastidor (costados de la hoja) | 2 × (A − 13) | 2 × (A − 13) ✱ | 90° - 90° | 2087 |
+| 3501 Bastidor (travesaños) | 3 × (A − 22) | 3 × (B − 22) | 90° - 90° | 878 |
+| 3503 Junquillo | 8 × (A − 90) | 8 × (B − 90) | 90° - 90° | 810 |
+| 3503 Junquillo | 2 + 2 × (B − 81) | 4 × (A − 81) ⚠️ | 45° - 135° y 135° - 45° | 2019 |
+| 3509 Tope con portafelpa | 1 × (B − 13) | 1 × (A − 13) | 90° - 90° | 2087 |
+| 3506 Tapa | 2 × (B − 84) | 2 × (A − 84) | 90° - 90° | 2016 |
+| 3511 Escuadra | 6 × 31.4 | 6 × 31.4 | 90° - 90° | 31.4 |
+| Vidrio | 2 × (A − 182) × (B − 172) | 2 × (B − 182) × (A − 172) ÷ 2 ✱ | — | 718 × 964 |
+| Burlete cuña (o silicona) | 8A + 4A ⚠️ | 8B + 4A | — | 15.6 m |
+| Felpa F-15 | 1A + 3B | 1B + 3A | — | 7.2 m |
+| Bisagra serie 35 | 4 | 4 | — | 4 |
+| Conj. manilla 6625/90 | 1 | 1 | — | 1 |
+
+✱ Corregido con la tienda (el plano no cuadra con el dibujo).
+
+**Para confirmar con el taller:**
+- ⚠️ **Junquillos de los costados:** el plano pone 4 piezas casi de todo el alto (A − 81), pero hay 2 paños de la mitad del alto cada uno. Puede que sean más piezas y más cortas.
+- ⚠️ **Burlete:** el plano dice "8A + 4A"; se tomó como 8 anchos + 4 altos.
+
+**Precios de prueba** (los cambia el CEO en el Catálogo): bisagra S/ 8, manilla S/ 45, cuña Serie 35 S/ 110 el rollo de 100 m, cuña EPDM S/ 120 el rollo de 100 m y felpa F-15 S/ 150 el rollo de 250 m.
+
+---
+
 ## 5. Lo que falta en el Catálogo
 
 Solo **67 de 478** productos tienen precio. Sin precio, un proyecto no se puede calcular. Faltan:
