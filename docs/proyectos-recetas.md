@@ -17,7 +17,8 @@ Las recetas ya salen de los **planos del proveedor** (PDF *Plano-Alpamayo*), no 
 | Serie 42 | Ventana proyectante | 1 a 8, fijas o proyectantes | 3.1 |
 | Serie 3831 | Ventana proyectante | 1 a 8, fijas o proyectantes | 3.2 |
 | Serie 62 | Ventana corrediza | 2 a 8, fijas o corredizas | 2.4 |
-| Series 45, 71 | Sin receta todavía | — | — |
+| Serie 71 | Puerta batiente | 1 a 8, fijas o batientes (una fija puede tener otro ancho) | 4.4 |
+| Serie 45 | Sin receta todavía | — | — |
 
 **Cómo funciona en la app** (Proyectos → Cotizar):
 - El vendedor elige la serie y el tipo, escribe las medidas (en **cm** por defecto, con cambio a mm), el número de hojas, cuáles son fijas o corredizas/proyectantes, la cantidad y el vidrio.
@@ -533,6 +534,51 @@ Sale del plano **"Ensamble Serie Básica 35"** (página 15 del PDF; los perfiles
 - ⚠️ **Burlete:** el plano dice "8A + 4A"; se tomó como 8 anchos + 4 altos.
 
 **Precios de prueba** (los cambia el CEO en el Catálogo): bisagra S/ 8, manilla S/ 45, cuña Serie 35 S/ 110 el rollo de 100 m, cuña EPDM S/ 120 el rollo de 100 m y felpa F-15 S/ 150 el rollo de 250 m.
+
+---
+
+## 4.4 Puerta batiente Serie 71
+
+Sale del plano **"Puerta Batiente Serie Europea PB 71"** (Hermeti-K, páginas 28 a 30 del PDF). Cada hoja lleva **el vidrio completo** (sin travesaño en el centro, a diferencia de la Serie 35). B = ancho y A = alto, como en el plano.
+
+**Decidido el 6 dic 2026:**
+- **De 1 a 8 hojas** una al lado de otra. El plano dibuja B, F/B, F/B/F y F/B/B/F. Al empezar queda **1 hoja batiente**; al agregar hojas salen **fijas** y el vendedor toca las que **abren (batientes)**. Con 1 sola hoja siempre es batiente.
+- **Ancho:** cada hoja mide **B ÷ n**, con un marco fijo 7111 entre hojas. **Una hoja fija puede tener otro ancho** si el cliente lo pide: el vendedor lo escribe y las demás hojas se reparten lo que queda por igual.
+- **Hoja fija:** el vidrio va directo al marco con sus junquillos; **no lleva** montante 7110, bisagras, manija ni cerradura. Su vidrio se calcula como el de la hoja que abre (⚠️ por confirmar).
+- **Vidrio de 6 y 8 mm**, con cuña EPDM según la tabla del plano: 6 mm → cuña de 3 mm; 8 mm → 2 mm.
+- **Junquillo:** el plano no lo da; se usa el largo de cada lado del vidrio (⚠️ por confirmar).
+- **Accesorios:** cantidades propuestas, porque el plano solo dibuja las piezas.
+
+Letras: **n** hojas, **w** = ancho de cada hoja (B ÷ n, o el que se le dio), **b** hojas batientes.
+
+| Pieza | Plano (1 hoja) | Regla para n hojas | Ejemplo 1 hoja, 100 × 210 cm |
+| --- | --- | --- | --- |
+| 7171 Marco lateral (arriba) | 1 × B | Igual | 1000 |
+| 7171 Marco lateral (costados) | 2 × A | Igual | 2 × 2100 |
+| 7111 Marco fijo entre hojas | — | (n − 1) × A | — |
+| 7110 Montante de hoja 100 (arriba y abajo) | 2 × (B − 61) | b × 2 × (w − 61) | 2 × 939 |
+| 7110 Montante de hoja 100 (costados) | 2 × (A − 38.4) | b × 2 × (A − 38.4) | 2 × 2061.6 |
+| 7168 Junquillo (arriba y abajo) | 2 × (B − 230) ⚠️ | n × 2 × (w − 230) | 2 × 770 |
+| 7168 Junquillo (costados) | 2 × (A − 207) ⚠️ | n × 2 × (A − 207) | 2 × 1893 |
+| Vidrio | 1 × (B − 230) × (A − 207) | n paños de (w − 230) × (A − 207) | 770 × 1893 |
+| Burlete cuña EPDM | 2 × el contorno del vidrio ⚠️ | Suma de todos los paños | 10.5 m |
+| Burlete base junquillo EPDM | 2 × el contorno del vidrio ⚠️ | Suma de todos los paños | 10.5 m |
+| Burlete honguito EPDM | B + 2A ⚠️ | b × (w + 2A) | 5.2 m |
+| Bisagra Herratek 71 | 3 ⚠️ | 3 × b | 3 |
+| Manija Herratek 71 | 1 | b | 1 |
+| Cerradura Hermeti-K i71 | 1 | b | 1 |
+
+En la ficha del taller, si una hoja fija tiene ancho propio, salen **paños de dos tamaños** (cada uno con su cantidad) y una línea "Ancho de hojas fijas".
+
+El montante de hoja **7180** (80 mm), el junquillo insulado **7169** (24 mm) y el marco lateral fijo en los bordes no se usan.
+
+**Para confirmar con el taller:**
+- ⚠️ El largo de los junquillos y los metros de burlete (cuña, base y honguito).
+- ⚠️ El vidrio de una hoja fija (hoy igual al de la batiente de su ancho) y si el marco 7111 va también en los bordes.
+- ⚠️ Si lleva 3 o 4 bisagras (la Serie 35 lleva 4).
+- ⚠️ En el dibujo vertical aparece el perfil 4220 (ángulo de 50.8) arriba y abajo de la hoja; no está en la tabla del plano y no se incluyó.
+
+**Precios de prueba** (los cambia el CEO en el Catálogo): bisagra S/ 25, manija S/ 60, cerradura S/ 90, burlete honguito y base junquillo S/ 100 el rollo de 100 m.
 
 ---
 
