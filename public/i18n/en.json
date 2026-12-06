@@ -1176,7 +1176,8 @@
       "kind-subtitle": "What will you quote with this series?",
       "no-recipes": "No recipes yet",
       "no-recipe": "No recipe yet",
-      "back": "Choose another type"
+      "back": "Choose another type",
+      "back-series": "Choose another series"
     },
     "leaves": {
       "count": "Leaves",
@@ -1188,7 +1189,8 @@
       "hint": "{{ layout }} · From left to right, seen from inside. Tap a leaf to switch it between sliding and fixed.",
       "less": "One leaf less",
       "more": "One leaf more",
-      "range": "From {{ min }} to {{ max }}"
+      "range": "From {{ min }} to {{ max }}",
+      "B": "Swing"
     },
     "tabs": {
       "quote": "Quote",
@@ -1274,7 +1276,9 @@
       "leaves-foot": "{{ sliding }} sliding · {{ fixed }} fixed",
       "per-m2": "Price per m²",
       "per-m2-foot": "Of the total, IGV included",
-      "billed": "Charged as {{ width }} × {{ height }} {{ unit }} (5 cm steps)"
-    }
+      "billed": "Charged as {{ width }} × {{ height }} {{ unit }} (5 cm steps)",
+      "leaves-swing": "{{ count }} swing leaf/leaves"
+    },
+    "subtitle-swing": "Type the measures of the opening and choose the glass to see the price."
   }
 }
