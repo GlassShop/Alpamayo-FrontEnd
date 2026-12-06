@@ -285,6 +285,13 @@ Decidido con el taller: **de 1 a 8 hojas** una al lado de otra. El vendedor elig
 **Brazo por el alto** (el plano solo dice "DA35/14-900"): hasta 60 cm → 40 cm; hasta 100 cm → 60 cm; más → 90 cm.
 ⚠️ Sin confirmar con el taller: el ancho que ocupa el divisor 4204 en el reparto B/n y el puente sobre 125 cm de alto.
 
+### 3.0.1 Serie 3831 ya programada (plan "Ensamble Serie Básica 3831")
+Mismas reglas que la Serie 42 (1 a 8 hojas, divisor, fijas y proyectantes, brazo por el alto), con otros perfiles y descuentos:
+- Perfiles: marco **173**, divisor **292**, marco hoja **176**, junquillo **177**.
+- Marco hoja: B/n − 22 y A − 22. Junquillo: arriba y abajo B/n − 84, costados A − 78. Vidrio (B/n − 95) × (A − 95), de **5.5 y 6 mm** con burlete cuña p/4mm.
+- Burlete base negro (el mismo 03BU00003 de la Serie 42), burlete DC negro 4×B/n + 4×A por hoja que abre, escuadras 173 ×4 por ventana y 176 ×4 por hoja que abre.
+- ⚠️ El dibujo del plano pone A como ancho y B como alto (al revés que la 42). Se asumió que los junquillos van igual que en la 42.
+
 ### 3.1 Serie 42 (Hermetik) y Serie 3831
 Las dos tienen la misma receta con distintos códigos.
 
