@@ -16,7 +16,8 @@ Las recetas ya salen de los **planos del proveedor** (PDF *Plano-Alpamayo*), no 
 | Serie 35 | Puerta batiente | 1 | 4.3 |
 | Serie 42 | Ventana proyectante | 1 a 8, fijas o proyectantes | 3.1 |
 | Serie 3831 | Ventana proyectante | 1 a 8, fijas o proyectantes | 3.2 |
-| Series 45, 62, 71 | Sin receta todavía | — | 2.4 |
+| Serie 62 | Ventana corrediza | 2 a 8, fijas o corredizas | 2.4 |
+| Series 45, 71 | Sin receta todavía | — | — |
 
 **Cómo funciona en la app** (Proyectos → Cotizar):
 - El vendedor elige la serie y el tipo, escribe las medidas (en **cm** por defecto, con cambio a mm), el número de hojas, cuáles son fijas o corredizas/proyectantes, la cantidad y el vidrio.
@@ -156,7 +157,7 @@ Ejemplo: **Serie 25**, 4 hojas F/C/C/F, **B = 2400**, **A = 1200**.
 | 2510 Parante (lado de la hoja contra la jamba) | 2 × (A − 34) | Igual: solo hay 2, uno en cada costado | 2 × 1166 |
 | 2507 Traslapo (donde se cruzan dos hojas) | 2 × (A − 34) | 2·e × (A − 34) | 6 × 1166 |
 | Vidrio | 2 × (B/2 − 65) × (A − 127) | n paños de (cabezal − 70) × (A − 127) | 4 × 537.5 × 1073 |
-| Burlete del vidrio | 4A + 2B | 2·n·A + 2B | 14.4 m |
+| Burlete del vidrio | 4A + 2B | 2·n·A + 2B | 15.6 m |
 | Felpa Systral | 6A + 4B | 3·n·A + 4B | 24 m |
 | Garrucha serie 25 | 4 | 2 × c | 4 |
 | Guía sup/inf 04 | 4 | 2 × c | 4 |
@@ -317,11 +318,45 @@ Los accesorios salen del Excel, porque el plano no trae cantidades. Letras: **n*
 
 </details>
 
-### 2.4 Serie 62 (Hermetik)
-Misma estructura que la 80.
+### 2.4 Serie 62 (plano "Ensamble Serie Europea VT 62", Hermeti-K, ya programada)
+
+Es la **ventana corrediza** Hermeti-K: misma estructura que la mampara de la Serie 80 (sección 2.3) con otros perfiles y descuentos.
+
+**Decidido el 6 dic 2026:**
+- **Solo ventana**, de 2 a 8 hojas, fijas o corredizas. Vidrio de **6, 8 y 10 mm e insulado de 24 mm**, con la misma cuña EPDM según el vidrio que la 80.
+- **Perfiles:** marco doble **6001** hasta 2 hojas que corren y triple **6005** desde 3; marco de hoja monolítico **6003** (o insulado **6004** con vidrio insulado); traslape **6002**.
+- **Cierre a elegir** (uno por hoja que corre, o ninguno): cierre de embutir español o STAC multipunto 600 mm.
+- Accesorios y cantidades: los mismos de la 80, con la felpa del Excel de la 62.
+
+| Pieza | Plano (2 hojas) | Regla para n hojas | Ejemplo 2 hojas, B = 1500, A = 1200 |
+| --- | --- | --- | --- |
+| 6001 / 6005 Marco | 2 × B y 2 × A | Igual | 2 × 1500 y 2 × 1200 |
+| 6003 / 6004 Marco hoja, arriba y abajo | 4 × (B/2 + 7) | n × 2 × (B + 14·e) ÷ n | 4 × 757 |
+| 6003 / 6004 Marco hoja, costados | 4 × (A − 48) | 2 × n × (A − 48) | 4 × 1152 |
+| 6002 Traslape | 2 × (A − 48) | 2·e × (A − 48) | 2 × 1152 |
+| Vidrio | 2 × (B/2 − 94) × (A − 149) | n paños de ((B + 14·e)/n − 101) × (A − 149) | 2 × 656 × 1051 |
+| Burlete cuña EPDM | 4B + 4A por hoja | 4B + 4·n·A | 14.4 m |
+| Felpa Hermeti-K con barrera | (4B + 3A) por hoja | n × (4B + 3A) | 19.2 m |
+| Garrucha, guía, escuadras y tornillos | Como la Serie 80 | Como la Serie 80 | — |
+
+**Para confirmar con el taller:** las mismas dudas de la Serie 80 (traslape, adaptador de hoja 8004, cortaviento, vidrio insulado y su marco 6004) y que la felpa sea 4B + 3A en cada hoja.
+
+<details><summary>Referencia del Excel antiguo (Serie 62)</summary>
 
 | Código | Perfil | Cuánto |
 | --- | --- | --- |
+| 6001 | Marco doble corredizo | 2A + 2H |
+| 6002 | Traslape de hoja | H × Ht × 1.5 |
+| 6003 | Marco de hoja monolítico | 2A + 2·H·Ht |
+| 6004 | Marco de hoja insulado | "FALTA" en el Excel |
+
+Accesorios: los de la Serie 80, salvo la felpa **4·A·Ht + 3·H·Ht**.
+
+> ⚠️ Una columna del Excel decía "8004P" pero tomaba el precio del doble riel 2502 de la Serie 25.
+
+</details>
+
+--- | --- | --- |
 | 6001 | Marco doble corredizo | 2A + 2H |
 | 6002 | Traslape de hoja | H × Ht × 1.5 |
 | 6003 | Marco de hoja monolítico | 2A + 2·H·Ht |
