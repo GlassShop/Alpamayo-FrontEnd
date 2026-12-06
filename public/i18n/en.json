@@ -1064,7 +1064,7 @@
   "projects": {
     "title": "Projects",
     "subtitle": "Choose the leaves and type the opening to see the price.",
-    "empty": "Type the width and the height of the opening to see the price, the materials and the cut list.",
+    "empty": "Type the width and height of the opening and choose the glass to see the price.",
     "form": {
       "title": "Measures",
       "model": "Model",
@@ -1261,14 +1261,19 @@
         "MAMPARA": "{{ count }} mamparas",
         "DOOR": "{{ count }} doors"
       },
-      "glass": "Glass",
-      "glass-foot": "{{ feet }} ft² · {{ panes }} pane(s)",
-      "weight": "Glass weight",
-      "aluminium": "Aluminium",
-      "bars": "bars",
-      "aluminium-foot": "{{ meters }} m to cut in {{ profiles }} profiles",
       "igv": "IGV (18%)",
-      "total": "Total price"
+      "total": "Total price",
+      "area": "Total area",
+      "area-foot": {
+        "WINDOW": "{{ width }} × {{ height }} {{ unit }} · {{ each }} m² each window",
+        "MAMPARA": "{{ width }} × {{ height }} {{ unit }} · {{ each }} m² each mampara",
+        "DOOR": "{{ width }} × {{ height }} {{ unit }} · {{ each }} m² each door"
+      },
+      "area-empty": "Width × height of the opening",
+      "leaves": "Leaves",
+      "leaves-foot": "{{ sliding }} sliding · {{ fixed }} fixed",
+      "per-m2": "Price per m²",
+      "per-m2-foot": "Of the total, IGV included"
     }
   }
 }

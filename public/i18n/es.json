@@ -1064,7 +1064,7 @@
   "projects": {
     "title": "Proyectos",
     "subtitle": "Elige las hojas y escribe las medidas del vano para ver el precio.",
-    "empty": "Escribe el ancho y el alto del vano para ver el precio, los materiales y la lista de corte.",
+    "empty": "Escribe el ancho y el alto del vano y elige el vidrio para ver el precio.",
     "form": {
       "title": "Medidas",
       "model": "Modelo",
@@ -1261,14 +1261,19 @@
         "MAMPARA": "{{ count }} mamparas",
         "DOOR": "{{ count }} puertas"
       },
-      "glass": "Vidrio",
-      "glass-foot": "{{ feet }} pie² · {{ panes }} paño(s)",
-      "weight": "Peso del vidrio",
-      "aluminium": "Aluminio",
-      "bars": "varillas",
-      "aluminium-foot": "{{ meters }} m de corte en {{ profiles }} perfiles",
       "igv": "IGV (18%)",
-      "total": "Precio total"
+      "total": "Precio total",
+      "area": "Área total",
+      "area-foot": {
+        "WINDOW": "{{ width }} × {{ height }} {{ unit }} · {{ each }} m² cada ventana",
+        "MAMPARA": "{{ width }} × {{ height }} {{ unit }} · {{ each }} m² cada mampara",
+        "DOOR": "{{ width }} × {{ height }} {{ unit }} · {{ each }} m² cada puerta"
+      },
+      "area-empty": "Ancho × alto del vano",
+      "leaves": "Hojas",
+      "leaves-foot": "{{ sliding }} corre(n) · {{ fixed }} fija(s)",
+      "per-m2": "Precio por m²",
+      "per-m2-foot": "Del total, IGV incluido"
     }
   }
 }
